@@ -1,0 +1,14 @@
+.localdb/
+.venv/
+__pycache__/
+*.pyc
+.env
+.pytest_cache/
+.DS_Store
+uploads/
+.venv-tools/
+deploy/staging-access.local.md
+*.local.md
+web/downloads/
+qa/emulator/*.png
+qa/emulator/*.xml

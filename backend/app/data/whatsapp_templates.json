@@ -1,0 +1,439 @@
+[
+ {
+  "name": "xyz",
+  "id": "1894014924936563",
+  "values": 0,
+  "header": "none",
+  "language": "en",
+  "category": "UTILITY",
+  "status": "APPROVED",
+  "body": "Sorry to hear that. Please visit the health facility immediately.",
+  "buttons": [
+   "Nausea / vomiting",
+   "Fever/flu-like",
+   "Rash/itching"
+  ]
+ },
+ {
+  "name": "issue",
+  "id": "2788616611584979",
+  "values": 3,
+  "header": "none",
+  "language": "en",
+  "category": "UTILITY",
+  "status": "APPROVED",
+  "body": "Thank you for {{1}}. Please take your dose {{2}}if you can, as it is still effective. If you face any difficulty in continuing or have missed the dose, please contact your {{3}}. Do not take a double dose. \n\nIs there a reason you could not take it?",
+  "buttons": [
+   "Forgot",
+   "Medicine Finished",
+   "Side Effect"
+  ]
+ },
+ {
+  "name": "call",
+  "id": "3982971798509949",
+  "values": 1,
+  "header": "none",
+  "language": "en",
+  "category": "MARKETING",
+  "status": "APPROVED",
+  "body": "We tried to reach you. Reply {{1}} for a call back.",
+  "buttons": [
+   "CALL ME"
+  ]
+ },
+ {
+  "name": "dose",
+  "id": "1143760498542357",
+  "values": 7,
+  "header": "none",
+  "language": "en",
+  "category": "UTILITY",
+  "status": "APPROVED",
+  "body": "Congratulations {{1}} 🎉\n\nYou have completed your TB preventive treatment (*{{2}}of {{3}}doses*). Thank you for protecting yourself and your family.\nIf you have a {{4}}for {{5}}, {{6}} at any time, {{7}} without delay.",
+  "buttons": []
+ },
+ {
+  "name": "message",
+  "id": "1129791022993554",
+  "values": 1,
+  "header": "none",
+  "language": "en",
+  "category": "UTILITY",
+  "status": "APPROVED",
+  "body": "Your coordinator {{1}}. will call you shortly.",
+  "buttons": []
+ },
+ {
+  "name": "report",
+  "id": "1457609213147086",
+  "values": 2,
+  "header": "none",
+  "language": "en",
+  "category": "MARKETING",
+  "status": "APPROVED",
+  "body": "Please take it {{1}} . We have informed your {{2}}so they can help.",
+  "buttons": []
+ },
+ {
+  "name": "thanks",
+  "id": "1352406773579233",
+  "values": 1,
+  "header": "none",
+  "language": "en",
+  "category": "MARKETING",
+  "status": "APPROVED",
+  "body": "Thanks for {{1}}! Recorded. 👍",
+  "buttons": []
+ },
+ {
+  "name": "reminders2",
+  "id": "1822877018990574",
+  "values": 5,
+  "header": "none",
+  "language": "en",
+  "category": "UTILITY",
+  "status": "APPROVED",
+  "body": "Thank you, {{1}}! 👏 Dose {{2}} of {{3}} recorded. Your next dose is on {{4}}.  TPT works only when the full course is {{5}}. Stopping early leaves you at risk of developing TB later.  Please complete every dose. Keep going, you are protecting your family too.",
+  "buttons": []
+ },
+ {
+  "name": "reminders3",
+  "id": "1381117247285000",
+  "values": 3,
+  "header": "none",
+  "language": "en",
+  "category": "UTILITY",
+  "status": "APPROVED",
+  "body": "Thank you for letting us know. Please take your dose {{1}} if you can, as it is still effective. If you face any difficulty in continuing or have missed the dose, please contact your {{2}} for guidance. Do not take a {{3}} dose. \n\nIs there a reason you could not take it?",
+  "buttons": [
+   "Yes",
+   "No"
+  ]
+ },
+ {
+  "name": "reminder",
+  "id": "4785173088382588",
+  "values": 3,
+  "header": "none",
+  "language": "en",
+  "category": "UTILITY",
+  "status": "APPROVED",
+  "body": "We understand. We will send a {{1}} reminder at {{2}} {{3}}. ⏰",
+  "buttons": []
+ },
+ {
+  "name": "text",
+  "id": "2321769548613029",
+  "values": 6,
+  "header": "none",
+  "language": "en",
+  "category": "UTILITY",
+  "status": "APPROVED",
+  "body": "Dear {{1}}, as advised by {{2}}, you have started TB preventive treatment {{3}}, once a week for {{4}}. \n\nThis medicine protects you from developing {{5}}. We will remind you take the required dose on {{6}} day at your preferred time. Please reply after taking your medicine.",
+  "buttons": [
+   "Ok",
+   "understood"
+  ]
+ },
+ {
+  "name": "tpt",
+  "id": "1421633373385221",
+  "values": 6,
+  "header": "none",
+  "language": "en",
+  "category": "UTILITY",
+  "status": "APPROVED",
+  "body": "👍 Great. Your {{1}} will come today at {{2}}. Take your TPT medicines exactly as prescribed, at the {{3}} {{4}} as advised. You could develop {{5}} in the first few weeks. Please do not stop the medicines on your own. If you have any {{6}} please contact the doctor immediately.",
+  "buttons": []
+ },
+ {
+  "name": "reach",
+  "id": "1150590094044021",
+  "values": 7,
+  "header": "none",
+  "language": "en",
+  "category": "UTILITY",
+  "status": "APPROVED",
+  "body": "✅ Your vouchers {{1}} {{2}} and {{3}} {{4}} were used at {{5}} on {{6}} at {{7}}. Your results are now available. \nPlease visit the health facility at the earliest possible.",
+  "buttons": []
+ },
+ {
+  "name": "started",
+  "id": "2357129955136431",
+  "values": 6,
+  "header": "none",
+  "language": "en",
+  "category": "UTILITY",
+  "status": "APPROVED",
+  "body": "Dear {{1}}, as advised by{{2}}, you have started TB preventive treatment ({{3}}, {{4}}) for {{5}}. This medicine protects you from developing TB. We will remind you on every dose day at {{6}}, the time you chose. Please reply after taking your medicine.",
+  "buttons": [
+   "Ok",
+   "Understood"
+  ]
+ },
+ {
+  "name": "doestakennottaken",
+  "id": "1493552892971302",
+  "values": 3,
+  "header": "none",
+  "language": "en",
+  "category": "MARKETING",
+  "status": "APPROVED",
+  "body": "Hello {{1}} 🌞\nToday is your TPT dose day ({{2}} of {{3}}). Please take your medicine and tell us.",
+  "buttons": [
+   "Taken",
+   "Not Taken"
+  ]
+ },
+ {
+  "name": "dosetake",
+  "id": "1163500262996066",
+  "values": 4,
+  "header": "none",
+  "language": "en",
+  "category": "MARKETING",
+  "status": "APPROVED",
+  "body": "Thank you, {{1}} 👏 Dose {{2}} of {{3}} recorded. Your next dose is on {{4}}. Keep going – you are protecting your family too.",
+  "buttons": []
+ },
+ {
+  "name": "dosenottaken",
+  "id": "995638326543848",
+  "values": 0,
+  "header": "none",
+  "language": "en",
+  "category": "MARKETING",
+  "status": "APPROVED",
+  "body": "Thank you for telling us. Please take your dose today if you can – it is still effective.\n\nIs there a reason you could not take it?",
+  "buttons": [
+   "Forgot",
+   "Medicine Finished",
+   "Side Effects"
+  ]
+ },
+ {
+  "name": "tptdose",
+  "id": "1624091282278393",
+  "values": 3,
+  "header": "none",
+  "language": "en",
+  "category": "UTILITY",
+  "status": "APPROVED",
+  "body": "Hello {{1}}, a second reminder for today's TPT dose (Dose {{2}} of {{3}}). Have you taken it? Please take only one dose today.",
+  "buttons": []
+ },
+ {
+  "name": "forgetreminder",
+  "id": "1345324450997894",
+  "values": 1,
+  "header": "none",
+  "language": "en",
+  "category": "MARKETING",
+  "status": "APPROVED",
+  "body": "We understand. We will send a second reminder at {{1}} today. ⏰",
+  "buttons": []
+ },
+ {
+  "name": "misseddosefollowup",
+  "id": "1111435881922309",
+  "values": 1,
+  "header": "none",
+  "language": "en",
+  "category": "MARKETING",
+  "status": "APPROVED",
+  "body": "Dear {{1}}, we did not hear from you about yesterday's dose. Taking every dose protects you and your family from TB. Did you take it?",
+  "buttons": [
+   "Taken",
+   "Missed",
+   "Call me"
+  ]
+ },
+ {
+  "name": "misseddose",
+  "id": "2247447206191151",
+  "values": 0,
+  "header": "none",
+  "language": "en",
+  "category": "MARKETING",
+  "status": "APPROVED",
+  "body": "Please take it today. We have informed your coordinator so they can help.",
+  "buttons": []
+ },
+ {
+  "name": "takenreply",
+  "id": "1361870029315472",
+  "values": 0,
+  "header": "none",
+  "language": "en",
+  "category": "MARKETING",
+  "status": "APPROVED",
+  "body": "Thanks for confirming! Recorded. 👍",
+  "buttons": []
+ },
+ {
+  "name": "dosesideeffect",
+  "id": "1696180551853457",
+  "values": 0,
+  "header": "none",
+  "language": "en",
+  "category": "MARKETING",
+  "status": "APPROVED",
+  "body": "Sorry to hear that. Please visit the clinic immediately.",
+  "buttons": []
+ },
+ {
+  "name": "informforfinisheddose",
+  "id": "1745256170493546",
+  "values": 1,
+  "header": "none",
+  "language": "en",
+  "category": "MARKETING",
+  "status": "APPROVED",
+  "body": "Your coordinator {{1}} has been informed and will arrange a refill today.",
+  "buttons": []
+ },
+ {
+  "name": "callme",
+  "id": "1511859144191255",
+  "values": 0,
+  "header": "none",
+  "language": "en",
+  "category": "UTILITY",
+  "status": "APPROVED",
+  "body": "Thank you. We have asked the care team to call you.",
+  "buttons": []
+ },
+ {
+  "name": "doses",
+  "id": "1160318143048891",
+  "values": 1,
+  "header": "none",
+  "language": "en",
+  "category": "UTILITY",
+  "status": "APPROVED",
+  "body": "Hello {{1}}, how are you feeling on your TB preventive treatment?",
+  "buttons": []
+ },
+ {
+  "name": "well",
+  "id": "29198968793063402",
+  "values": 1,
+  "header": "none",
+  "language": "en",
+  "category": "UTILITY",
+  "status": "APPROVED",
+  "body": "Thank you, {{1}}. We are glad you are well. You can write to us here if you need help.",
+  "buttons": []
+ },
+ {
+  "name": "unwell",
+  "id": "1932716971234205",
+  "values": 0,
+  "header": "none",
+  "language": "en",
+  "category": "UTILITY",
+  "status": "APPROVED",
+  "body": "Sorry to hear that. Please visit the clinic immediately.",
+  "buttons": []
+ },
+ {
+  "name": "completinon",
+  "id": "1663828641782063",
+  "values": 3,
+  "header": "none",
+  "language": "en",
+  "category": "MARKETING",
+  "status": "APPROVED",
+  "body": "Congratulations {{1}} 🎉\n\nYou have completed your TB preventive treatment ({{2}} of {{3}} doses). Thank you for protecting yourself and your family.\n\nIf you ever have cough for more than 2 weeks, fever or weight loss, please visit your clinic.",
+  "buttons": []
+ },
+ {
+  "name": "completed",
+  "id": "1903557674342056",
+  "values": 3,
+  "header": "none",
+  "language": "en",
+  "category": "UTILITY",
+  "status": "APPROVED",
+  "body": "Congratulations {{1}}🎉 You have completed your TB preventive treatment ({{2}} of {{3}} doses). Thank you for protecting yourself and your family.",
+  "buttons": []
+ },
+ {
+  "name": "thanking",
+  "id": "2375466749871671",
+  "values": 0,
+  "header": "none",
+  "language": "en",
+  "category": "MARKETING",
+  "status": "APPROVED",
+  "body": "You are welcome. You can write to us here at any time",
+  "buttons": []
+ },
+ {
+  "name": "templating",
+  "id": "1885215842651430",
+  "values": 0,
+  "header": "none",
+  "language": "en",
+  "category": "UTILITY",
+  "status": "APPROVED",
+  "body": "To record a dose, please tap a button under that day's dose reminder. A typed message does not change your record. Please do not take a double dose. For questions about your medicine, please contact your clinic",
+  "buttons": []
+ },
+ {
+  "name": "welcome",
+  "id": "1095016686899319",
+  "values": 2,
+  "header": "none",
+  "language": "en",
+  "category": "UTILITY",
+  "status": "APPROVED",
+  "body": "Dear {{1}}, welcome to REACH Support. You are now registered at {{2}}. We will send you messages about your tests, visits and treatment here.",
+  "buttons": []
+ },
+ {
+  "name": "done",
+  "id": "1709060220634254",
+  "values": 3,
+  "header": "none",
+  "language": "en",
+  "category": "UTILITY",
+  "status": "APPROVED",
+  "body": "Dear {{1}}, your {{2}} was done on {{3}} at lab. We will message you when the report is ready.",
+  "buttons": []
+ },
+ {
+  "name": "visit",
+  "id": "4764622517191803",
+  "values": 3,
+  "header": "none",
+  "language": "en",
+  "category": "UTILITY",
+  "status": "APPROVED",
+  "body": "Dear {{1}}, thank you for visiting{{2}} on {{3}}. Your visit has been recorded.",
+  "buttons": []
+ },
+ {
+  "name": "evouchers",
+  "id": "1163417246163062",
+  "values": 5,
+  "header": "image",
+  "language": "en",
+  "category": "UTILITY",
+  "status": "APPROVED",
+  "body": "\"Dear {{1}},\n\nSomeone close to you has TB. This means TB germs may be present in your body without making you ill. TB preventive treatment (TPT) can stop these germs from developing into TB disease. Your doctor at {{2}} has advised {{3}} test/tests to make sure you do not active TB and to find out whether TPT can be started.\n\n{{4}}\n\n\nShow the QR code attached to this message at the laboratory as advised by the TB care coordinator to get each test done. Depending on the results, your doctor may advise appropriate treatment plan.\n\nValid till:{{5}}\"",
+  "buttons": []
+ },
+ {
+  "name": "reportonwhhatsaptobeneficiary",
+  "id": "4724444971209423",
+  "values": 5,
+  "header": "document",
+  "language": "en",
+  "category": "MARKETING",
+  "status": "APPROVED",
+  "body": "Dear {{1}}, your tests were done on {{2}}: {{3}}.\n\nThe results are now available (reports attached). Please visit {{4}} at the earliest.\n\nYour care coordinator {{5}} will call you about the next steps.",
+  "buttons": []
+ }
+]

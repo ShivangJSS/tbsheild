@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teleconsultation · TB Shield MIS</title>
+<link rel="stylesheet" href="assets/tailwind.css?v=2">
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased" data-page="teleconsult" data-title="Teleconsultation & Calls" data-wired="1" data-needs="beneficiaries,vouchers,tpt,consults,calls">
+<a href="#content" class="sr-only-focusable fixed left-2 top-2 z-50 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-brand shadow">Skip to content</a>
+<div class="flex min-h-screen">
+  <aside id="sidebar"></aside>
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header id="topbar"></header>
+    <main id="content" class="flex-1 space-y-4 p-4 lg:p-6">
+      <div id="subnav"></div>
+      <!-- How it works -->
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-bold text-tifa-800">Video consultation – how it works</h2>
+          <span class="text-xs text-slate-500">Coordinators can step in at any stage</span>
+        </div>
+        <ol class="mt-3 grid gap-2 text-xs text-slate-600 sm:grid-cols-5">
+          <li class="rounded-xl bg-slate-50 p-3"><b class="block text-slate-800">1. Request</b>Coordinator picks the beneficiary, reason and pulmonologist.</li>
+          <li class="rounded-xl bg-slate-50 p-3"><b class="block text-slate-800">2. Doctor shares times</b>The coordinator asks the doctor and enters up to 3 free times.</li>
+          <li class="rounded-xl bg-slate-50 p-3"><b class="block text-slate-800">3. Beneficiary chooses</b>The coordinator calls the beneficiary and enters the time they pick.</li>
+          <li class="rounded-xl bg-slate-50 p-3"><b class="block text-slate-800">4. Scheduled</b>Create the meeting in Google Meet and paste its link on the consultation. Then Join, and mark it completed after the call.</li>
+          <li class="rounded-xl bg-slate-50 p-3"><b class="block text-slate-800">5. Consult &amp; summary</b>After the call, the outcome and e-prescription are recorded here.</li>
+        </ol>
+      </div>
+
+      <div id="kpis" class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6"></div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div id="tabs" class="flex flex-wrap gap-1.5"></div>
+        <div class="flex flex-wrap gap-2">
+          <input id="q" placeholder="Search name, ID or doctor" class="w-48 rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
+          <select id="doc" aria-label="Doctor" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"></select>
+          <button id="exp" class="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Export CSV</button>
+          <button id="new" class="inline-flex items-center gap-1 rounded-lg bg-brand px-3 py-1.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-700">+ New consultation</button>
+        </div>
+      </div>
+
+      <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-sm">
+            <thead class="bg-slate-50 text-left text-xs font-semibold text-slate-500"><tr><th class="px-5 py-3">Request</th><th class="px-3 py-3">Beneficiary</th><th class="px-3 py-3">Doctor · reason</th><th class="px-3 py-3">Progress · next step</th><th class="px-3 py-3">Google Meet link</th><th class="px-3 py-3">Status</th><th class="px-5 py-3"></th></tr></thead>
+            <tbody id="rows" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+      <p class="text-xs text-slate-500">Programme scale: about 60 pulmonologists and 60 TB care coordinators. Every step is time-stamped on each request.</p>
+    </main>
+    <footer id="footer"></footer>
+  </div>
+</div>
+<script src="assets/brand.js?v=1"></script>
+<script src="assets/api.js?v=1"></script>
+<script src="assets/app.js?v=3"></script>
+<script src="assets/calls.js?v=1"></script>
+<script src="assets/consult.js?v=3"></script>
+<script type="text/plain" id="page-code">
+  teleSubnav('video');
+  let TAB = decodeURIComponent(location.hash.slice(1)) || 'open', LIST = [];
+  const TABS = [
+    ['open', 'Open', c => !['Completed', 'Cancelled'].includes(c.status)],
+    ['attention', 'Needs attention', c => !!attention(c)],
+    ['Awaiting doctor', 'Waiting for doctor', c => c.status === 'Awaiting doctor'],
+    ['Awaiting patient', 'Waiting for beneficiary', c => c.status === 'Awaiting patient'],
+    ['Scheduled', 'Scheduled', c => c.status === 'Scheduled'],
+    ['Completed', 'Completed', c => c.status === 'Completed'],
+    ['all', 'All', () => true],
+  ];
+  CONSULT_DONE = render;
+
+  function render() {
+    const all = scopedConsults();
+    const k = (l, v, sub, c, tab) => `<button onclick="setTab('${tab}')" class="rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-sm hover:border-tifa-200"><span class="block text-xs font-semibold text-slate-500">${l}</span><span class="block mt-1 text-2xl font-bold ${c}">${v}</span><span class="block text-[11px] text-slate-400">${sub}</span></button>`;
+    const today = all.filter(c => c.status === 'Scheduled' && c.when.startsWith(TODAY));
+    document.getElementById('kpis').innerHTML =
+      k('Waiting for doctor', all.filter(c => c.status === 'Awaiting doctor').length, 'times not yet shared', 'text-amber-700', 'Awaiting doctor') +
+      k('Waiting for beneficiary', all.filter(c => c.status === 'Awaiting patient').length, 'time not yet chosen', 'text-violet-700', 'Awaiting patient') +
+      k('Scheduled', all.filter(c => c.status === 'Scheduled').length, `${today.length} today`, 'text-brand', 'Scheduled') +
+      k('Completed', all.filter(c => c.status === 'Completed').length, 'with summary', 'text-emerald-700', 'Completed') +
+      k('No-show', all.filter(c => c.status === 'No-show').length, 'to reschedule', 'text-rose-700', 'attention') +
+      k('Needs attention', all.filter(c => attention(c)).length, 'coordinator to step in', 'text-rose-700', 'attention');
+
+    document.getElementById('tabs').innerHTML = TABS.map(([id, label, f]) => `<button onclick="setTab('${id}')" class="rounded-full px-3 py-1.5 text-xs font-semibold ${TAB === id ? 'bg-tifa text-white' : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50'}">${label} <span class="${TAB === id ? 'text-white/80' : 'text-slate-400'}">${all.filter(f).length}</span></button>`).join('');
+
+    const dSel = document.getElementById('doc');
+    if (!dSel.options.length) dSel.innerHTML = '<option value="">All doctors</option>' + DATA.doctors.filter(d => inScope(d.facility)).map(d => `<option>${esc(d.name)}</option>`).join('');
+    const term = document.getElementById('q').value.trim().toLowerCase();
+    const f = (TABS.find(t => t[0] === TAB) || TABS[0])[2];
+    LIST = all.filter(f).filter(c => (!dSel.value || c.doctor === dSel.value) && (!term || [c.id, c.doctor, c.ben, ben(c.ben).name].some(x => x.toLowerCase().includes(term))));
+    // soonest first for open work
+    if (['open', 'Scheduled'].includes(TAB)) LIST.sort((a, b) => (a.when || '9').localeCompare(b.when || '9'));
+
+    document.getElementById('rows').innerHTML = LIST.map(c => {
+      const b = ben(c.ben), flag = attention(c);
+      return `<tr onclick="openConsult('${c.id}')" class="cursor-pointer hover:bg-slate-50">
+        <td class="px-5 py-3 align-top"><div class="font-mono text-xs font-semibold text-slate-700">${c.id}</div><div class="text-[11px] text-slate-400">${stampLabel(c.timeline[0].at)}</div></td>
+        <td class="px-3 py-3 align-top"><div class="font-semibold text-slate-800">${esc(b.name)}</div><div class="text-xs text-slate-500">${b.id} · ${esc(b.lang)}</div></td>
+        <td class="px-3 py-3 align-top text-xs text-slate-600"><div class="font-semibold text-slate-700">${esc(c.doctor)}</div>${esc(c.reason)}</td>
+        <td class="px-3 py-3 align-top">${progressDots(c)}<div class="mt-1 max-w-xs text-xs text-slate-600">${esc(nextStep(c))}</div>${flag ? `<div class="mt-1 text-xs font-semibold text-rose-700">⚠ ${esc(flag)}</div>` : ''}</td>
+        <td class="px-3 py-3 align-top">${meetChip(c, { small: true })}</td>
+        <td class="px-3 py-3 align-top">${badge(c.status)}${c.manual ? '<div class="mt-1 text-[11px] font-semibold text-amber-700">Coordinator stepped in</div>' : ''}</td>
+        <td class="px-5 py-3 text-right align-top"><span class="text-xs font-semibold text-brand">Open →</span></td>
+      </tr>`;
+    }).join('') || emptyRow(7, 'No consultations in this view.');
+  }
+  function setTab(t) { TAB = t; history.replaceState(null, '', '#' + t); render(); }
+  ['q', 'doc'].forEach(id => document.getElementById(id).addEventListener('input', render));
+  document.getElementById('exp').onclick = () => exportConsults(LIST);
+  document.getElementById('new').onclick = () => openNewConsult();
+  render();
+  if (param('open') && byId(DATA.consults, param('open'))) openConsult(param('open'));
+  addResetFilters(['q', 'doc']);
+</script>
+</body>
+</html>

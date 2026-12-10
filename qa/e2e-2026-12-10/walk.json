@@ -1,0 +1,2236 @@
+{
+ "at": "2026-12-10T10:28:11.209Z",
+ "steps": [
+  {
+   "id": "A1",
+   "title": "A page opened without signing in goes to the sign-in page",
+   "role": "Not signed in",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "A2",
+   "title": "Sign-in page is shown",
+   "role": "Not signed in",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "A3",
+   "title": "A wrong password is refused with a clear message",
+   "role": "Not signed in",
+   "result": "Pass",
+   "note": "Message shown: \"The username or password is not correct.\""
+  },
+  {
+   "id": "A4",
+   "title": "Forgot password form opens",
+   "role": "Not signed in",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "A5",
+   "title": "Keyboard: first Tab stop on a signed-in page is \"Skip to content\"",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "B1",
+   "title": "Dashboard opens with data",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "B2",
+   "title": "My Tasks opens with data",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "B3",
+   "title": "Beneficiaries list opens with data",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "B4",
+   "title": "E-Vouchers opens with data",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "B5",
+   "title": "Lab Results opens with data",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "B6",
+   "title": "TPT & Adherence opens with data",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "B7",
+   "title": "Teleconsultation opens with data",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "B8",
+   "title": "Phone calls opens with data",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "B9",
+   "title": "WhatsApp Logs opens with data",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "B10",
+   "title": "Bulk Import opens with data",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "B11",
+   "title": "Beneficiaries: search by name narrows the list",
+   "role": "Program User",
+   "result": "Pass",
+   "note": "Searched for a first name from the list"
+  },
+  {
+   "id": "B12",
+   "title": "A Program User cannot open an administration page",
+   "role": "Program User",
+   "result": "Pass",
+   "note": "Shown instead: masters.html"
+  },
+  {
+   "id": "C1",
+   "title": "Registration form opens, with the user's own facility filled in",
+   "role": "Program User",
+   "result": "Pass",
+   "note": "Facility chosen: F01"
+  },
+  {
+   "id": "C2",
+   "title": "Registration refuses a mobile number that is not valid",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "C3",
+   "title": "Registration refuses saving when consent is \"No\"",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "C4",
+   "title": "A household contact is registered with consent and lands on the profile",
+   "role": "Program User",
+   "result": "Pass",
+   "note": "Registered as BEN-0032"
+  },
+  {
+   "id": "C5",
+   "title": "E-voucher cannot be generated without choosing a test",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "C6",
+   "title": "E-voucher is generated for a test, advised by a doctor of the facility",
+   "role": "Program User",
+   "result": "Pass",
+   "note": "Test CXR at lab L01, advised by Dr. Priya Raman"
+  },
+  {
+   "id": "C7",
+   "title": "The same person cannot be registered twice (same name, mobile and type)",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "D1",
+   "title": "Beneficiary profile: Overview tab (person on TPT from the sample data)",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "D2",
+   "title": "Beneficiary profile: E-Vouchers tab (person on TPT from the sample data)",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "D3",
+   "title": "Beneficiary profile: TPT & Adherence tab (person on TPT from the sample data)",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "D4",
+   "title": "Beneficiary profile: Documents tab (person on TPT from the sample data)",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "D5",
+   "title": "Beneficiary profile: Teleconsultation & calls tab (person on TPT from the sample data)",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "D6",
+   "title": "Beneficiary profile: WhatsApp Log tab (person on TPT from the sample data)",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "D7",
+   "title": "New beneficiary profile shows the voucher just generated",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "D8",
+   "title": "Start TPT dialog opens and lists only the facility's doctors",
+   "role": "Program User",
+   "result": "Pass",
+   "note": "Dialog shown"
+  },
+  {
+   "id": "D9",
+   "title": "Book teleconsultation dialog opens",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "E1",
+   "title": "Bulk import: the template is downloaded and checked row by row before anything is saved",
+   "role": "Program User",
+   "result": "Pass",
+   "note": "16 rows read; rows with problems are marked, nothing saved"
+  },
+  {
+   "id": "E2",
+   "title": "Teleconsultation: \"attention\" tab",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "E3",
+   "title": "Teleconsultation: \"Completed\" tab",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "E4",
+   "title": "Sign out returns to the sign-in page and the session is closed",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "F1",
+   "title": "Super Admin signs in and sees the Administration menu",
+   "role": "Super Admin",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "F2",
+   "title": "Master Tables opens",
+   "role": "Super Admin",
+   "result": "Pass",
+   "note": "Tabs: States & Districts, Facilities (TPT clinics), Doctors, Labs (X-ray / TBI), Tests, TPT Regimens"
+  },
+  {
+   "id": "F3",
+   "title": "Master Tables: States & Districts",
+   "role": "Super Admin",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "F4",
+   "title": "Master Tables: Facilities (TPT clinics)",
+   "role": "Super Admin",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "F5",
+   "title": "Master Tables: Doctors",
+   "role": "Super Admin",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "F6",
+   "title": "Master Tables: Labs (X-ray / TBI)",
+   "role": "Super Admin",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "F7",
+   "title": "Master Tables: Tests",
+   "role": "Super Admin",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "F8",
+   "title": "Master Tables: TPT Regimens",
+   "role": "Super Admin",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "F9",
+   "title": "Users & Roles opens",
+   "role": "Super Admin",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "F10",
+   "title": "Message Templates opens",
+   "role": "Super Admin",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "F11",
+   "title": "Settings opens",
+   "role": "Super Admin",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "F12",
+   "title": "Activity Log opens",
+   "role": "Super Admin",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "F13",
+   "title": "WhatsApp Logs (Super Admin) opens",
+   "role": "Super Admin",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "F14",
+   "title": "The new beneficiary and voucher are in the Activity Log",
+   "role": "Super Admin",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "G1",
+   "title": "Phone size: sign-in",
+   "role": "Program User (phone, 390 px)",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "G2",
+   "title": "Phone size: Dashboard",
+   "role": "Program User (phone, 390 px)",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "G3",
+   "title": "Phone size: Beneficiaries",
+   "role": "Program User (phone, 390 px)",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "G4",
+   "title": "Phone size: Register Beneficiary",
+   "role": "Program User (phone, 390 px)",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "G5",
+   "title": "Phone size: Beneficiary profile",
+   "role": "Program User (phone, 390 px)",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "G6",
+   "title": "Phone size: TPT & Adherence",
+   "role": "Program User (phone, 390 px)",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "G7",
+   "title": "Phone size: My Tasks",
+   "role": "Program User (phone, 390 px)",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "G8",
+   "title": "Phone size: the menu opens from the menu button",
+   "role": "Program User (phone, 390 px)",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "G9",
+   "title": "WCAG 1.4.10 Reflow: no sideways scrolling of the page at 320 px",
+   "role": "Program User (320 px)",
+   "result": "Pass",
+   "note": "All 11 signed-in pages fit"
+  }
+ ],
+ "screens": [
+  {
+   "file": "01-sign-in.png",
+   "title": "Sign-in page",
+   "role": "Not signed in",
+   "url": "login.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 21,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "02-sign-in-wrong-password.png",
+   "title": "Sign-in: wrong password",
+   "role": "Not signed in",
+   "url": "login.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 24,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "03-forgot-password.png",
+   "title": "Forgot password form",
+   "role": "Not signed in",
+   "url": "login.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 21,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "04-dashboard.png",
+   "title": "Dashboard",
+   "role": "Program User",
+   "url": "dashboard.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 3,
+    "passes": 28,
+    "incomplete": 1
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "05-my-tasks.png",
+   "title": "My Tasks",
+   "role": "Program User",
+   "url": "tasks.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 3,
+    "passes": 21,
+    "incomplete": 2
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "06-beneficiaries.png",
+   "title": "Beneficiaries list",
+   "role": "Program User",
+   "url": "beneficiaries.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 3,
+    "passes": 23,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "07-e-vouchers.png",
+   "title": "E-Vouchers",
+   "role": "Program User",
+   "url": "vouchers.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 3,
+    "passes": 25,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "08-lab-results.png",
+   "title": "Lab Results",
+   "role": "Program User",
+   "url": "results.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 3,
+    "passes": 22,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "09-tpt-adherence.png",
+   "title": "TPT & Adherence",
+   "role": "Program User",
+   "url": "tpt.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 2,
+    "passes": 22,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "10-teleconsultation.png",
+   "title": "Teleconsultation",
+   "role": "Program User",
+   "url": "teleconsult.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 3,
+    "passes": 25,
+    "incomplete": 1
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "11-calls.png",
+   "title": "Phone calls",
+   "role": "Program User",
+   "url": "calls.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 3,
+    "passes": 24,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "12-whatsapp-logs.png",
+   "title": "WhatsApp Logs",
+   "role": "Program User",
+   "url": "whatsapp.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 1,
+    "passes": 28,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "13-bulk-import.png",
+   "title": "Bulk Import",
+   "role": "Program User",
+   "url": "import.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 1,
+    "passes": 23,
+    "incomplete": 1
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "14-beneficiaries-search.png",
+   "title": "Beneficiaries: search",
+   "role": "Program User",
+   "url": "beneficiaries.html",
+   "viewport": 1440
+  },
+  {
+   "file": "15-admin-page-refused.png",
+   "title": "Administration page opened by a Program User",
+   "role": "Program User",
+   "url": "masters.html",
+   "viewport": 1440
+  },
+  {
+   "file": "16-register-empty.png",
+   "title": "Register Beneficiary: empty form",
+   "role": "Program User",
+   "url": "register.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 4,
+    "passes": 23,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "17-register-invalid-mobile.png",
+   "title": "Register Beneficiary: invalid mobile number",
+   "role": "Program User",
+   "url": "register.html",
+   "viewport": 1440
+  },
+  {
+   "file": "18-register-no-consent.png",
+   "title": "Register Beneficiary: consent refused",
+   "role": "Program User",
+   "url": "register.html",
+   "viewport": 1440
+  },
+  {
+   "file": "19-register-filled.png",
+   "title": "Register Beneficiary: filled form",
+   "role": "Program User",
+   "url": "register.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 4,
+    "passes": 26,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "20-voucher-dialog.png",
+   "title": "Generate e-vouchers dialog (opens after registration)",
+   "role": "Program User",
+   "url": "beneficiary.html?id=BEN-0032#vouchers",
+   "viewport": 1440,
+   "axe": {
+    "violations": 3,
+    "passes": 29,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "21-voucher-no-test.png",
+   "title": "Generate e-vouchers: nothing chosen",
+   "role": "Program User",
+   "url": "beneficiary.html?id=BEN-0032#vouchers",
+   "viewport": 1440
+  },
+  {
+   "file": "22-voucher-chosen.png",
+   "title": "Generate e-vouchers: test, lab and doctor chosen",
+   "role": "Program User",
+   "url": "beneficiary.html?id=BEN-0032#vouchers",
+   "viewport": 1440
+  },
+  {
+   "file": "23-voucher-created.png",
+   "title": "Vouchers created",
+   "role": "Program User",
+   "url": "beneficiary.html?id=BEN-0032#vouchers",
+   "viewport": 1440,
+   "axe": {
+    "violations": 3,
+    "passes": 27,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "24-register-duplicate.png",
+   "title": "Register Beneficiary: already registered warning",
+   "role": "Program User",
+   "url": "register.html",
+   "viewport": 1440
+  },
+  {
+   "file": "25-profile-overview.png",
+   "title": "Beneficiary profile: Overview",
+   "role": "Program User",
+   "url": "beneficiary.html?id=BEN-0001#overview",
+   "viewport": 1440,
+   "axe": {
+    "violations": 2,
+    "passes": 28,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "26-profile-vouchers.png",
+   "title": "Beneficiary profile: E-Vouchers",
+   "role": "Program User",
+   "url": "beneficiary.html?id=BEN-0001#vouchers",
+   "viewport": 1440,
+   "axe": {
+    "violations": 3,
+    "passes": 27,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "27-profile-tpt.png",
+   "title": "Beneficiary profile: TPT & Adherence",
+   "role": "Program User",
+   "url": "beneficiary.html?id=BEN-0001#tpt",
+   "viewport": 1440,
+   "axe": {
+    "violations": 2,
+    "passes": 30,
+    "incomplete": 1
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "28-profile-documents.png",
+   "title": "Beneficiary profile: Documents",
+   "role": "Program User",
+   "url": "beneficiary.html?id=BEN-0001#documents",
+   "viewport": 1440,
+   "axe": {
+    "violations": 1,
+    "passes": 26,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "29-profile-consult.png",
+   "title": "Beneficiary profile: Teleconsultation & calls",
+   "role": "Program User",
+   "url": "beneficiary.html?id=BEN-0001#consult",
+   "viewport": 1440,
+   "axe": {
+    "violations": 2,
+    "passes": 27,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "30-profile-messages.png",
+   "title": "Beneficiary profile: WhatsApp Log",
+   "role": "Program User",
+   "url": "beneficiary.html?id=BEN-0001#messages",
+   "viewport": 1440,
+   "axe": {
+    "violations": 1,
+    "passes": 27,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "31-profile-new-voucher.png",
+   "title": "New beneficiary: voucher on the profile",
+   "role": "Program User",
+   "url": "beneficiary.html?id=BEN-0032#vouchers",
+   "viewport": 1440
+  },
+  {
+   "file": "32-start-tpt-dialog.png",
+   "title": "Start TPT (new beneficiary, no results yet)",
+   "role": "Program User",
+   "url": "beneficiary.html?id=BEN-0032",
+   "viewport": 1440,
+   "axe": {
+    "violations": 5,
+    "passes": 32,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "33-teleconsult-dialog.png",
+   "title": "Book a teleconsultation",
+   "role": "Program User",
+   "url": "beneficiary.html?id=BEN-0001",
+   "viewport": 1440,
+   "axe": {
+    "violations": 3,
+    "passes": 30,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "34-bulk-import-check.png",
+   "title": "Bulk Import: rows checked",
+   "role": "Program User",
+   "url": "import.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 2,
+    "passes": 23,
+    "incomplete": 1
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "35-teleconsultation-needs-attention.png",
+   "title": "Teleconsultation: attention",
+   "role": "Program User",
+   "url": "teleconsult.html#attention",
+   "viewport": 1440
+  },
+  {
+   "file": "36-teleconsultation-completed.png",
+   "title": "Teleconsultation: Completed",
+   "role": "Program User",
+   "url": "teleconsult.html#Completed",
+   "viewport": 1440
+  },
+  {
+   "file": "37-account-menu.png",
+   "title": "Account menu",
+   "role": "Program User",
+   "url": "dashboard.html",
+   "viewport": 1440
+  },
+  {
+   "file": "38-admin-dashboard.png",
+   "title": "Dashboard (Super Admin, all states)",
+   "role": "Super Admin",
+   "url": "dashboard.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 3,
+    "passes": 28,
+    "incomplete": 1
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "39-masters-geo.png",
+   "title": "Master Tables: States & Districts",
+   "role": "Super Admin",
+   "url": "masters.html#geo",
+   "viewport": 1440,
+   "axe": {
+    "violations": 1,
+    "passes": 21,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "40-masters-facilities.png",
+   "title": "Master Tables: Facilities (TPT clinics)",
+   "role": "Super Admin",
+   "url": "masters.html#facilities",
+   "viewport": 1440,
+   "axe": {
+    "violations": 2,
+    "passes": 23,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "41-masters-doctors.png",
+   "title": "Master Tables: Doctors",
+   "role": "Super Admin",
+   "url": "masters.html#doctors",
+   "viewport": 1440,
+   "axe": {
+    "violations": 2,
+    "passes": 23,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "42-masters-labs.png",
+   "title": "Master Tables: Labs (X-ray / TBI)",
+   "role": "Super Admin",
+   "url": "masters.html#labs",
+   "viewport": 1440,
+   "axe": {
+    "violations": 2,
+    "passes": 23,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "43-masters-tests.png",
+   "title": "Master Tables: Tests",
+   "role": "Super Admin",
+   "url": "masters.html#tests",
+   "viewport": 1440,
+   "axe": {
+    "violations": 2,
+    "passes": 21,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "44-masters-regimens.png",
+   "title": "Master Tables: TPT Regimens",
+   "role": "Super Admin",
+   "url": "masters.html#regimens",
+   "viewport": 1440,
+   "axe": {
+    "violations": 1,
+    "passes": 21,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "45-users-roles.png",
+   "title": "Users & Roles",
+   "role": "Super Admin",
+   "url": "users.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 3,
+    "passes": 23,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "46-message-templates.png",
+   "title": "Message Templates",
+   "role": "Super Admin",
+   "url": "templates.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 3,
+    "passes": 20,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "47-settings.png",
+   "title": "Settings",
+   "role": "Super Admin",
+   "url": "settings.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 1,
+    "passes": 23,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "48-activity-log.png",
+   "title": "Activity Log",
+   "role": "Super Admin",
+   "url": "activity.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 4,
+    "passes": 23,
+    "incomplete": 1
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "49-admin-whatsapp-logs.png",
+   "title": "WhatsApp Logs (Super Admin)",
+   "role": "Super Admin",
+   "url": "whatsapp.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 1,
+    "passes": 28,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "50-phone-sign-in.png",
+   "title": "Phone: sign-in",
+   "role": "Program User (phone, 390 px)",
+   "url": "login.html",
+   "viewport": 390,
+   "axe": {
+    "violations": 0,
+    "passes": 21,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "51-phone-dashboard.png",
+   "title": "Phone: Dashboard",
+   "role": "Program User (phone, 390 px)",
+   "url": "dashboard.html",
+   "viewport": 390,
+   "axe": {
+    "violations": 3,
+    "passes": 28,
+    "incomplete": 2
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "52-phone-beneficiaries.png",
+   "title": "Phone: Beneficiaries",
+   "role": "Program User (phone, 390 px)",
+   "url": "beneficiaries.html",
+   "viewport": 390,
+   "axe": {
+    "violations": 2,
+    "passes": 24,
+    "incomplete": 1
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "53-phone-register.png",
+   "title": "Phone: Register Beneficiary",
+   "role": "Program User (phone, 390 px)",
+   "url": "register.html",
+   "viewport": 390,
+   "axe": {
+    "violations": 3,
+    "passes": 23,
+    "incomplete": 1
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "54-phone-profile.png",
+   "title": "Phone: Beneficiary profile",
+   "role": "Program User (phone, 390 px)",
+   "url": "beneficiary.html?id=BEN-0001",
+   "viewport": 390,
+   "axe": {
+    "violations": 1,
+    "passes": 29,
+    "incomplete": 1
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "55-phone-tpt.png",
+   "title": "Phone: TPT & Adherence",
+   "role": "Program User (phone, 390 px)",
+   "url": "tpt.html",
+   "viewport": 390,
+   "axe": {
+    "violations": 1,
+    "passes": 23,
+    "incomplete": 1
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "56-phone-tasks.png",
+   "title": "Phone: My Tasks",
+   "role": "Program User (phone, 390 px)",
+   "url": "tasks.html",
+   "viewport": 390,
+   "axe": {
+    "violations": 2,
+    "passes": 21,
+    "incomplete": 2
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "57-phone-menu.png",
+   "title": "Phone: menu open",
+   "role": "Program User (phone, 390 px)",
+   "url": "dashboard.html",
+   "viewport": 390
+  }
+ ],
+ "axe": [
+  {
+   "screen": "04-dashboard.png",
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "nodes": 8,
+   "sample": "<span class=\"inline-flex items-center rounded-md bg-info px-2 py-0.5 text-xs font-bold text-white\">Cy-TB</span>",
+   "target": ".px-5.py-2\\.5:nth-child(1) > .bg-info.inline-flex.text-white",
+   "tags": "wcag2aa wcag143"
+  },
+  {
+   "screen": "04-dashboard.png",
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "help": "Elements must have their visible text as part of their accessible name",
+   "nodes": 1,
+   "sample": "<button id=\"userBtn\" aria-haspopup=\"true\" aria-expanded=\"false\" aria-label=\"Account menu for Dr. Hashita\" class=\"flex items-center gap-2 rounded-lg p-1.5 hover:bg-slate-100\">",
+   "target": "#userBtn",
+   "tags": "wcag21a wcag253"
+  },
+  {
+   "screen": "04-dashboard.png",
+   "id": "select-name",
+   "impact": "critical",
+   "help": "Select element must have an accessible name",
+   "nodes": 4,
+   "sample": "<select id=\"fState\" class=\"block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm bg-slate-100\" disabled=\"\"><option value=\"TN\" selected=\"\">Tamil Nadu</option></select>",
+   "target": "#fState",
+   "tags": "wcag2a wcag412"
+  },
+  {
+   "screen": "05-my-tasks.png",
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "nodes": 21,
+   "sample": "<div>Sun</div>",
+   "target": ".text-center > div:nth-child(1)",
+   "tags": "wcag2aa wcag143"
+  },
+  {
+   "screen": "05-my-tasks.png",
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "help": "Elements must have their visible text as part of their accessible name",
+   "nodes": 1,
+   "sample": "<button id=\"userBtn\" aria-haspopup=\"true\" aria-expanded=\"false\" aria-label=\"Account menu for Dr. Hashita\" class=\"flex items-center gap-2 rounded-lg p-1.5 hover:bg-slate-100\">",
+   "target": "#userBtn",
+   "tags": "wcag21a wcag253"
+  },
+  {
+   "screen": "05-my-tasks.png",
+   "id": "select-name",
+   "impact": "critical",
+   "help": "Select element must have an accessible name",
+   "nodes": 1,
+   "sample": "<select id=\"fac\" class=\"block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm\">",
+   "target": "#fac",
+   "tags": "wcag2a wcag412"
+  },
+  {
+   "screen": "06-beneficiaries.png",
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "nodes": 47,
+   "sample": "<div class=\"font-mono text-[11px] text-slate-400\">202603655</div>",
+   "target": "tr:nth-child(1) > .text-slate-600.px-3:nth-child(3) > .font-mono.text-slate-400.text-\\[11px\\]",
+   "tags": "wcag2aa wcag143"
+  },
+  {
+   "screen": "06-beneficiaries.png",
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "help": "Elements must have their visible text as part of their accessible name",
+   "nodes": 1,
+   "sample": "<button id=\"userBtn\" aria-haspopup=\"true\" aria-expanded=\"false\" aria-label=\"Account menu for Dr. Hashita\" class=\"flex items-center gap-2 rounded-lg p-1.5 hover:bg-slate-100\">",
+   "target": "#userBtn",
+   "tags": "wcag21a wcag253"
+  },
+  {
+   "screen": "06-beneficiaries.png",
+   "id": "select-name",
+   "impact": "critical",
+   "help": "Select element must have an accessible name",
+   "nodes": 4,
+   "sample": "<select id=\"fType\" class=\"block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm\"><option value=\"\">All types</option><option value=\"HHC\">Household contact</option><option value=\"HR\">High-risk</option>",
+   "target": "#fType",
+   "tags": "wcag2a wcag412"
+  },
+  {
+   "screen": "07-e-vouchers.png",
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "nodes": 104,
+   "sample": "<div class=\"font-sans text-[11px] font-normal text-slate-400\">via WhatsApp</div>",
+   "target": "tr:nth-child(1) > .font-mono.text-slate-700.px-5 > .text-\\[11px\\].font-normal.font-sans",
+   "tags": "wcag2aa wcag143"
+  },
+  {
+   "screen": "07-e-vouchers.png",
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "help": "Elements must have their visible text as part of their accessible name",
+   "nodes": 1,
+   "sample": "<button id=\"userBtn\" aria-haspopup=\"true\" aria-expanded=\"false\" aria-label=\"Account menu for Dr. Hashita\" class=\"flex items-center gap-2 rounded-lg p-1.5 hover:bg-slate-100\">",
+   "target": "#userBtn",
+   "tags": "wcag21a wcag253"
+  },
+  {
+   "screen": "07-e-vouchers.png",
+   "id": "select-name",
+   "impact": "critical",
+   "help": "Select element must have an accessible name",
+   "nodes": 3,
+   "sample": "<select id=\"fTest\" class=\"block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm\"><option value=\"\">All tests</option><option value=\"CXR\">CXR</option><option value=\"CYTB\">Cy-TB</option><option value=\"I",
+   "target": "#fTest",
+   "tags": "wcag2a wcag412"
+  },
+  {
+   "screen": "08-lab-results.png",
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "nodes": 29,
+   "sample": "<span class=\"inline-flex items-center rounded-md bg-info px-2 py-0.5 text-xs font-bold text-white\">Cy-TB</span>",
+   "target": "tr:nth-child(1) > .px-3:nth-child(2) > .bg-info.rounded-md.px-2",
+   "tags": "wcag2aa wcag143"
+  },
+  {
+   "screen": "08-lab-results.png",
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "help": "Elements must have their visible text as part of their accessible name",
+   "nodes": 1,
+   "sample": "<button id=\"userBtn\" aria-haspopup=\"true\" aria-expanded=\"false\" aria-label=\"Account menu for Dr. Hashita\" class=\"flex items-center gap-2 rounded-lg p-1.5 hover:bg-slate-100\">",
+   "target": "#userBtn",
+   "tags": "wcag21a wcag253"
+  },
+  {
+   "screen": "08-lab-results.png",
+   "id": "select-name",
+   "impact": "critical",
+   "help": "Select element must have an accessible name",
+   "nodes": 5,
+   "sample": "<select id=\"fTest\" class=\"block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm\"><option value=\"\">All tests</option><option value=\"CXR\">CXR</option><option value=\"CYTB\">Cy-TB</option><option value=\"I",
+   "target": "#fTest",
+   "tags": "wcag2a wcag412"
+  },
+  {
+   "screen": "09-tpt-adherence.png",
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "help": "Elements must have their visible text as part of their accessible name",
+   "nodes": 1,
+   "sample": "<button id=\"userBtn\" aria-haspopup=\"true\" aria-expanded=\"false\" aria-label=\"Account menu for Dr. Hashita\" class=\"flex items-center gap-2 rounded-lg p-1.5 hover:bg-slate-100\">",
+   "target": "#userBtn",
+   "tags": "wcag21a wcag253"
+  },
+  {
+   "screen": "09-tpt-adherence.png",
+   "id": "select-name",
+   "impact": "critical",
+   "help": "Select element must have an accessible name",
+   "nodes": 1,
+   "sample": "<select id=\"fStatus\" class=\"rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm\"><option value=\"\">All</option><option>On treatment</option><option>Completed</option><option value=\"alert\">Missed-dose alert</op",
+   "target": "#fStatus",
+   "tags": "wcag2a wcag412"
+  },
+  {
+   "screen": "10-teleconsultation.png",
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "nodes": 9,
+   "sample": "<div class=\"text-[11px] text-slate-400\">times not yet shared</div>",
+   "target": ".hover\\:border-tifa-200.p-4[onclick=\"setTab('Awaiting doctor')\"] > .text-\\[11px\\].text-slate-400",
+   "tags": "wcag2aa wcag143"
+  },
+  {
+   "screen": "10-teleconsultation.png",
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "help": "Elements must have their visible text as part of their accessible name",
+   "nodes": 1,
+   "sample": "<button id=\"userBtn\" aria-haspopup=\"true\" aria-expanded=\"false\" aria-label=\"Account menu for Dr. Hashita\" class=\"flex items-center gap-2 rounded-lg p-1.5 hover:bg-slate-100\">",
+   "target": "#userBtn",
+   "tags": "wcag21a wcag253"
+  },
+  {
+   "screen": "10-teleconsultation.png",
+   "id": "select-name",
+   "impact": "critical",
+   "help": "Select element must have an accessible name",
+   "nodes": 1,
+   "sample": "<select id=\"doc\" class=\"rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm\"><option value=\"\">All doctors</option><option>Dr. Priya Raman</option><option>Dr. K. Balaji</option><option>Dr. S. Venkatesh</option",
+   "target": "#doc",
+   "tags": "wcag2a wcag412"
+  },
+  {
+   "screen": "11-calls.png",
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "nodes": 22,
+   "sample": "<div class=\"text-[11px] text-slate-400\">placed from the MIS</div>",
+   "target": ".rounded-2xl.p-4.border-slate-200:nth-child(1) > .text-slate-400.text-\\[11px\\]",
+   "tags": "wcag2aa wcag143"
+  },
+  {
+   "screen": "11-calls.png",
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "help": "Elements must have their visible text as part of their accessible name",
+   "nodes": 1,
+   "sample": "<button id=\"userBtn\" aria-haspopup=\"true\" aria-expanded=\"false\" aria-label=\"Account menu for Dr. Hashita\" class=\"flex items-center gap-2 rounded-lg p-1.5 hover:bg-slate-100\">",
+   "target": "#userBtn",
+   "tags": "wcag21a wcag253"
+  },
+  {
+   "screen": "11-calls.png",
+   "id": "select-name",
+   "impact": "critical",
+   "help": "Select element must have an accessible name",
+   "nodes": 2,
+   "sample": "<select id=\"logOutcome\" class=\"rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm\"><option value=\"\">All outcomes</option><option>Connected</option><option>Call back requested</option><option>No answer</optio",
+   "target": "#logOutcome",
+   "tags": "wcag2a wcag412"
+  },
+  {
+   "screen": "12-whatsapp-logs.png",
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "help": "Elements must have their visible text as part of their accessible name",
+   "nodes": 1,
+   "sample": "<button id=\"userBtn\" aria-haspopup=\"true\" aria-expanded=\"false\" aria-label=\"Account menu for Dr. Hashita\" class=\"flex items-center gap-2 rounded-lg p-1.5 hover:bg-slate-100\">",
+   "target": "#userBtn",
+   "tags": "wcag21a wcag253"
+  },
+  {
+   "screen": "13-bulk-import.png",
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "help": "Elements must have their visible text as part of their accessible name",
+   "nodes": 1,
+   "sample": "<button id=\"userBtn\" aria-haspopup=\"true\" aria-expanded=\"false\" aria-label=\"Account menu for Dr. Hashita\" class=\"flex items-center gap-2 rounded-lg p-1.5 hover:bg-slate-100\">",
+   "target": "#userBtn",
+   "tags": "wcag21a wcag253"
+  },
+  {
+   "screen": "16-register-empty.png",
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "nodes": 2,
+   "sample": "<span class=\"font-normal text-slate-400\">(numbers only)</span>",
+   "target": "div:nth-child(1) > .text-slate-600.mb-1 > .text-slate-400.font-normal",
+   "tags": "wcag2aa wcag143"
+  },
+  {
+   "screen": "16-register-empty.png",
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "help": "Elements must have their visible text as part of their accessible name",
+   "nodes": 1,
+   "sample": "<button id=\"userBtn\" aria-haspopup=\"true\" aria-expanded=\"false\" aria-label=\"Account menu for Dr. Hashita\" class=\"flex items-center gap-2 rounded-lg p-1.5 hover:bg-slate-100\">",
+   "target": "#userBtn",
+   "tags": "wcag21a wcag253"
+  },
+  {
+   "screen": "16-register-empty.png",
+   "id": "label",
+   "impact": "critical",
+   "help": "Form elements must have labels",
+   "nodes": 4,
+   "sample": "<input id=\"indexName\" class=\"block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm\" style=\"\">",
+   "target": "#indexName",
+   "tags": "wcag2a wcag412"
+  },
+  {
+   "screen": "16-register-empty.png",
+   "id": "select-name",
+   "impact": "critical",
+   "help": "Select element must have an accessible name",
+   "nodes": 4,
+   "sample": "<select id=\"hasWa\" class=\"block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm\"><option value=\"same\">Yes – same number</option><option value=\"other\">No – WhatsApp is on another number</option><optio",
+   "target": "#hasWa",
+   "tags": "wcag2a wcag412"
+  },
+  {
+   "screen": "19-register-filled.png",
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "nodes": 3,
+   "sample": "<span class=\"font-normal text-slate-400\">(numbers only)</span>",
+   "target": "div:nth-child(1) > .text-slate-600.mb-1 > .text-slate-400.font-normal",
+   "tags": "wcag2aa wcag143"
+  },
+  {
+   "screen": "19-register-filled.png",
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "help": "Elements must have their visible text as part of their accessible name",
+   "nodes": 1,
+   "sample": "<button id=\"userBtn\" aria-haspopup=\"true\" aria-expanded=\"false\" aria-label=\"Account menu for Dr. Hashita\" class=\"flex items-center gap-2 rounded-lg p-1.5 hover:bg-slate-100\">",
+   "target": "#userBtn",
+   "tags": "wcag21a wcag253"
+  },
+  {
+   "screen": "19-register-filled.png",
+   "id": "label",
+   "impact": "critical",
+   "help": "Form elements must have labels",
+   "nodes": 4,
+   "sample": "<input id=\"indexName\" class=\"block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm\" style=\"\">",
+   "target": "#indexName",
+   "tags": "wcag2a wcag412"
+  },
+  {
+   "screen": "19-register-filled.png",
+   "id": "select-name",
+   "impact": "critical",
+   "help": "Select element must have an accessible name",
+   "nodes": 4,
+   "sample": "<select id=\"hasWa\" class=\"block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm\"><option value=\"same\">Yes – same number</option><option value=\"other\">No – WhatsApp is on another number</option><optio",
+   "target": "#hasWa",
+   "tags": "wcag2a wcag412"
+  },
+  {
+   "screen": "20-voucher-dialog.png",
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "nodes": 4,
+   "sample": "<button onclick=\"startTpt()\" class=\"inline-flex items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-accent-600\">",
+   "target": ".hover\\:bg-accent-600",
+   "tags": "wcag2aa wcag143"
+  },
+  {
+   "screen": "20-voucher-dialog.png",
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "help": "Elements must have their visible text as part of their accessible name",
+   "nodes": 1,
+   "sample": "<button id=\"userBtn\" aria-haspopup=\"true\" aria-expanded=\"false\" aria-label=\"Account menu for Dr. Hashita\" class=\"flex items-center gap-2 rounded-lg p-1.5 hover:bg-slate-100\">",
+   "target": "#userBtn",
+   "tags": "wcag21a wcag253"
+  },
+  {
+   "screen": "20-voucher-dialog.png",
+   "id": "select-name",
+   "impact": "critical",
+   "help": "Select element must have an accessible name",
+   "nodes": 1,
+   "sample": "<select id=\"vFac\" onchange=\"drawVoucherTests(); drawVoucherDoctors()\" class=\"block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 shadow-sm focus:border-brand focus:outline-none focus",
+   "target": "#vFac",
+   "tags": "wcag2a wcag412"
+  },
+  {
+   "screen": "23-voucher-created.png",
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "nodes": 12,
+   "sample": "<button onclick=\"startTpt()\" class=\"inline-flex items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-accent-600\">",
+   "target": ".hover\\:bg-accent-600",
+   "tags": "wcag2aa wcag143"
+  },
+  {
+   "screen": "23-voucher-created.png",
+   "id": "definition-list",
+   "impact": "serious",
+   "help": "<dl> elements must only directly contain properly-ordered <dt> and <dd> groups, <script>, <template> or <div> elements",
+   "nodes": 2,
+   "sample": "<dl class=\"grid flex-1 grid-cols-1 gap-1 text-xs text-slate-600\">",
+   "target": ".md\\:grid-cols-2 > .p-4.rounded-xl.shadow-sm > .mt-3.gap-4.flex > dl",
+   "tags": "wcag2a wcag131"
+  },
+  {
+   "screen": "23-voucher-created.png",
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "help": "Elements must have their visible text as part of their accessible name",
+   "nodes": 1,
+   "sample": "<button id=\"userBtn\" aria-haspopup=\"true\" aria-expanded=\"false\" aria-label=\"Account menu for Dr. Hashita\" class=\"flex items-center gap-2 rounded-lg p-1.5 hover:bg-slate-100\">",
+   "target": "#userBtn",
+   "tags": "wcag21a wcag253"
+  },
+  {
+   "screen": "25-profile-overview.png",
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "nodes": 12,
+   "sample": "<span class=\"inline-flex items-center rounded-md bg-info px-2 py-0.5 text-xs font-bold text-white\">Cy-TB</span>",
+   "target": ".bg-info",
+   "tags": "wcag2aa wcag143"
+  },
+  {
+   "screen": "25-profile-overview.png",
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "help": "Elements must have their visible text as part of their accessible name",
+   "nodes": 1,
+   "sample": "<button id=\"userBtn\" aria-haspopup=\"true\" aria-expanded=\"false\" aria-label=\"Account menu for Dr. Hashita\" class=\"flex items-center gap-2 rounded-lg p-1.5 hover:bg-slate-100\">",
+   "target": "#userBtn",
+   "tags": "wcag21a wcag253"
+  },
+  {
+   "screen": "26-profile-vouchers.png",
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "nodes": 9,
+   "sample": "<dt class=\"inline text-slate-400\">Beneficiary:</dt>",
+   "target": ".p-4.rounded-xl.shadow-sm:nth-child(1) > .mt-3.gap-4.flex > dl > div:nth-child(1) > dt",
+   "tags": "wcag2aa wcag143"
+  },
+  {
+   "screen": "26-profile-vouchers.png",
+   "id": "definition-list",
+   "impact": "serious",
+   "help": "<dl> elements must only directly contain properly-ordered <dt> and <dd> groups, <script>, <template> or <div> elements",
+   "nodes": 2,
+   "sample": "<dl class=\"grid flex-1 grid-cols-1 gap-1 text-xs text-slate-600\">",
+   "target": ".p-4.rounded-xl.shadow-sm:nth-child(1) > .mt-3.gap-4.flex > dl",
+   "tags": "wcag2a wcag131"
+  },
+  {
+   "screen": "26-profile-vouchers.png",
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "help": "Elements must have their visible text as part of their accessible name",
+   "nodes": 1,
+   "sample": "<button id=\"userBtn\" aria-haspopup=\"true\" aria-expanded=\"false\" aria-label=\"Account menu for Dr. Hashita\" class=\"flex items-center gap-2 rounded-lg p-1.5 hover:bg-slate-100\">",
+   "target": "#userBtn",
+   "tags": "wcag21a wcag253"
+  },
+  {
+   "screen": "27-profile-tpt.png",
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "nodes": 19,
+   "sample": "<span class=\"opacity-80\">22Oct</span>",
+   "target": "div[title=\"Dose 1 · 22 Oct 2026 · taken\"] > .opacity-80",
+   "tags": "wcag2aa wcag143"
+  },
+  {
+   "screen": "27-profile-tpt.png",
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "help": "Elements must have their visible text as part of their accessible name",
+   "nodes": 1,
+   "sample": "<button id=\"userBtn\" aria-haspopup=\"true\" aria-expanded=\"false\" aria-label=\"Account menu for Dr. Hashita\" class=\"flex items-center gap-2 rounded-lg p-1.5 hover:bg-slate-100\">",
+   "target": "#userBtn",
+   "tags": "wcag21a wcag253"
+  },
+  {
+   "screen": "28-profile-documents.png",
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "help": "Elements must have their visible text as part of their accessible name",
+   "nodes": 1,
+   "sample": "<button id=\"userBtn\" aria-haspopup=\"true\" aria-expanded=\"false\" aria-label=\"Account menu for Dr. Hashita\" class=\"flex items-center gap-2 rounded-lg p-1.5 hover:bg-slate-100\">",
+   "target": "#userBtn",
+   "tags": "wcag21a wcag253"
+  },
+  {
+   "screen": "29-profile-consult.png",
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "nodes": 1,
+   "sample": "<button onclick=\"callPatient()\" class=\"inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 font-semibold text-white hover:bg-emerald-700\">",
+   "target": ".bg-emerald-600",
+   "tags": "wcag2aa wcag143"
+  },
+  {
+   "screen": "29-profile-consult.png",
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "help": "Elements must have their visible text as part of their accessible name",
+   "nodes": 1,
+   "sample": "<button id=\"userBtn\" aria-haspopup=\"true\" aria-expanded=\"false\" aria-label=\"Account menu for Dr. Hashita\" class=\"flex items-center gap-2 rounded-lg p-1.5 hover:bg-slate-100\">",
+   "target": "#userBtn",
+   "tags": "wcag21a wcag253"
+  },
+  {
+   "screen": "30-profile-messages.png",
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "help": "Elements must have their visible text as part of their accessible name",
+   "nodes": 1,
+   "sample": "<button id=\"userBtn\" aria-haspopup=\"true\" aria-expanded=\"false\" aria-label=\"Account menu for Dr. Hashita\" class=\"flex items-center gap-2 rounded-lg p-1.5 hover:bg-slate-100\">",
+   "target": "#userBtn",
+   "tags": "wcag21a wcag253"
+  },
+  {
+   "screen": "32-start-tpt-dialog.png",
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "nodes": 8,
+   "sample": "<button onclick=\"startTpt()\" class=\"inline-flex items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-accent-600\">",
+   "target": "button[onclick=\"startTpt()\"]",
+   "tags": "wcag2aa wcag143"
+  },
+  {
+   "screen": "32-start-tpt-dialog.png",
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "help": "Elements must have their visible text as part of their accessible name",
+   "nodes": 1,
+   "sample": "<button id=\"userBtn\" aria-haspopup=\"true\" aria-expanded=\"false\" aria-label=\"Account menu for Dr. Hashita\" class=\"flex items-center gap-2 rounded-lg p-1.5 hover:bg-slate-100\">",
+   "target": "#userBtn",
+   "tags": "wcag21a wcag253"
+  },
+  {
+   "screen": "32-start-tpt-dialog.png",
+   "id": "label",
+   "impact": "critical",
+   "help": "Form elements must have labels",
+   "nodes": 2,
+   "sample": "<input id=\"tTime\" type=\"time\" class=\"block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 shadow-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-100\" value=\"08:",
+   "target": "#tTime",
+   "tags": "wcag2a wcag412"
+  },
+  {
+   "screen": "32-start-tpt-dialog.png",
+   "id": "select-name",
+   "impact": "critical",
+   "help": "Select element must have an accessible name",
+   "nodes": 1,
+   "sample": "<select id=\"tReg\" class=\"block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 shadow-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-100\">",
+   "target": "#tReg",
+   "tags": "wcag2a wcag412"
+  },
+  {
+   "screen": "32-start-tpt-dialog.png",
+   "id": "target-size",
+   "impact": "serious",
+   "help": "All touch targets must be 24px large, or leave sufficient space",
+   "nodes": 6,
+   "sample": "<input type=\"checkbox\" class=\"pa mt-0.5 accent-[#2C5457]\" style=\"\">",
+   "target": ".items-start.py-0\\.5:nth-child(4) > .pa.mt-0\\.5.accent-\\[\\#2C5457\\]",
+   "tags": "wcag22aa wcag258"
+  },
+  {
+   "screen": "33-teleconsult-dialog.png",
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "nodes": 12,
+   "sample": "<span class=\"inline-flex items-center rounded-md bg-info px-2 py-0.5 text-xs font-bold text-white\">Cy-TB</span>",
+   "target": ".bg-info",
+   "tags": "wcag2aa wcag143"
+  },
+  {
+   "screen": "33-teleconsult-dialog.png",
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "help": "Elements must have their visible text as part of their accessible name",
+   "nodes": 1,
+   "sample": "<button id=\"userBtn\" aria-haspopup=\"true\" aria-expanded=\"false\" aria-label=\"Account menu for Dr. Hashita\" class=\"flex items-center gap-2 rounded-lg p-1.5 hover:bg-slate-100\">",
+   "target": "#userBtn",
+   "tags": "wcag21a wcag253"
+  },
+  {
+   "screen": "33-teleconsult-dialog.png",
+   "id": "select-name",
+   "impact": "critical",
+   "help": "Select element must have an accessible name",
+   "nodes": 2,
+   "sample": "<select id=\"ncReason\" class=\"block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 shadow-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-100\">",
+   "target": "#ncReason",
+   "tags": "wcag2a wcag412"
+  },
+  {
+   "screen": "34-bulk-import-check.png",
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "help": "Elements must have their visible text as part of their accessible name",
+   "nodes": 1,
+   "sample": "<button id=\"userBtn\" aria-haspopup=\"true\" aria-expanded=\"false\" aria-label=\"Account menu for Dr. Hashita\" class=\"flex items-center gap-2 rounded-lg p-1.5 hover:bg-slate-100\">",
+   "target": "#userBtn",
+   "tags": "wcag21a wcag253"
+  },
+  {
+   "screen": "34-bulk-import-check.png",
+   "id": "scrollable-region-focusable",
+   "impact": "serious",
+   "help": "Scrollable region must have keyboard access",
+   "nodes": 1,
+   "sample": "<div class=\"max-h-[28rem] overflow-auto rounded-xl border border-slate-200\">",
+   "target": ".max-h-\\[28rem\\]",
+   "tags": "wcag2a wcag211 wcag213"
+  },
+  {
+   "screen": "38-admin-dashboard.png",
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "nodes": 10,
+   "sample": "<span class=\"inline-flex items-center rounded-md bg-info px-2 py-0.5 text-xs font-bold text-white\">Cy-TB</span>",
+   "target": ".px-5.py-2\\.5:nth-child(1) > .bg-info.inline-flex.text-white",
+   "tags": "wcag2aa wcag143"
+  },
+  {
+   "screen": "38-admin-dashboard.png",
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "help": "Elements must have their visible text as part of their accessible name",
+   "nodes": 1,
+   "sample": "<button id=\"userBtn\" aria-haspopup=\"true\" aria-expanded=\"false\" aria-label=\"Account menu for Dr. Sadhana\" class=\"flex items-center gap-2 rounded-lg p-1.5 hover:bg-slate-100\">",
+   "target": "#userBtn",
+   "tags": "wcag21a wcag253"
+  },
+  {
+   "screen": "38-admin-dashboard.png",
+   "id": "select-name",
+   "impact": "critical",
+   "help": "Select element must have an accessible name",
+   "nodes": 4,
+   "sample": "<select id=\"fState\" class=\"block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm\"><option value=\"\">All states</option><option value=\"DL\">Delhi</option><option value=\"TN\">Tamil Nadu</option></select>",
+   "target": "#fState",
+   "tags": "wcag2a wcag412"
+  },
+  {
+   "screen": "39-masters-geo.png",
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "help": "Elements must have their visible text as part of their accessible name",
+   "nodes": 1,
+   "sample": "<button id=\"userBtn\" aria-haspopup=\"true\" aria-expanded=\"false\" aria-label=\"Account menu for Dr. Sadhana\" class=\"flex items-center gap-2 rounded-lg p-1.5 hover:bg-slate-100\">",
+   "target": "#userBtn",
+   "tags": "wcag21a wcag253"
+  },
+  {
+   "screen": "40-masters-facilities.png",
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "nodes": 8,
+   "sample": "<div class=\"text-xs text-slate-400\">F01</div>",
+   "target": "tr:nth-child(1) > .text-slate-700:nth-child(1) > .text-slate-400.text-xs",
+   "tags": "wcag2aa wcag143"
+  },
+  {
+   "screen": "40-masters-facilities.png",
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "help": "Elements must have their visible text as part of their accessible name",
+   "nodes": 9,
+   "sample": "<button id=\"userBtn\" aria-haspopup=\"true\" aria-expanded=\"false\" aria-label=\"Account menu for Dr. Sadhana\" class=\"flex items-center gap-2 rounded-lg p-1.5 hover:bg-slate-100\">",
+   "target": "#userBtn",
+   "tags": "wcag21a wcag253"
+  },
+  {
+   "screen": "41-masters-doctors.png",
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "nodes": 16,
+   "sample": "<div class=\"text-xs text-slate-400\">D01</div>",
+   "target": "tr:nth-child(1) > .text-slate-700:nth-child(1) > .text-slate-400.text-xs",
+   "tags": "wcag2aa wcag143"
+  },
+  {
+   "screen": "41-masters-doctors.png",
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "help": "Elements must have their visible text as part of their accessible name",
+   "nodes": 1,
+   "sample": "<button id=\"userBtn\" aria-haspopup=\"true\" aria-expanded=\"false\" aria-label=\"Account menu for Dr. Sadhana\" class=\"flex items-center gap-2 rounded-lg p-1.5 hover:bg-slate-100\">",
+   "target": "#userBtn",
+   "tags": "wcag21a wcag253"
+  },
+  {
+   "screen": "42-masters-labs.png",
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "nodes": 33,
+   "sample": "<div class=\"text-xs text-slate-400\">L01</div>",
+   "target": "tr:nth-child(1) > .text-slate-700:nth-child(1) > .text-slate-400.text-xs",
+   "tags": "wcag2aa wcag143"
+  },
+  {
+   "screen": "42-masters-labs.png",
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "help": "Elements must have their visible text as part of their accessible name",
+   "nodes": 1,
+   "sample": "<button id=\"userBtn\" aria-haspopup=\"true\" aria-expanded=\"false\" aria-label=\"Account menu for Dr. Sadhana\" class=\"flex items-center gap-2 rounded-lg p-1.5 hover:bg-slate-100\">",
+   "target": "#userBtn",
+   "tags": "wcag21a wcag253"
+  },
+  {
+   "screen": "43-masters-tests.png",
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "nodes": 2,
+   "sample": "<span class=\"inline-flex items-center rounded-md bg-info px-2 py-0.5 text-xs font-bold text-white\">Cy-TB</span>",
+   "target": ".bg-info",
+   "tags": "wcag2aa wcag143"
+  },
+  {
+   "screen": "43-masters-tests.png",
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "help": "Elements must have their visible text as part of their accessible name",
+   "nodes": 1,
+   "sample": "<button id=\"userBtn\" aria-haspopup=\"true\" aria-expanded=\"false\" aria-label=\"Account menu for Dr. Sadhana\" class=\"flex items-center gap-2 rounded-lg p-1.5 hover:bg-slate-100\">",
+   "target": "#userBtn",
+   "tags": "wcag21a wcag253"
+  },
+  {
+   "screen": "44-masters-regimens.png",
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "help": "Elements must have their visible text as part of their accessible name",
+   "nodes": 1,
+   "sample": "<button id=\"userBtn\" aria-haspopup=\"true\" aria-expanded=\"false\" aria-label=\"Account menu for Dr. Sadhana\" class=\"flex items-center gap-2 rounded-lg p-1.5 hover:bg-slate-100\">",
+   "target": "#userBtn",
+   "tags": "wcag21a wcag253"
+  },
+  {
+   "screen": "45-users-roles.png",
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "nodes": 4,
+   "sample": "<span class=\"rounded-md bg-accent text-white px-2 py-0.5 text-xs font-bold\">Lab User</span>",
+   "target": ".justify-between.flex.items-center > .bg-accent.rounded-md.px-2",
+   "tags": "wcag2aa wcag143"
+  },
+  {
+   "screen": "45-users-roles.png",
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "help": "Elements must have their visible text as part of their accessible name",
+   "nodes": 1,
+   "sample": "<button id=\"userBtn\" aria-haspopup=\"true\" aria-expanded=\"false\" aria-label=\"Account menu for Dr. Sadhana\" class=\"flex items-center gap-2 rounded-lg p-1.5 hover:bg-slate-100\">",
+   "target": "#userBtn",
+   "tags": "wcag21a wcag253"
+  },
+  {
+   "screen": "45-users-roles.png",
+   "id": "select-name",
+   "impact": "critical",
+   "help": "Select element must have an accessible name",
+   "nodes": 1,
+   "sample": "<select id=\"fRole\" class=\"rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm\"><option value=\"\">All roles</option><option>Super Admin</option><option>Program User</option><option>Lab User</option></select>",
+   "target": "#fRole",
+   "tags": "wcag2a wcag412"
+  },
+  {
+   "screen": "46-message-templates.png",
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "nodes": 53,
+   "sample": "<span class=\"font-mono text-xs font-normal text-slate-400\">already_answered</span>",
+   "target": ".hover\\:border-brand-200.rounded-2xl.border-slate-200:nth-child(1) > .justify-between.flex-wrap.gap-2 > .font-bold.text-slate-800.text-sm > .font-mono.font-normal.text-slate-400",
+   "tags": "wcag2aa wcag143"
+  },
+  {
+   "screen": "46-message-templates.png",
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "help": "Elements must have their visible text as part of their accessible name",
+   "nodes": 1,
+   "sample": "<button id=\"userBtn\" aria-haspopup=\"true\" aria-expanded=\"false\" aria-label=\"Account menu for Dr. Sadhana\" class=\"flex items-center gap-2 rounded-lg p-1.5 hover:bg-slate-100\">",
+   "target": "#userBtn",
+   "tags": "wcag21a wcag253"
+  },
+  {
+   "screen": "46-message-templates.png",
+   "id": "select-name",
+   "impact": "critical",
+   "help": "Select element must have an accessible name",
+   "nodes": 1,
+   "sample": "<select id=\"lang\" class=\"rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs\"><option>English</option><option>Tamil</option><option>Hindi</option></select>",
+   "target": "#lang",
+   "tags": "wcag2a wcag412"
+  },
+  {
+   "screen": "47-settings.png",
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "help": "Elements must have their visible text as part of their accessible name",
+   "nodes": 1,
+   "sample": "<button id=\"userBtn\" aria-haspopup=\"true\" aria-expanded=\"false\" aria-label=\"Account menu for Dr. Sadhana\" class=\"flex items-center gap-2 rounded-lg p-1.5 hover:bg-slate-100\">",
+   "target": "#userBtn",
+   "tags": "wcag21a wcag253"
+  },
+  {
+   "screen": "48-activity-log.png",
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "nodes": 26,
+   "sample": "<span class=\"text-slate-400\">15:57:27</span>",
+   "target": "tr:nth-child(1) > .font-mono.px-5.text-slate-600 > .text-slate-400",
+   "tags": "wcag2aa wcag143"
+  },
+  {
+   "screen": "48-activity-log.png",
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "help": "Elements must have their visible text as part of their accessible name",
+   "nodes": 1,
+   "sample": "<button id=\"userBtn\" aria-haspopup=\"true\" aria-expanded=\"false\" aria-label=\"Account menu for Dr. Sadhana\" class=\"flex items-center gap-2 rounded-lg p-1.5 hover:bg-slate-100\">",
+   "target": "#userBtn",
+   "tags": "wcag21a wcag253"
+  },
+  {
+   "screen": "48-activity-log.png",
+   "id": "label",
+   "impact": "critical",
+   "help": "Form elements must have labels",
+   "nodes": 2,
+   "sample": "<input id=\"from\" type=\"datetime-local\" class=\"block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm\" style=\"\">",
+   "target": "#from",
+   "tags": "wcag2a wcag412"
+  },
+  {
+   "screen": "48-activity-log.png",
+   "id": "select-name",
+   "impact": "critical",
+   "help": "Select element must have an accessible name",
+   "nodes": 3,
+   "sample": "<select id=\"app\" class=\"block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm\"><option value=\"\">All applications</option><option>Lab app</option><option>System</option><option>Web MIS</option><option",
+   "target": "#app",
+   "tags": "wcag2a wcag412"
+  },
+  {
+   "screen": "49-admin-whatsapp-logs.png",
+   "id": "label-content-name-mismatch",
+   "impact": "serious",
+   "help": "Elements must have their visible text as part of their accessible name",
+   "nodes": 1,
+   "sample": "<button id=\"userBtn\" aria-haspopup=\"true\" aria-expanded=\"false\" aria-label=\"Account menu for Dr. Sadhana\" class=\"flex items-center gap-2 rounded-lg p-1.5 hover:bg-slate-100\">",
+   "target": "#userBtn",
+   "tags": "wcag21a wcag253"
+  },
+  {
+   "screen": "51-phone-dashboard.png",
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "nodes": 8,
+   "sample": "<span class=\"inline-flex items-center rounded-md bg-info px-2 py-0.5 text-xs font-bold text-white\">Cy-TB</span>",
+   "target": ".px-5.py-2\\.5:nth-child(1) > .bg-info.inline-flex.text-white",
+   "tags": "wcag2aa wcag143"
+  },
+  {
+   "screen": "51-phone-dashboard.png",
+   "id": "scrollable-region-focusable",
+   "impact": "serious",
+   "help": "Scrollable region must have keyboard access",
+   "nodes": 3,
+   "sample": "<div class=\"overflow-x-auto\">",
+   "target": ".rounded-2xl.shadow-sm.border-slate-200:nth-child(4) > .overflow-x-auto",
+   "tags": "wcag2a wcag211 wcag213"
+  },
+  {
+   "screen": "51-phone-dashboard.png",
+   "id": "select-name",
+   "impact": "critical",
+   "help": "Select element must have an accessible name",
+   "nodes": 4,
+   "sample": "<select id=\"fState\" class=\"block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm bg-slate-100\" disabled=\"\"><option value=\"TN\" selected=\"\">Tamil Nadu</option></select>",
+   "target": "#fState",
+   "tags": "wcag2a wcag412"
+  },
+  {
+   "screen": "52-phone-beneficiaries.png",
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "nodes": 8,
+   "sample": "<span class=\"rounded-md bg-accent-50 text-accent-700 px-2 py-0.5 font-semibold\">High-risk individual</span>",
+   "target": "tr:nth-child(8) > .px-3:nth-child(2) > .bg-accent-50.text-accent-700.px-2",
+   "tags": "wcag2aa wcag143"
+  },
+  {
+   "screen": "52-phone-beneficiaries.png",
+   "id": "select-name",
+   "impact": "critical",
+   "help": "Select element must have an accessible name",
+   "nodes": 4,
+   "sample": "<select id=\"fType\" class=\"block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm\"><option value=\"\">All types</option><option value=\"HHC\">Household contact</option><option value=\"HR\">High-risk</option>",
+   "target": "#fType",
+   "tags": "wcag2a wcag412"
+  },
+  {
+   "screen": "53-phone-register.png",
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "nodes": 2,
+   "sample": "<span class=\"font-normal text-slate-400\">(numbers only)</span>",
+   "target": "div:nth-child(1) > .text-slate-600.mb-1 > .text-slate-400.font-normal",
+   "tags": "wcag2aa wcag143"
+  },
+  {
+   "screen": "53-phone-register.png",
+   "id": "label",
+   "impact": "critical",
+   "help": "Form elements must have labels",
+   "nodes": 4,
+   "sample": "<input id=\"indexName\" class=\"block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm\" style=\"\">",
+   "target": "#indexName",
+   "tags": "wcag2a wcag412"
+  },
+  {
+   "screen": "53-phone-register.png",
+   "id": "select-name",
+   "impact": "critical",
+   "help": "Select element must have an accessible name",
+   "nodes": 4,
+   "sample": "<select id=\"hasWa\" class=\"block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm\"><option value=\"same\">Yes – same number</option><option value=\"other\">No – WhatsApp is on another number</option><optio",
+   "target": "#hasWa",
+   "tags": "wcag2a wcag412"
+  },
+  {
+   "screen": "54-phone-profile.png",
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "nodes": 12,
+   "sample": "<span class=\"inline-flex items-center rounded-md bg-info px-2 py-0.5 text-xs font-bold text-white\">Cy-TB</span>",
+   "target": ".bg-info",
+   "tags": "wcag2aa wcag143"
+  },
+  {
+   "screen": "55-phone-tpt.png",
+   "id": "select-name",
+   "impact": "critical",
+   "help": "Select element must have an accessible name",
+   "nodes": 1,
+   "sample": "<select id=\"fStatus\" class=\"rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm\"><option value=\"\">All</option><option>On treatment</option><option>Completed</option><option value=\"alert\">Missed-dose alert</op",
+   "target": "#fStatus",
+   "tags": "wcag2a wcag412"
+  },
+  {
+   "screen": "56-phone-tasks.png",
+   "id": "color-contrast",
+   "impact": "serious",
+   "help": "Elements must meet minimum color contrast ratio thresholds",
+   "nodes": 19,
+   "sample": "<div>Sun</div>",
+   "target": ".text-center > div:nth-child(1)",
+   "tags": "wcag2aa wcag143"
+  },
+  {
+   "screen": "56-phone-tasks.png",
+   "id": "select-name",
+   "impact": "critical",
+   "help": "Select element must have an accessible name",
+   "nodes": 1,
+   "sample": "<select id=\"fac\" class=\"block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm\">",
+   "target": "#fac",
+   "tags": "wcag2a wcag412"
+  }
+ ],
+ "problems": [
+  {
+   "kind": "HTTP 401",
+   "role": "Not signed in",
+   "url": "about:blank",
+   "text": "GET dashboard.html"
+  },
+  {
+   "kind": "console error",
+   "role": "Not signed in",
+   "url": "dashboard.html",
+   "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  },
+  {
+   "kind": "console error",
+   "role": "Not signed in",
+   "url": "dashboard.html",
+   "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  },
+  {
+   "kind": "console error",
+   "role": "Not signed in",
+   "url": "dashboard.html",
+   "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  },
+  {
+   "kind": "console error",
+   "role": "Not signed in",
+   "url": "login.html",
+   "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  },
+  {
+   "kind": "HTTP 403",
+   "role": "Program User",
+   "url": "beneficiaries.html",
+   "text": "GET masters.html"
+  },
+  {
+   "kind": "console error",
+   "role": "Program User",
+   "url": "masters.html",
+   "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+  },
+  {
+   "kind": "HTTP 401",
+   "role": "Program User",
+   "url": "login.html",
+   "text": "GET dashboard.html"
+  },
+  {
+   "kind": "console error",
+   "role": "Program User",
+   "url": "dashboard.html",
+   "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  },
+  {
+   "kind": "console error",
+   "role": "Program User",
+   "url": "dashboard.html",
+   "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  }
+ ],
+ "reflow": [
+  {
+   "page": "dashboard.html",
+   "scrollWidth": 320,
+   "width": 320
+  },
+  {
+   "page": "tasks.html",
+   "scrollWidth": 320,
+   "width": 320
+  },
+  {
+   "page": "beneficiaries.html",
+   "scrollWidth": 320,
+   "width": 320
+  },
+  {
+   "page": "register.html",
+   "scrollWidth": 320,
+   "width": 320
+  },
+  {
+   "page": "beneficiary.html",
+   "scrollWidth": 320,
+   "width": 320
+  },
+  {
+   "page": "vouchers.html",
+   "scrollWidth": 320,
+   "width": 320
+  },
+  {
+   "page": "results.html",
+   "scrollWidth": 320,
+   "width": 320
+  },
+  {
+   "page": "tpt.html",
+   "scrollWidth": 320,
+   "width": 320
+  },
+  {
+   "page": "teleconsult.html",
+   "scrollWidth": 320,
+   "width": 320
+  },
+  {
+   "page": "whatsapp.html",
+   "scrollWidth": 320,
+   "width": 320
+  },
+  {
+   "page": "import.html",
+   "scrollWidth": 320,
+   "width": 320
+  }
+ ],
+ "made": {
+  "beneficiary": "BEN-0032",
+  "seeded": "BEN-0001"
+ }
+}

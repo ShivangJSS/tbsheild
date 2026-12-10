@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TPT &amp; Adherence · TB Shield MIS</title>
+<link rel="stylesheet" href="assets/tailwind.css?v=2">
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased" data-page="tpt" data-title="TPT &amp; Adherence" data-wired="1" data-needs="beneficiaries,vouchers,tpt">
+<a href="#content" class="sr-only-focusable fixed left-2 top-2 z-50 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-brand shadow">Skip to content</a>
+<div class="flex min-h-screen">
+  <aside id="sidebar"></aside>
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header id="topbar"></header>
+    <main id="content" class="flex-1 space-y-4 p-4 lg:p-6">
+      <div id="kpis" class="grid grid-cols-2 gap-3 md:grid-cols-4"></div>
+      <div id="pending"></div>
+      <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3">
+          <h2 class="text-sm font-bold text-tifa-800">Beneficiaries on TPT</h2>
+          <select id="fStatus" aria-label="Status" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"><option value="">All</option><option>On treatment</option><option>Completed</option><option value="alert">Missed-dose alert</option></select>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-sm">
+            <thead class="bg-slate-50 text-left text-xs font-semibold text-slate-500"><tr><th class="px-5 py-3">Beneficiary</th><th class="px-3 py-3">Regimen</th><th class="px-3 py-3">Started</th><th class="px-3 py-3">Progress</th><th class="px-3 py-3">Adherence</th><th class="px-3 py-3">Last response</th><th class="px-3 py-3">Next dose</th><th class="px-5 py-3">Status</th></tr></thead>
+            <tbody id="rows" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+    <footer id="footer"></footer>
+  </div>
+</div>
+<script src="assets/brand.js?v=1"></script>
+<script src="assets/api.js?v=1"></script>
+<script src="assets/app.js?v=3"></script>
+<script type="text/plain" id="page-code">
+  const fStatus = document.getElementById('fStatus');
+  function render() {
+    const all = scopedTpt().map(t => ({ t, a: adherence(t), b: ben(t.ben) }));
+    const active = all.filter(x => x.t.status === 'On treatment');
+    const alerts = active.filter(x => x.a.streak >= DATA.settings.escalateAfterMissed);
+    const due = all.reduce((s, x) => s + x.a.due, 0), taken = all.reduce((s, x) => s + x.a.taken, 0);
+    const k = (l, v, s, c) => `<div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><div class="text-xs font-semibold text-slate-500">${l}</div><div class="mt-1 text-2xl font-bold ${c}">${v}</div><div class="text-[11px] text-slate-500">${s}</div></div>`;
+    document.getElementById('kpis').innerHTML = k('On treatment', active.length, `${active.reduce((s, x) => s + x.a.open, 0)} past doses not confirmed`, 'text-tifa-800') + k('Completed', all.filter(x => x.t.status === 'Completed').length, 'Full course confirmed', 'text-emerald-700') + k('Overall adherence', due ? Math.round(taken / due * 100) + '%' : '—', `${taken} taken of ${due} confirmed doses`, 'text-brand') + k('Missed-dose alerts', alerts.length, `≥${DATA.settings.escalateAfterMissed} consecutive misses`, alerts.length ? 'text-rose-700' : 'text-slate-700');
+
+    const pend = scopedBens().filter(b => b.status === 'TBI positive');
+    document.getElementById('pending').innerHTML = pend.length ? `<div class="rounded-2xl border border-accent-100 bg-accent-50 p-4"><div class="mb-2 text-sm font-bold text-accent-700">TPT decision pending (${pend.length})</div><div class="flex flex-wrap gap-2">${pend.map(b => `<a href="${L('beneficiary.html?id=' + b.id + '#tpt')}" class="rounded-lg bg-white px-3 py-2 text-sm font-semibold text-slate-800 shadow-sm ring-1 ring-accent-100 hover:ring-accent">${esc(b.name)} <span class="text-xs font-normal text-slate-500">· TBI positive · ${esc(facility(b.facility).name)}</span></a>`).join('')}</div></div>` : '';
+
+    const list = all.filter(x => !fStatus.value || (fStatus.value === 'alert' ? alerts.includes(x) : x.t.status === fStatus.value));
+    document.getElementById('rows').innerHTML = list.map(({ t, a, b }) => {
+      const r = regimen(t.regimen);
+      const alert = t.status === 'On treatment' && a.streak >= DATA.settings.escalateAfterMissed;
+      return `<tr class="hover:bg-slate-50 ${alert ? 'bg-rose-50/40' : ''}">
+        <td class="px-5 py-3"><a href="${L('beneficiary.html?id=' + b.id + '#tpt')}" class="font-semibold text-slate-800 hover:text-brand">${esc(b.name)}</a><div class="text-xs text-slate-500">${typeLabel(b)} · ${esc(facility(b.facility).name)}</div></td>
+        <td class="px-3 py-3 text-xs"><span class="font-semibold">${t.regimen}</span><div class="text-slate-500">${r.freq} · ${r.duration}</div></td>
+        <td class="px-3 py-3 text-xs text-slate-600">${fmt(t.start)}</td>
+        <td class="px-3 py-3 text-xs"><div class="w-28"><div class="h-1.5 overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full bg-tifa" style="width:${Math.round(a.taken / a.total * 100)}%"></div></div><div class="mt-1 text-slate-500">${a.taken}/${a.total} doses</div></div></td>
+        <td class="px-3 py-3 font-semibold ${a.pct === null ? 'text-slate-400' : a.pct >= 90 ? 'text-emerald-700' : a.pct >= 80 ? 'text-amber-700' : 'text-rose-700'}">${pctText(a)}${a.open && t.status === 'On treatment' ? `<div class="text-[11px] font-semibold text-amber-700">${a.open} not confirmed</div>` : ''}</td>
+        <td class="px-3 py-3 text-xs">${t.pendingToday ? '<span class="font-semibold text-amber-700">Awaiting today\'s reply</span>' : a.last ? `${a.last.state === 'taken' ? '<span class="text-emerald-700">✅ Taken</span>' : '<span class="text-rose-700">❌ Missed</span>'}<div class="text-slate-500">${fmt(a.last.date)}</div>` : '—'}${alert ? `<div class="mt-0.5 font-semibold text-rose-700">${a.streak} missed in a row</div>` : ''}</td>
+        <td class="px-3 py-3 text-xs text-slate-600">${t.status === 'Completed' ? '—' : a.next ? fmt(a.next.date) : '—'}</td>
+        <td class="px-5 py-3">${badge(t.status)}</td>
+      </tr>`;
+    }).join('') || emptyRow(8);
+  }
+  fStatus.addEventListener('input', render);
+  render();
+  addResetFilters(['fStatus']);
+</script>
+</body>
+</html>

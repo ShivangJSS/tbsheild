@@ -1,0 +1,16 @@
+........................................................................ [ 25%]
+........................................................................ [ 50%]
+........................................................................ [ 75%]
+.......................................................................  [100%]
+=============================== warnings summary ===============================
+tests/test_api_auth.py::test_no_token_is_refused
+  /Users/keder/Myproject/Reach-TBP/tbshield/backend/.venv/lib/python3.13/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+tests/test_whatsapp.py::test_the_first_answer_to_a_dose_question_stays
+  /Users/keder/Myproject/Reach-TBP/tbshield/backend/tests/test_whatsapp.py:1505: SAWarning: nested transaction already deassociated from connection
+    s.execute(update(m.MessageLog).where(m.MessageLog.message_id == told[0].message_id).values(delivery_status="Queued", error_code=None)); s.commit()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+287 passed, 2 warnings in 92.62s (0:01:32)
+done

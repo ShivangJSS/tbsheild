@@ -1,0 +1,6 @@
+[Unit]
+Description=TB Shield watchdog (API health, restart if hung; logs public HTTPS availability)
+
+[Service]
+Type=oneshot
+ExecStart=%h/tbshield-app/tbshield-watchdog.sh

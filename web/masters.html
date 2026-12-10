@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Master Tables · TB Shield MIS</title>
+<link rel="stylesheet" href="assets/tailwind.css?v=2">
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased" data-page="masters" data-title="Master Tables" data-wired="1" data-needs="">
+<a href="#content" class="sr-only-focusable fixed left-2 top-2 z-50 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-brand shadow">Skip to content</a>
+<div class="flex min-h-screen">
+  <aside id="sidebar"></aside>
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header id="topbar"></header>
+    <main id="content" class="flex-1 space-y-4 p-4 lg:p-6">
+      <div id="tabs" class="flex gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1 shadow-sm"></div>
+      <div id="panel"></div>
+    </main>
+    <footer id="footer"></footer>
+  </div>
+</div>
+<script src="assets/brand.js?v=1"></script>
+<script src="assets/api.js?v=1"></script>
+<script src="assets/app.js?v=3"></script>
+<script type="text/plain" id="page-code">
+  const MASTERS = {
+    geo: { label: 'States & Districts', cols: ['District', 'State', 'Facilities', 'Labs'], rows: () => DATA.districts.map(d => [esc(d.name), esc(byId(DATA.states, d.state).name), DATA.facilities.filter(f => f.district === d.id).length, DATA.labs.filter(l => l.district === d.id).length]), fields: [['State', 'select:states'], ['District name', 'text'], ['District code', 'text']] },
+    facilities: { label: 'Facilities (TPT clinics)', cols: ['Facility', 'Client code', 'Type', 'District', 'Lead doctor', 'TB care coordinator'], rows: () => DATA.facilities.map(f => [`<b>${esc(f.name)}</b><div class="text-xs text-slate-400">${f.id}</div>`, `<button onclick="editCode('${f.id}')" class="font-semibold text-brand hover:underline" aria-label="${f.clientCode ? esc(f.clientCode) : '+ Add'}: client code of ${esc(f.name)}. Change">${f.clientCode ? `<span class="font-mono">${esc(f.clientCode)}</span>` : '+ Add'}</button>`, `<span class="rounded-md ${f.type === 'Apex' ? 'bg-brand-50 text-brand-700' : 'bg-tifa-50 text-tifa-700'} px-2 py-0.5 text-xs font-semibold">${f.type}</span>`, esc(district(f.district).name), esc(f.doctor), esc(f.coordinator)]), fields: [['Facility name', 'text'], ['Type', 'select:Apex,Satellite'], ['District', 'select:districts'], ['Lead doctor', 'text'], ['TB care coordinator', 'text'], ['Address', 'text']] },
+    doctors: { label: 'Doctors', cols: ['Doctor', 'Facility', 'Specialty', 'Mobile'], rows: () => DATA.doctors.map(d => [`<b>${esc(d.name)}</b><div class="text-xs text-slate-400">${d.id}</div>`, `${esc(facility(d.facility).name)}<div class="text-xs text-slate-400">${d.facility}</div>`, esc(d.specialty) || '<span class="text-slate-400">–</span>', esc(d.mobile) || '<span class="text-slate-400">–</span>']) },
+    labs: { label: 'Labs (X-ray / TBI)', cols: ['Lab', 'Kind', 'District', 'Registered for', 'Doing now (set by the lab)', 'Home visits (set by the lab)', 'Registered phone'], rows: () => DATA.labs.map(l => [`<b>${esc(l.name)}</b><div class="text-xs text-slate-400">${l.id}</div>`, l.kind, esc(district(l.district).name), `<div class="flex flex-wrap gap-1">${l.tests.map(testChip).join('')}</div>`, `<div class="flex flex-wrap gap-1.5">${l.tests.map(t => `<button onclick="toggleLabTest('${l.id}','${t}')" title="Tap to switch ${labOffers(l, t) ? 'off' : 'on'} (same as the lab doing it in the Lab app)" class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${labOffers(l, t) ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-slate-100 text-slate-400 ring-slate-200 line-through'}">${labOffers(l, t) ? '●' : '○'} ${test(t).short}</button>`).join('')}</div>`, `<div class="flex flex-wrap gap-1.5">${l.tests.map(t => `<button onclick="toggleLabHome('${l.id}','${t}')" aria-pressed="${labHomeFor(l, t)}" title="Tap to switch home visits ${labHomeFor(l, t) ? 'off' : 'on'} for this test" class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${labHomeFor(l, t) ? 'bg-brand-50 text-brand-700 ring-brand-100' : 'bg-slate-100 text-slate-500 ring-slate-200'}">${labHomeFor(l, t) ? '●' : '○'} ${test(t).short}</button>`).join('')}</div>`, `<span class="font-mono text-xs">${l.phone}</span>`]), fields: [['Lab name', 'text'], ['Kind', 'select:Standalone,In-house'], ['District', 'select:districts'], ['Tests offered', 'checks:tests'], ['MOU valid till', 'date'], ['Contact phone', 'text']] },
+    tests: { label: 'Tests', cols: ['Code', 'Test', 'Category', 'Result options'], rows: () => DATA.tests.map(t => [testChip(t.id), esc(t.name), t.kind, `<div class="flex flex-wrap gap-1">${t.results.map(r => `<span class="rounded bg-slate-100 px-1.5 py-0.5 text-xs">${esc(r)}</span>`).join('')}</div>`]), fields: [['Test code', 'text'], ['Test name', 'text'], ['Category', 'select:Imaging,TB infection'], ['Result options (comma separated)', 'text'], ['Report attachment', 'select:Required,Optional']] },
+    regimens: { label: 'TPT Regimens', cols: ['Code', 'Regimen', 'Frequency', 'Duration', 'Total doses'], rows: () => DATA.regimens.map(r => [`<b>${r.id}</b>`, esc(r.name), r.freq, r.duration, r.doses]), fields: [['Code', 'text'], ['Regimen name', 'text'], ['Frequency', 'select:Daily,Weekly'], ['Duration', 'text'], ['Total doses', 'number']] },
+  };
+  let tab = (location.hash || '#facilities').slice(1);
+  // Labs switch tests on/off in the Lab app. Here an admin can see it, and change it on the lab's behalf.
+  async function toggleLabTest(labId, t) {
+    const l = lab(labId), on = !labOffers(l, t);
+    try {
+      const r = await api('PUT', `/labs/${labId}/tests/${t}`, { doing_now: on });
+      const hit = r.unused_vouchers_at_this_lab;
+      toast(`${esc(l.name)}: ${test(t).short} switched ${on ? 'on' : 'off'}${hit ? ` · ${hit} unused voucher${hit > 1 ? 's' : ''} need another lab` : ''}`, hit ? 'warn' : 'ok');
+      await refresh();
+    } catch (e) { apiFailed(e); }
+  }
+  // Home visits are off for every lab and test until the lab switches them on in the Lab app (1.4.0 or later), or a Super Admin does it here.
+  function toggleLabHome(labId, t) {
+    const l = lab(labId);
+    if (labHomeFor(l, t)) return saveLabHome(labId, t, false);
+    openModal('Switch home visits on', `<p class="text-sm text-slate-600"><b>${esc(l.name)}</b> will be offered for home visits for <b>${esc(test(t).name)}</b>.</p>
+      <ul class="mt-3 list-disc space-y-1 pl-5 text-sm text-slate-600"><li>The lab has agreed to do this test at the person's home.</li><li>All the lab's phones have TB Shield 1.2.0 or later. Older versions do not show the address. From 1.4.0 the lab can switch this itself in the app.</li><li>The consent text covers sharing the address and mobile number with the lab.</li></ul>`,
+      { footer: `<button onclick="closeModal()" class="${btnGhost}">Back</button><button onclick="closeModal(); saveLabHome('${labId}','${t}',true)" class="${btnPrimary}">Switch on</button>` });
+  }
+  async function saveLabHome(labId, t, on) {
+    try {
+      const r = await api('PUT', `/labs/${labId}/tests/${t}`, { home_visit: on }), hit = r.unused_vouchers_at_this_lab;
+      toast(`${esc(lab(labId).name)}: ${test(t).short} home visits switched ${on ? 'on' : 'off'}${hit ? ` · ${hit} unused home-visit voucher${hit > 1 ? 's' : ''} need a change` : ''}`, hit ? 'warn' : 'ok');
+      await refresh();
+    } catch (e) { apiFailed(e); }
+  }
+  // The client's own clinic code: the clinic is recognised by it when their list is loaded again.
+  function editCode(id) {
+    const f = facility(id);
+    openModal('Client code', `<p class="mb-3 text-sm text-slate-600">${esc(f.name)} · ${f.id}</p><label class="${labelCls}" for="mCode">Client's clinic code</label><input id="mCode" maxlength="30" class="${inputCls}" value="${esc(f.clientCode)}"><p class="mt-1 text-xs text-slate-500">Leave it empty to remove the code.</p>`,
+      { footer: `<button onclick="closeModal()" class="${btnGhost}">Back</button><button onclick="saveCode('${id}')" class="${btnPrimary}">Save</button>` });
+  }
+  async function saveCode(id) {
+    try { await api('PATCH', `/facilities/${id}`, { client_code: document.getElementById('mCode').value.trim() }); closeModal(); toast('Client code saved'); await refresh(); } catch (e) { apiFailed(e); }
+  }
+  // Facilities, doctors and labs can be added and switched off here. States, districts, tests and regimens are fixed lists set up with the system.
+  const EDITABLE = { facilities: 'facilities', doctors: 'doctors', labs: 'labs' };
+  function render() {
+    if (!MASTERS[tab]) tab = 'facilities';
+    document.getElementById('tabs').innerHTML = Object.entries(MASTERS).map(([id, m]) => `<a href="#${id}" ${tab === id ? 'aria-current="page"' : ''} class="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold ${tab === id ? 'bg-tifa text-white' : 'text-slate-600 hover:bg-slate-100'}">${m.label}</a>`).join('');
+    const m = MASTERS[tab], rows = m.rows(), list = EDITABLE[tab] ? DATA[tab] : null;
+    const panel = document.getElementById('panel');
+    panel.style.minHeight = panel.offsetHeight + 'px';          // no jump while the new tab is drawn
+    requestAnimationFrame(() => { panel.style.minHeight = ''; });
+    panel.innerHTML = `<div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3"><div><h2 class="text-sm font-bold text-tifa-800">${m.label}</h2><p class="text-xs text-slate-500">${rows.length} records · ${tab === 'doctors' ? 'offered in "Advised by" on a voucher, for TPT and for consultations' : list ? 'used across vouchers, the lab app and dashboards' : 'fixed list, set up with the system'}</p></div>
+      ${list ? `<button onclick="addRecord()" class="${btnPrimary} !py-1.5">+ Add</button>` : ''}</div>
+      <div class="overflow-x-auto"><table class="min-w-full text-sm"><thead class="bg-slate-50 text-left text-xs font-semibold text-slate-500"><tr>${m.cols.map(c => `<th scope="col" class="px-5 py-3">${c}</th>`).join('')}${list ? '<th scope="col" class="px-5 py-3 text-right">Active</th>' : ''}</tr></thead>
+      <tbody class="divide-y divide-slate-100">${rows.map((r, i) => `<tr class="hover:bg-slate-50 ${list && !list[i].active ? 'opacity-60' : ''}">${r.map(c => `<td class="px-5 py-3 text-slate-700">${c}</td>`).join('')}${list ? `<td class="px-5 py-3 text-right"><label class="inline-flex cursor-pointer items-center gap-2 text-xs text-slate-600"><input type="checkbox" ${list[i].active ? 'checked' : ''} onchange="setActive('${list[i].id}', this.checked)" class="h-4 w-4 accent-[#2C5457]" aria-label="${esc(list[i].name)} is active"> ${list[i].active ? 'Yes' : 'No'}</label></td>` : ''}</tr>`).join('')}</tbody></table></div></div>`;
+  }
+  async function setActive(id, on) {
+    try { await api('PATCH', `/${tab}/${id}`, { is_active: on }); toast(on ? 'Switched on' : 'Switched off', on ? 'ok' : 'warn'); await refresh(); } catch (e) { apiFailed(e); await refresh(); }
+  }
+  const sel = (id, label, opts) => `<div><label class="${labelCls}" for="${id}">${label}</label><select id="${id}" class="${inputCls}">${opts.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('')}</select></div>`;
+  const txt = (id, label, extra = '') => `<div><label class="${labelCls}" for="${id}">${label}</label><input id="${id}" class="${inputCls}" ${extra}></div>`;
+  function addRecord() {
+    const districts = DATA.districts.map(d => [d.id, `${d.name}, ${byId(DATA.states, d.state).name}`]);
+    // A doctor always belongs to a facility that is already in the list: it is chosen, never typed.
+    const facs = DATA.facilities.filter(f => f.active !== false).map(f => [f.id, `${f.name} · ${district(f.district).name} (${f.id})`]);
+    if (tab === 'doctors' && !facs.length) { toast('Add a facility first', 'warn'); return; }
+    const form = tab === 'doctors'
+      ? sel('mFac', 'Facility', [['', 'Select the facility']].concat(facs)) + txt('mName', 'Doctor\'s name', 'maxlength="100" placeholder="Dr. "') + txt('mSpec', 'Specialty (optional)', 'maxlength="60"') + txt('mPhone', 'Mobile (optional, 10 digits)', 'inputmode="numeric" maxlength="10"') + txt('mReg', 'Registration number (optional)', 'maxlength="30"')
+      : tab === 'facilities'
+      ? txt('mName', 'Facility name', 'maxlength="120"') + sel('mType', 'Type', [['Apex', 'Apex'], ['Satellite', 'Satellite']]) + sel('mDistrict', 'District', districts) + txt('mCoord', 'TB care coordinator (name)', 'maxlength="100"') + txt('mNewCode', "Client's clinic code (optional)", 'maxlength="30"')
+      : txt('mName', 'Lab name', 'maxlength="120"') + sel('mKind', 'Kind', [['Standalone', 'Standalone'], ['In-house', 'In-house']]) + sel('mDistrict', 'District', districts) + txt('mPhone', 'Registered phone (10 digits)', 'inputmode="numeric" maxlength="10"')
+        + `<fieldset><legend class="${labelCls}">Tests the lab is registered for</legend><div class="flex flex-wrap gap-3">${DATA.tests.map(t => `<label class="flex items-center gap-1.5 text-sm"><input type="checkbox" name="mTest" value="${t.id}" class="h-4 w-4 accent-[#1A47A0]"> ${t.short}</label>`).join('')}</div></fieldset>`;
+    openModal(`Add – ${MASTERS[tab].label}`, `<div class="grid gap-3">${form}</div>`, { footer: `<button onclick="closeModal()" class="${btnGhost}">Back</button><button onclick="saveRecord()" class="${btnPrimary}">Save</button>` });
+  }
+  async function saveRecord() {
+    const v = id => document.getElementById(id).value.trim();
+    const body = tab === 'doctors' ? { facility_id: v('mFac'), name: v('mName'), specialty: v('mSpec') || null, mobile: v('mPhone') || null, registration_no: v('mReg') || null }
+      : tab === 'facilities' ? { name: v('mName'), facility_type: v('mType'), district_id: v('mDistrict'), coordinator_name: v('mCoord') || null, client_code: v('mNewCode') || null }
+      : { name: v('mName'), lab_kind: v('mKind'), district_id: v('mDistrict'), phone: v('mPhone') || null, tests: [...document.querySelectorAll('input[name=mTest]:checked')].map(i => i.value) };
+    if (tab === 'doctors' && !body.facility_id) { toast('Select the facility', 'warn'); return; }
+    if (body.name.length < 2) { toast('Enter the name', 'warn'); return; }
+    if (tab === 'doctors' && body.mobile && !/^[6-9]\d{9}$/.test(body.mobile)) { toast('Enter a 10-digit mobile number, or leave it empty', 'warn'); return; }
+    if (tab === 'labs' && !body.tests.length) { toast('Tick at least one test', 'warn'); return; }
+    try { const r = await api('POST', `/${tab}`, body); closeModal(); toast(`${esc(r.name)} added (${r.doctor_id || r.lab_id || r.facility_id})`); await refresh(); } catch (e) { apiFailed(e); }
+  }
+  window.addEventListener('hashchange', () => { tab = location.hash.slice(1); render(); });
+  if (adminOnly()) render();
+</script>
+</body>
+</html>

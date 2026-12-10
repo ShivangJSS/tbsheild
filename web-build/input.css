@@ -1,0 +1,17 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Visible keyboard focus everywhere (WCAG 2.4.7) */
+:focus-visible { outline: 3px solid #1A47A0; outline-offset: 2px; }
+.sr-only-focusable:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+/* WCAG 1.4.3 Contrast (10 Dec 2026 test report, W-2): small text needs 4.5:1.
+   Small grey text, and white text on the orange and light-blue brand colours, did not reach it. The brand colours themselves are unchanged. */
+.text-slate-400, .text-slate-500 { color: #5B6B82; }
+.bg-accent.text-white, .bg-info.text-white { color: #0F172A; }
+.bg-emerald-600 { background-color: #047857; }
+.bg-amber-600 { background-color: #B45309; }
+.text-accent-700 { color: #9A4A0D; }
+/* WCAG 2.5.8 Target Size (W-7): tick boxes in the Start TPT dialog */
+input[type=checkbox].pa, input[type=checkbox].rc, input[type=checkbox]#aTb { width: 1.5rem; height: 1.5rem; flex: none; }

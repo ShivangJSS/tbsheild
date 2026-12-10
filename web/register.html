@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Register Beneficiary · TB Shield MIS</title>
+<link rel="stylesheet" href="assets/tailwind.css?v=2">
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased" data-page="register" data-title="Register Beneficiary" data-needs="beneficiaries" data-wired="1">
+<a href="#content" class="sr-only-focusable fixed left-2 top-2 z-50 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-brand shadow">Skip to content</a>
+<div class="flex min-h-screen">
+  <aside id="sidebar"></aside>
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header id="topbar"></header>
+    <main id="content" class="flex-1 p-4 lg:p-6">
+      <form id="form" class="mx-auto max-w-4xl space-y-4" onsubmit="return save(event)">
+        <!-- Type -->
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h2 class="mb-1 text-sm font-bold text-tifa-800">1. Beneficiary category</h2>
+          <p class="mb-3 text-xs text-slate-500">Only consenting household contacts and high-risk individuals who need a chest X-ray or TB infection test are entered here.</p>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <label class="flex cursor-pointer gap-3 rounded-xl border-2 border-brand bg-brand-50/40 p-4" data-type="HHC"><input type="radio" name="type" value="HHC" checked class="mt-1 accent-[#1A47A0]"><span><span class="block text-sm font-bold text-slate-800">Household contact</span><span class="text-xs text-slate-500">Family member of a TB patient diagnosed in a private facility</span></span></label>
+            <label class="flex cursor-pointer gap-3 rounded-xl border-2 border-slate-200 p-4" data-type="HR"><input type="radio" name="type" value="HR" class="mt-1 accent-[#1A47A0]"><span><span class="block text-sm font-bold text-slate-800">High-risk individual</span><span class="text-xs text-slate-500">Diabetes, CKD / dialysis or other immunosuppression – no index patient needed</span></span></label>
+          </div>
+        </section>
+
+        <!-- Index patient -->
+        <section id="indexSec" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h2 class="mb-1 text-sm font-bold text-tifa-800">2. Index TB patient <span class="font-normal text-slate-500">(optional)</span></h2>
+          <p class="mb-3 text-xs text-slate-500">Fill in if known. It can be added later from the beneficiary's profile.</p>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <div><label class="mb-1 block text-xs font-semibold text-slate-600">Ni-kshay ID of index patient <span class="font-normal text-slate-400">(numbers only)</span></label><input id="nikshay" inputmode="numeric" maxlength="12" class="block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="e.g. 202604581"></div>
+            <div><label class="mb-1 block text-xs font-semibold text-slate-600">Name of index TB patient</label><input id="indexName" class="block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
+          </div>
+        </section>
+
+        <!-- Personal -->
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h2 class="mb-3 text-sm font-bold text-tifa-800">3. Personal details</h2>
+          <div class="grid gap-3 sm:grid-cols-6">
+            <div class="sm:col-span-3"><label class="mb-1 block text-xs font-semibold text-slate-600">Name of the beneficiary *</label><input id="name" required maxlength="60" autocomplete="off" class="block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
+            <div><label class="mb-1 block text-xs font-semibold text-slate-600">Age *</label><input id="age" type="number" min="0" max="110" required class="block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
+            <div class="sm:col-span-2"><label class="mb-1 block text-xs font-semibold text-slate-600">Gender *</label><div class="flex gap-1.5"><label class="flex flex-1 items-center justify-center gap-1 rounded-lg border border-slate-300 py-2 text-xs sm:text-sm"><input type="radio" name="sex" value="F" checked class="accent-[#1A47A0]"> Female</label><label class="flex flex-1 items-center justify-center gap-1 rounded-lg border border-slate-300 py-2 text-xs sm:text-sm"><input type="radio" name="sex" value="M" class="accent-[#1A47A0]"> Male</label><label class="flex flex-1 items-center justify-center gap-1 rounded-lg border border-slate-300 py-2 text-xs sm:text-sm"><input type="radio" name="sex" value="T" class="accent-[#1A47A0]"> Transgender</label></div></div>
+            <div class="sm:col-span-2"><label class="mb-1 block text-xs font-semibold text-slate-600">Mobile number *</label><div class="flex rounded-lg border border-slate-300"><span class="flex items-center border-r border-slate-200 px-2.5 text-sm text-slate-500">+91</span><input id="mobile" required inputmode="numeric" maxlength="10" class="w-full rounded-r-lg px-3 py-2 text-sm focus:outline-none"></div><p class="mt-1 text-[11px] text-slate-500">Family members may share one number.</p></div>
+            <div class="sm:col-span-2"><label class="mb-1 block text-xs font-semibold text-slate-600">Is WhatsApp on this number? *</label><select id="hasWa" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"><option value="same">Yes – same number</option><option value="other">No – WhatsApp is on another number</option><option value="none">No WhatsApp – staff will call</option></select></div>
+            <div id="waBox" class="hidden sm:col-span-2"><label class="mb-1 block text-xs font-semibold text-slate-600">WhatsApp number *</label><div class="flex rounded-lg border border-slate-300"><span class="flex items-center border-r border-slate-200 px-2.5 text-sm text-slate-500">+91</span><input id="waNo" inputmode="numeric" maxlength="10" class="w-full rounded-r-lg px-3 py-2 text-sm focus:outline-none"></div></div>
+            <div class="sm:col-span-2"><label class="mb-1 block text-xs font-semibold text-slate-600">Preferred language *</label><select id="lang" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"><option>Tamil</option><option>Hindi</option><option>English</option></select></div>
+            <div class="sm:col-span-2"><label class="mb-1 block text-xs font-semibold text-slate-600">Enrollment Ni-kshay ID <span class="font-normal text-slate-400">(optional – add any time)</span></label><input id="ownNk" inputmode="numeric" maxlength="12" class="block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="If already generated"></div>
+            <div id="dupBox" class="hidden sm:col-span-6"></div>
+          </div>
+        </section>
+
+        <!-- Facility -->
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h2 class="mb-3 text-sm font-bold text-tifa-800">4. Health facility</h2>
+          <div class="grid gap-3 sm:grid-cols-3">
+            <div><label class="mb-1 block text-xs font-semibold text-slate-600">District *</label><select id="district" required class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"><option value="">Choose the district…</option></select></div>
+            <div class="sm:col-span-2"><label class="mb-1 block text-xs font-semibold text-slate-600">Name of the health facility (TPT clinic) *</label><select id="facility" required class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"><option value="">Choose the district first</option></select></div>
+          </div>
+        </section>
+
+        <!-- Consent -->
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h2 class="mb-1 text-sm font-bold text-tifa-800">5. Consent *</h2>
+          <p class="mb-3 text-sm text-slate-700">Does the beneficiary (or guardian for minors) consent to TB infection testing, to receive vouchers, results and treatment reminders on WhatsApp/SMS, and to data being stored for programme purposes (DPDP Act 2023)?</p>
+          <div class="flex gap-2"><label class="flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm"><input type="radio" name="consent" value="yes" class="accent-[#1A47A0]"> Yes</label><label class="flex items-center gap-2 rounded-lg border border-slate-300 px-4 py-2 text-sm"><input type="radio" name="consent" value="no" class="accent-[#1A47A0]"> No</label></div>
+          <div id="noConsent" class="mt-3 hidden rounded-lg bg-rose-50 p-3 text-xs text-rose-800"><b>Registration cannot continue without consent.</b> Nothing will be saved. You may explain the programme again and come back to this step.</div>
+        </section>
+
+        <!-- Journey -->
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h2 class="mb-1 text-sm font-bold text-tifa-800">6. What does the person need now?</h2>
+          <p class="mb-3 text-xs text-slate-500">The steps do not have to follow a fixed order. Pick where this person starts; everything else stays available on their profile.</p>
+          <div id="journey" class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3"></div>
+          <div id="docsBox" class="mt-4 hidden rounded-xl bg-slate-50 p-4">
+            <div class="mb-2 text-xs font-semibold text-slate-600">Existing reports *</div>
+            <div id="docs"></div>
+            <p class="mt-1 text-[11px] text-slate-500">The reports are kept on the profile as documents. They do not change the person's status.</p>
+          </div>
+        </section>
+        <div id="savedBox" class="hidden rounded-2xl bg-amber-50 p-4 text-sm text-amber-800 ring-1 ring-amber-200" role="alert"></div>
+        <div id="saveBar" class="flex flex-wrap justify-end gap-2 pb-4">
+          <a id="cancel" class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</a>
+          <button type="submit" name="next" value="another" class="inline-flex items-center rounded-lg border border-brand bg-white px-4 py-2 text-sm font-semibold text-brand hover:bg-brand-50">Save &amp; add household member</button>
+          <button type="submit" name="next" value="go" class="inline-flex items-center rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700">Save &amp; continue →</button>
+        </div>
+      </form>
+    </main>
+    <footer id="footer"></footer>
+  </div>
+</div>
+<script src="assets/brand.js?v=1"></script>
+<script src="assets/api.js?v=1"></script>
+<script src="assets/app.js?v=3"></script>
+<script src="assets/docs.js?v=1"></script>
+<script type="text/plain" id="page-code">
+  document.getElementById('cancel').href = L('beneficiaries.html');
+  const chip = (name, val) => `<label class="cursor-pointer"><input type="checkbox" name="${name}" value="${val}" class="peer sr-only"><span class="inline-flex rounded-full border border-slate-300 px-3 py-1.5 text-sm text-slate-700 peer-checked:border-brand peer-checked:bg-brand peer-checked:text-white">${val}</span></label>`;
+  document.getElementById('hasWa').addEventListener('change', e => document.getElementById('waBox').classList.toggle('hidden', e.target.value !== 'other'));
+  document.querySelectorAll('input[name=consent]').forEach(r => r.addEventListener('change', () => {
+    const no = document.querySelector('input[name=consent]:checked').value === 'no';
+    document.getElementById('noConsent').classList.toggle('hidden', !no);
+    document.querySelectorAll('button[type=submit]').forEach(b => { b.disabled = no; b.classList.toggle('opacity-50', no); b.classList.toggle('cursor-not-allowed', no); });
+  }));
+
+  const dSel = document.getElementById('district'), fSel = document.getElementById('facility');
+  // Choosing a district shows its clinics. The user's own clinic is filled in, and can be changed.
+  // Nothing else is chosen silently, so a person is not registered at the wrong clinic by mistake.
+  const dList = scopedDistricts().filter(d => scopedFacilities().some(f => f.district === d.id)).sort((a, b) => a.name.localeCompare(b.name));
+  const mine = scopedFacilities().find(f => f.id === ROLE.facility);
+  dSel.innerHTML = options(dList, mine ? mine.district : dList.length === 1 ? dList[0].id : '', 'Choose the district…');
+  const fillFac = pick => {
+    const list = scopedFacilities().filter(f => f.district === dSel.value).sort((a, b) => a.name.localeCompare(b.name));
+    fSel.innerHTML = options(list.map(f => ({ id: f.id, name: `${f.name} (${f.type})` })), pick || (list.length === 1 ? list[0].id : ''), dSel.value ? 'Choose the clinic…' : 'Choose the district first');
+  };
+  dSel.onchange = () => fillFac(); fillFac(mine && mine.id);
+
+  document.querySelectorAll('input[name=type]').forEach(r => r.addEventListener('change', () => {
+    const hr = r.value === 'HR' && r.checked;
+    document.getElementById('indexSec').classList.toggle('hidden', hr);
+    document.querySelectorAll('[data-type]').forEach(l => {
+      const on = l.dataset.type === (hr ? 'HR' : 'HHC');
+      l.classList.toggle('border-brand', on); l.classList.toggle('bg-brand-50/40', on); l.classList.toggle('border-slate-200', !on);
+    });
+  }));
+
+  // Prefill household details when coming from "add household member"
+  const pre = param('index');
+  if (pre) { const [nk, nm] = pre.split('|'); document.getElementById('nikshay').value = nk; document.getElementById('indexName').value = nm; }
+
+  const JOURNEY = [
+    ['voucher', 'Tests – generate e-vouchers', 'Chest X-ray and/or TB infection test'],
+    ['result', 'Already has a test report', 'Upload the report with a short title'],
+    ['consult', 'Teleconsultation first', 'Book a video consultation with the doctor'],
+    ['tpt', 'Doctor has decided on TPT', 'Start TPT'],
+    ['later', 'Nothing yet', 'Just register; decide later'],
+  ];
+  document.getElementById('journey').innerHTML = JOURNEY.map(([v, h, d], i) => `<label class="flex cursor-pointer gap-2.5 rounded-xl border-2 p-3 has-[:checked]:border-brand has-[:checked]:bg-brand-50/40 border-slate-200"><input type="radio" name="journey" value="${v}" ${i === 0 ? 'checked' : ''} class="mt-1 accent-[#1A47A0]"><span><span class="block text-sm font-semibold text-slate-800">${h}</span><span class="text-xs text-slate-500">${d}</span></span></label>`).join('');
+
+  // Below the choice: where the test is done (only when vouchers are to be issued), or the reports the person already has.
+  const journeyNow = () => document.querySelector('input[name=journey]:checked').value;
+  const DOCS = docRows(document.getElementById('docs'));
+  function showJourney() {
+    document.getElementById('docsBox').classList.toggle('hidden', journeyNow() !== 'result');
+  }
+  document.querySelectorAll('input[name=journey]').forEach(r => r.addEventListener('change', showJourney));
+  showJourney();
+
+  // Already registered? Family members may share a number, so this warns but does not block.
+  function dupCheck() {
+    const m = document.getElementById('mobile').value.trim(), nm = document.getElementById('name').value.trim().toLowerCase();
+    const box = document.getElementById('dupBox');
+    const hits = /^\d{10}$/.test(m) ? DATA.beneficiaries.filter(b => b.mobile === m) : [];
+    if (!hits.length) { box.classList.add('hidden'); return null; }
+    // 25 Nov 2026: the same person may be registered once as a household contact and once as a high-risk individual
+    const typeNow = (document.querySelector('input[name=type]:checked') || {}).value;
+    const same = hits.find(b => nm && b.name.toLowerCase().split(' ')[0] === nm.split(' ')[0] && b.type === typeNow);
+    box.classList.remove('hidden');
+    box.innerHTML = `<div class="rounded-xl ${same ? 'bg-rose-50 text-rose-800 ring-rose-200' : 'bg-amber-50 text-amber-800 ring-amber-200'} p-3 text-xs ring-1">
+      <b>${same ? `This person seems to be registered already as a ${typeLabel(same).toLowerCase()}.` : 'This mobile number is already used by:'}</b>
+      <ul class="mt-1.5 space-y-1">${hits.map(b => `<li class="flex flex-wrap items-center gap-2"><span>${esc(b.name)} · ${b.id} · ${b.age} ${b.sex} · ${typeLabel(b)} · ${esc(facility(b.facility).name)}</span>${inScope(b.facility) ? `<a href="${L('beneficiary.html?id=' + b.id + '&new=voucher#vouchers')}" class="rounded bg-white px-2 py-0.5 font-semibold text-brand ring-1 ring-slate-200 hover:ring-brand">Open profile &amp; issue voucher here</a>` : ''}</li>`).join('')}</ul>
+      <div class="mt-1.5">${same ? 'No need to register again – vouchers can be issued from any facility on the existing profile. The same person can also be registered with the other type.' : 'Family members can share one number, and the same person can be registered once as a household contact and once as a high-risk individual. Continue if this registration is different.'}</div></div>`;
+    return same || null;
+  }
+  ['mobile', 'name'].forEach(id => document.getElementById(id).addEventListener('change', dupCheck));
+  document.querySelectorAll('input[name=type]').forEach(r => r.addEventListener('change', () => { if (document.getElementById('mobile').value.trim()) dupCheck(); }));
+
+  // Typing rules: numbers only in mobile and Ni-kshay fields, letters only in name fields (any language).
+  const onlyDigits = el => el.addEventListener('input', () => { const v = el.value.replace(/\D/g, ''); if (v !== el.value) { el.value = v; hint(el, 'Numbers only'); } });
+  const onlyLetters = el => el.addEventListener('input', () => { const v = el.value.replace(/[^\p{L}\p{M} .'-]/gu, ''); if (v !== el.value) { el.value = v; hint(el, 'Letters only – no numbers'); } });
+  function hint(el, msg) {
+    const host = el.closest('div.flex.rounded-lg') || el;
+    let h = host.parentNode.querySelector('.type-hint');
+    if (!h) { h = document.createElement('p'); h.className = 'type-hint mt-1 text-[11px] font-semibold text-rose-600'; host.insertAdjacentElement('afterend', h); }
+    h.textContent = msg; clearTimeout(h._t); h._t = setTimeout(() => h.remove(), 2500);
+  }
+  ['mobile', 'waNo', 'nikshay', 'ownNk'].forEach(id => onlyDigits(document.getElementById(id)));
+  ['name', 'indexName'].forEach(id => onlyLetters(document.getElementById(id)));
+  const sameName = (a, b) => a.trim().toLowerCase().replace(/\s+/g, ' ') === b.trim().toLowerCase().replace(/\s+/g, ' ');
+
+  function save(e) {
+    e.preventDefault();
+    if (SAVED) return false;      // this person is already registered; only the uploads are left
+    const type = document.querySelector('input[name=type]:checked').value;
+    const mobile = document.getElementById('mobile').value.trim();
+    if (mobileProblem(mobile)) { toast(esc(mobileProblem(mobile)), 'warn'); return false; }
+    const fullName = document.getElementById('name').value.trim();
+    if (!/^[\p{L}\p{M} .'-]+$/u.test(fullName) || !/\p{L}/u.test(fullName)) { toast('Name should have letters only', 'warn'); return false; }
+    // Same name, same mobile number and same type: stop, this person is already registered.
+    // With the other type (household contact / high-risk individual) the registration is allowed.
+    const exact = DATA.beneficiaries.find(b => b.mobile === mobile && sameName(b.name, fullName) && b.type === type);
+    if (exact) {
+      dupCheck();
+      alert(`${exact.name} is already registered as a ${typeLabel(exact).toLowerCase()} with this mobile number.\n\n${exact.name} · ${exact.id} · ${facility(exact.facility).name}`);
+      document.getElementById('dupBox').scrollIntoView({ block: 'center' });
+      return false;
+    }
+    const wa = document.getElementById('hasWa').value, waNo = document.getElementById('waNo').value.trim();
+    if (wa === 'other' && !/^[6-9]\d{9}$/.test(waNo)) { toast('Enter the 10-digit WhatsApp number', 'warn'); return false; }
+    if (wa === 'other' && waNo === mobile) { toast('The WhatsApp number is the same as the mobile number. Enter a different number, or choose "Yes – same number".', 'warn'); document.getElementById('waNo').focus(); return false; }
+    const consent = document.querySelector('input[name=consent]:checked');
+    if (!consent) { toast('Ask for consent and select Yes or No', 'warn'); return false; }
+    if (consent.value === 'no') { toast('Registration cannot continue without consent', 'warn'); return false; }
+    const nkDigits = [document.getElementById('nikshay').value.trim(), document.getElementById('ownNk').value.trim()];
+    if (nkDigits.some(x => x && !/^\d+$/.test(x))) { toast('Ni-kshay ID should have numbers only', 'warn'); return false; }
+    const dup = dupCheck();
+    if (dup && !window.__dupOk) { window.__dupOk = true; toast(`${esc(dup.name)} (${dup.id}) is already registered. Open the existing profile, or press Save again to register anyway.`, 'warn'); document.getElementById('dupBox').scrollIntoView({ block: 'center' }); return false; }
+    const nk = document.getElementById('nikshay').value.trim(), nm = document.getElementById('indexName').value.trim();
+    if (type === 'HHC' && (nk || nm) && !(nk && nm)) { toast('Enter both the name and the Ni-kshay ID of the index patient, or leave both empty and add them later', 'warn'); return false; }
+    if (nkDigits.some(x => x && !/^\d{6,12}$/.test(x))) { toast('Ni-kshay ID should be 6 to 12 digits', 'warn'); return false; }
+    if (journeyNow() === 'result' && !DOCS.check()) return false;
+    submitRegistration({
+      // Lab or home visit is not asked here any more: it is chosen for each test when the e-voucher is generated.
+      test_location: null, address: null,
+      facility_id: fSel.value, name: fullName, age: Number(document.getElementById('age').value), gender: document.querySelector('input[name=sex]:checked').value,
+      mobile, has_whatsapp: wa !== 'none', whatsapp_no: wa === 'other' ? waNo : null, language: document.getElementById('lang').value, ben_type: type,
+      index_patient: type === 'HHC' && nk ? { nikshay_id: nk, name: nm } : null, own_nikshay_id: nkDigits[1] || null, consent_given: true,
+    }, e.submitter && e.submitter.value);
+    return false;
+  }
+  // Saves on the server; the server gives the beneficiary ID and repeats every check.
+  async function submitRegistration(body, next) {
+    const buttons = document.querySelectorAll('button[type=submit]');
+    buttons.forEach(b => { b.disabled = true; });
+    let b;
+    try { b = await api('POST', '/beneficiaries', body); }
+    catch (err) {
+      buttons.forEach(x => { x.disabled = false; });
+      if (err.code === 'duplicate_beneficiary') { alert(err.message); return; }
+      return apiFailed(err);
+    }
+    SAVED = { b, next };
+    if (journeyNow() === 'result') return sendDocs();
+    goOn();
+  }
+  // Files need the beneficiary ID, so the person is saved first and the reports are uploaded next.
+  // If an upload fails, the files stay on this page for another try. The person is never registered twice.
+  let SAVED = null;
+  async function sendDocs() {
+    const box = document.getElementById('savedBox'), { b } = SAVED;
+    document.getElementById('saveBar').classList.add('hidden');
+    document.querySelectorAll('#form > section').forEach(sec => { if (!sec.contains(document.getElementById('docsBox'))) sec.inert = true; });
+    document.getElementById('journey').inert = true;
+    box.classList.remove('hidden');
+    box.innerHTML = `<b>${esc(b.name)} is registered (${b.beneficiary_id}).</b> Uploading the reports…`;
+    if (!DOCS.check()) { docsLeft(DOCS.pending()); return; }
+    const left = await DOCS.upload(b.beneficiary_id);
+    if (!left) { SAVED.leaving = true; goOn(); } else docsLeft(left);
+  }
+  function docsLeft(left) {
+    const { b } = SAVED, box = document.getElementById('savedBox');
+    box.innerHTML = `<b>${esc(b.name)} is registered (${b.beneficiary_id}).</b> ${left} report${left > 1 ? 's are' : ' is'} not uploaded yet. Check the message above and try again. Do not register this person again.
+      <div class="mt-3 flex flex-wrap gap-2"><button type="button" onclick="sendDocs()" class="${btnPrimary}">Try again</button><button type="button" onclick="SAVED.leaving = true; goOn()" class="${btnGhost}">Continue without ${left > 1 ? 'them' : 'it'}</button></div>`;
+    box.scrollIntoView({ block: 'center' });
+  }
+  window.addEventListener('beforeunload', e => { if (SAVED && !SAVED.leaving && journeyNow() === 'result') e.preventDefault(); });
+  function goOn() {
+    const { b, next } = SAVED, id = b.beneficiary_id;
+    SAVED.leaving = true;
+    if (next === 'another') { toast(`${esc(b.name)} registered (${id})`); setTimeout(() => location.href = b.index_patient ? `register.html?index=${encodeURIComponent(b.index_patient.nikshay_id + '|' + b.index_patient.name)}` : 'register.html', 700); }
+    else {
+      const go = { voucher: '&new=voucher#vouchers', result: '#documents', consult: '&new=consult#consult', tpt: '&new=tpt#tpt' }[journeyNow()] || '';
+      location.href = L(`beneficiary.html?id=${id}${go}`);
+    }
+  }
+</script>
+</body>
+</html>

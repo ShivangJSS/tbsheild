@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WhatsApp Logs · TB Shield MIS</title>
+<link rel="stylesheet" href="assets/tailwind.css?v=2">
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased" data-page="whatsapp" data-title="WhatsApp Logs" data-wired="1" data-needs="">
+<a href="#content" class="sr-only-focusable fixed left-2 top-2 z-50 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-brand shadow">Skip to content</a>
+<div class="flex min-h-screen">
+  <aside id="sidebar"></aside>
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header id="topbar"></header>
+    <main id="content" class="flex-1 space-y-4 p-4 lg:p-6">
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <form id="filters" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+          <div><label for="direction" class="mb-1 block text-xs font-semibold text-slate-600">Messages</label><select id="direction" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"><option value="">All</option><option value="in">Received</option><option value="out">Outgoing</option></select></div>
+          <div><label for="status" class="mb-1 block text-xs font-semibold text-slate-600">Outgoing status</label><select id="status" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"><option value="">Any</option></select></div>
+          <div><label for="from" class="mb-1 block text-xs font-semibold text-slate-600">From</label><input id="from" type="date" class="block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
+          <div><label for="to" class="mb-1 block text-xs font-semibold text-slate-600">To</label><input id="to" type="date" class="block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
+          <div><label for="q" class="mb-1 block text-xs font-semibold text-slate-600">Search</label><input id="q" maxlength="60" placeholder="Name, ID or number" aria-describedby="qHelp" class="block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"><p id="qHelp" class="mt-1 text-[11px] text-slate-500">For a number, enter all 10 digits or the last 4.</p></div>
+          <div class="flex items-start gap-2 pt-5"><button type="submit" class="rounded-lg bg-brand px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-700">Show</button><button type="button" id="clear" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Clear filters</button></div>
+        </form>
+      </div>
+      <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3">
+          <div><h2 class="text-sm font-bold text-tifa-800">WhatsApp messages <span id="count" class="font-normal text-slate-500"></span></h2><p id="note" class="text-xs text-slate-500"></p></div>
+          <button id="reload" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Refresh</button>
+        </div>
+        <ul id="rows" class="divide-y divide-slate-100"></ul>
+        <div id="pages" class="flex items-center justify-center gap-4 border-t border-slate-100 p-3 text-sm"></div>
+      </div>
+      <p class="text-xs text-slate-500">Newest first, in India time. For outgoing messages, the time shown is when the message was saved. "Held" means it will not be sent; "Unknown" means WhatsApp may have received it. A received message has a name only when it answers a message we sent to that person, because families share phones. Pictures, voice messages and files are not saved.</p>
+    </main>
+    <footer id="footer"></footer>
+  </div>
+</div>
+<script src="assets/brand.js?v=1"></script>
+<script src="assets/api.js?v=1"></script>
+<script src="assets/app.js?v=3"></script>
+<script type="text/plain" id="page-code">
+(() => {
+  const F = id => document.getElementById(id), SIZE = 25;
+  const grey = 'bg-slate-100 text-slate-700 ring-slate-300', amber = 'bg-amber-50 text-amber-800 ring-amber-200', green = 'bg-emerald-50 text-emerald-700 ring-emerald-200';
+  const TONE = { Queued: amber, Sending: amber, Unknown: amber, Sent: 'bg-brand-50 text-brand-700 ring-brand-200', Delivered: green, Read: green, Failed: 'bg-rose-50 text-rose-700 ring-rose-200', Held: grey, Expired: grey };
+  const KIND = { text: 'Text', button: 'Button tap', interactive: 'Button tap', image: 'Picture', video: 'Video', audio: 'Voice or audio', document: 'File', sticker: 'Sticker', location: 'Location', contacts: 'Contact', reaction: 'Reaction' };
+  // What a tapped button means. These are our own fixed answers under a message, so they are shown even when the words people type are not saved.
+  const TAPPED = { taken: 'Medicine taken', not_taken: 'Medicine not taken', side_effect: 'Feeling unwell / side effects', call_me: 'Call me', well: 'I am well', ok: 'OK / understood', forgot: 'Forgot to take it', medicine_finished: 'Medicine finished' };
+  const RESULT = { Applied: 'Dose record updated', Task: 'Staff need to call: see My Tasks', 'No change': 'No change needed', Ignored: 'No action: not linked to a person' };
+  const when = t => t ? `${fmt(t.slice(0, 10))}, ${t.slice(11, 16)}` : '';
+  const pill = (text, tone) => `<span class="rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset ${tone}">${esc(text)}</span>`;
+  let pageNo = 1, asked = 0, saveText = false;
+  F('status').innerHTML += Object.keys(TONE).map(s => `<option>${s}</option>`).join('');
+
+  function row(x) {
+    const incoming = x.direction === 'in';
+    const person = x.name ? `<a href="${L('beneficiary.html?id=' + encodeURIComponent(x.beneficiary_id))}" class="font-semibold text-brand hover:underline">${esc(x.name)}</a>` : '<span class="font-semibold text-slate-700">Not linked to a person</span>';
+    const to = { doctor: 'To the doctor about ', coordinator: 'To the care coordinator about ', writer: 'Automatic reply · ' }[x.recipient] || 'To ';
+    const steps = incoming ? '' : [x.sent_to_provider_at && `Accepted by the gateway ${when(x.sent_to_provider_at)}`, ...x.history.map(h => `${h.status} update received ${when(h.at)}`)].filter(Boolean).map(esc).join(' · ');
+    const tapped = incoming && TAPPED[x.action] ? `<p class="mt-1 text-sm text-slate-700">Reply: <b>${esc(TAPPED[x.action])}</b></p>` : '';
+    const isTap = x.kind === 'button' || x.kind === 'interactive';
+    const words = x.body && !(tapped && isTap) ? `<p class="mt-1 whitespace-pre-line break-words text-sm text-slate-700">${esc(x.body)}</p>` : tapped ? '' : incoming ? `<p class="mt-1 text-sm text-slate-500">${isTap ? 'Which button was tapped was not recorded (an older reply, or not a button under one of our messages)' : 'No text saved'}</p>` : '';
+    return `<li class="px-5 py-3"><div class="flex flex-wrap items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-2 text-sm">${pill(incoming ? '↓ Received' : '↑ Outgoing', incoming ? green : 'bg-brand-50 text-brand-700 ring-brand-200')}<span>${incoming ? 'From ' : to}${person}</span><span class="text-xs text-slate-500">${esc(x.mobile || 'Number not shown')}</span></div>
+      <div class="flex flex-wrap items-center gap-2"><span class="text-xs text-slate-500">${when(x.at)}</span>${incoming ? pill(KIND[x.kind] || 'Other', grey) : pill(x.status, TONE[x.status] || grey)}</div></div>
+      ${tapped}${words}${incoming ? `<p class="mt-1 text-xs font-semibold text-slate-600">${esc(x.not_accepted ? 'Not accepted: a different answer was given earlier. Nothing was changed; the person is asked to call the coordinator.' : RESULT[x.result] || '')}</p>` : ''}
+      ${x.reason || x.error_code ? `<p class="mt-1 text-xs font-semibold text-slate-600">${esc([x.reason, x.error_code && 'error code ' + x.error_code].filter(Boolean).join(', '))}</p>` : ''}${steps ? `<p class="mt-1 text-xs text-slate-500">${steps}</p>` : ''}</li>`;
+  }
+
+  async function load(to = 1) {
+    const mine = ++asked, query = new URLSearchParams({ page: to, size: SIZE });
+    ['direction', 'status', 'from', 'to', 'q'].forEach(id => { const v = F(id).value.trim(); if (v) query.set(id, v); });
+    F('count').textContent = 'Loading…';
+    let d;
+    try { d = await api('GET', '/whatsapp/logs?' + query); } catch (e) {
+      if (mine === asked) { F('count').textContent = ''; F('rows').innerHTML = '<li class="p-10 text-center text-sm text-rose-700" role="alert">The messages could not be loaded.</li>'; F('pages').innerHTML = ''; apiFailed(e); }
+      return;
+    }
+    if (mine !== asked) return;                                  // a newer search has started
+    pageNo = d.page;
+    saveText = d.save_text;
+    const last = Math.max(1, Math.ceil(d.total / SIZE));
+    if (pageNo > last) return load(last);
+    F('count').textContent = `(${d.total})`;
+    F('note').textContent = `${waNote()} ${saveText ? 'The words people send are saved.' : 'The words people type are not saved: only the time, number, kind of message and which button was tapped.'}`;
+    F('rows').innerHTML = d.items.map(row).join('') || '<li class="p-10 text-center text-sm text-slate-500">No messages match the filters.</li>';
+    const b = (n, label, on) => `<button data-p="${n}" ${on ? '' : 'disabled'} class="font-semibold ${on ? 'text-brand hover:underline' : 'text-slate-400'}">${label}</button>`;
+    F('pages').innerHTML = last > 1 ? `${b(pageNo - 1, 'Previous', pageNo > 1)}<span class="text-slate-500">Page ${pageNo} of ${last}</span>${b(pageNo + 1, 'Next', pageNo < last)}` : '';
+  }
+  F('pages').addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (b && !b.disabled) load(Number(b.dataset.p)); });
+  F('filters').addEventListener('submit', e => { e.preventDefault(); load(); });
+  ['direction', 'status', 'from', 'to'].forEach(id => F(id).addEventListener('change', () => load()));
+  F('clear').onclick = () => { F('filters').reset(); load(); };
+  F('reload').onclick = () => load(pageNo);
+  load();
+})();
+</script>
+</body>
+</html>

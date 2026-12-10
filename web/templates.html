@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Message Templates · TB Shield MIS</title>
+<link rel="stylesheet" href="assets/tailwind.css?v=2">
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased" data-page="templates" data-title="Message Templates" data-wired="1" data-needs="templates">
+<a href="#content" class="sr-only-focusable fixed left-2 top-2 z-50 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-brand shadow">Skip to content</a>
+<div class="flex min-h-screen">
+  <aside id="sidebar"></aside>
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header id="topbar"></header>
+    <main id="content" class="flex-1 p-4 lg:p-6">
+      <div class="grid gap-4 lg:grid-cols-5">
+        <div class="lg:col-span-3">
+          <div class="mb-3 rounded-xl border border-tifa-100 bg-tifa-50 p-3 text-xs text-tifa-800">Before a message can be sent, it must be matched here to a WhatsApp-approved template and signed off by REACH. Nothing is matched automatically. The text below is our draft; the approved wording is what people get. <span id="waState" class="font-semibold"></span></div>
+          <div id="list" class="space-y-2"></div>
+        </div>
+        <div class="lg:col-span-2">
+          <div class="sticky top-20">
+            <div class="mb-2 flex items-center justify-between"><h2 class="text-sm font-bold text-tifa-800">Preview</h2><select id="lang" aria-label="Language of the preview" class="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs"><option>English</option><option>Tamil</option><option>Hindi</option></select></div>
+            <div class="mx-auto w-full max-w-xs overflow-hidden rounded-[2rem] border-8 border-slate-800 bg-slate-800 shadow-xl">
+              <div class="flex items-center gap-2 bg-[#075E54] px-3 py-2.5 text-white"><img src="../assets/logos/reach.png" class="h-7 w-7 rounded-full bg-white object-contain p-0.5" alt=""><div><div class="text-sm font-semibold">REACH TPT Care ✔</div><div class="text-[10px] opacity-80">Business account</div></div></div>
+              <div id="preview" class="min-h-[22rem] bg-[#ECE5DD] p-3"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <footer id="footer"></footer>
+  </div>
+</div>
+<script src="assets/brand.js?v=1"></script>
+<script src="assets/api.js?v=1"></script>
+<script src="assets/app.js?v=3"></script>
+<script type="text/plain" id="page-code">
+  const SAMPLE = { time: '11:00 AM', next_date: '12 Dec 2026', every_dose_weekly: 'every dose', visit_date: ' (preferred date: 05 Dec 2026)', visit_text: 'Vadapalani Diagnostics (phone 9840011010) will do this test at your home. The lab will call you before coming.', name: 'Kavitha', facility: 'Anna Nagar Chest & Diabetes Clinic', test: 'IGRA test', voucher_id: 'VCH-26-0102', expiry: '29 Oct 2026', result: 'Positive', doctor: 'Dr. Priya Raman', regimen: '3HP', frequency: 'once a week', duration: '12 weeks', dose_no: 3, total: 12, taken: 12, date: '09 Nov', time: '10:30 AM' };
+  const TAMIL = { dose_reminder: 'காலை வணக்கம் {{name}} 🌞 இன்று உங்கள் TPT மருந்து நாள் (டோஸ் {{dose_no}} / {{total}}). மருந்தை எடுத்துக்கொண்டு எங்களுக்குத் தெரிவிக்கவும்.' };
+  const HINDI = { dose_reminder: 'सुप्रभात {{name}} 🌞 आज आपकी TPT दवा का दिन है (खुराक {{dose_no}} / {{total}})। कृपया दवा लें और हमें बताएं।' };
+  let sel = 'dose_reminder';
+  let WA = null;               // our messages, the provider's templates and the matches
+  const fill = s => esc(s).replace(/{{(\w+)}}/g, (_, k) => `<b class="text-[#075E54]">${esc(SAMPLE[k] ?? k)}</b>`).replace(/\*(.+?)\*/g, '<b>$1</b>');
+  function render() {
+    document.getElementById('list').innerHTML = DATA.templates.map(t => `<button onclick="sel='${t.id}';render()" class="block w-full rounded-2xl border bg-white p-4 text-left shadow-sm ${sel === t.id ? 'border-brand ring-2 ring-brand-100' : 'border-slate-200 hover:border-brand-200'}">
+      <span class="flex flex-wrap items-center justify-between gap-2"><span class="block text-sm font-bold text-slate-800">${esc(t.name)} <span class="font-mono text-xs font-normal text-slate-400">${t.id}</span></span>${badge(t.status)}</span>
+      <span class="block mt-1 line-clamp-2 text-xs text-slate-600">${esc(t.body)}</span>
+      <span class="block mt-2 flex flex-wrap gap-2 text-[11px] text-slate-500"><span>${esc(t.category)}</span><span>·</span><span>${esc(t.lang)}</span>${t.buttons.length ? `<span>·</span><span>${t.buttons.length} button(s)</span>` : ''}${matchText(t.id)}</span></button>`).join('') + `<button onclick="newTemplate()" class="block w-full rounded-2xl border-2 border-dashed border-slate-300 p-4 text-center text-sm font-semibold text-brand hover:border-brand">+ New template</button>`;
+    const t = byId(DATA.templates, sel), lang = document.getElementById('lang').value;
+    const body = (lang === 'Tamil' && TAMIL[t.id]) || (lang === 'Hindi' && HINDI[t.id]) || t.body;
+    document.getElementById('preview').innerHTML = `<div class="mx-auto mb-3 w-fit rounded-md bg-[#E1F2FB] px-2 py-0.5 text-[10px] text-slate-600">TODAY</div>
+      <div class="max-w-[90%] rounded-lg rounded-tl-none bg-white p-2.5 text-[13px] leading-snug text-slate-800 shadow-sm">${t.id.startsWith('voucher_') ? '<div class="mb-2 flex h-32 items-center justify-center rounded bg-slate-100 text-xs text-slate-500">[ QR voucher image ]</div>' : ''}${fill(body)}<div class="mt-1 text-right text-[10px] text-slate-400">08:00</div></div>
+      ${t.buttons.map(b => `<div class="mt-1 max-w-[90%] rounded-lg bg-white py-2 text-center text-[13px] font-medium text-[#0B6BCB] shadow-sm">${esc(b)}</div>`).join('')}
+      ${lang !== 'English' && !((lang === 'Tamil' && TAMIL[t.id]) || (lang === 'Hindi' && HINDI[t.id])) ? `<p class="mt-3 text-center text-[11px] text-slate-500">${lang} translation to be provided by REACH</p>` : ''}${WA && WA.messages.some(x => x.template_id === t.id) ? `<button onclick="openMatch()" class="${btnPrimary} mt-4 w-full">Match to a WhatsApp template</button>` : ''}`;
+    document.getElementById('waState').textContent = waNote();
+  }
+  const matchesOf = id => WA ? WA.matches.filter(x => x.template_id === id) : [];
+  const matchText = id => {
+    if (!WA || !WA.messages.some(x => x.template_id === id)) return '';
+    const on = matchesOf(id).filter(x => x.is_active);
+    return `<span>·</span><span class="font-semibold ${on.length ? 'text-emerald-700' : 'text-amber-700'}">${on.length ? 'On: ' + on.map(x => esc(x.language)).join(', ') : matchesOf(id).length ? 'Matched, off' : 'Not matched'}</span>`;
+  };
+  // ---------- matching ----------
+  const MEANING = { taken: 'Dose taken', not_taken: 'Dose not taken', side_effect: 'Feeling unwell', call_me: 'Please call me', well: 'Feeling well', ok: 'Ok / understood (nothing to do)', forgot: 'Reason: forgot', medicine_finished: 'Reason: medicine finished' };
+  let M = null;
+  function openMatch(language) {
+    const lang = language || 'English', old = matchesOf(sel).find(x => x.language === lang);
+    M = { lang, msg: WA.messages.find(x => x.template_id === sel), names: old ? [...old.value_names] : [], buttons: old ? Object.entries(old.buttons) : [] };
+    const sendable = M.msg.values.filter(v => v !== 'result');
+    const stop = M.msg.values.includes('result') ? 'This message contains a test result, so it cannot be switched on.' : M.msg.values.includes('meet_link') && !meetOn() ? 'Google Meet is not connected, so this message cannot be switched on.'
+      : ['eprescription', 'result_shared'].includes(sel) ? 'No report or prescription can be attached. The approved wording must not say that one is.' : '';
+    M.sendable = sendable;
+    openModal(`Match: ${esc(M.msg.name)}`, `<div class="grid gap-3">
+      ${stop ? `<p class="rounded-lg bg-amber-50 p-3 text-xs font-semibold text-amber-900">${stop}</p>` : ''}
+      <div class="grid gap-3 sm:grid-cols-2"><div><label class="${labelCls}" for="mLang">Language</label><select id="mLang" class="${inputCls}" onchange="openMatch(this.value)">${WA.languages.map(l => `<option ${l === lang ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>
+      <div><label class="${labelCls}" for="mProv">WhatsApp template (from the provider)</label><select id="mProv" class="${inputCls}" onchange="useWording(); drawMatch()"><option value="">Choose…</option>${WA.provider.map(p => `<option value="${esc(p.name)}" ${old && old.provider_name === p.name ? 'selected' : ''}>${esc(p.name)} · ${p.values} value${p.values === 1 ? '' : 's'}${p.header === 'image' ? ' · picture' : ''} · ${esc(p.language)} · ${p.category === 'MARKETING' ? 'Marketing' : 'Utility'}</option>`).join('')}</select><p id="mProvId" class="mt-1 font-mono text-[11px] text-slate-500"></p></div></div>
+      <div><label class="${labelCls}" for="mBody">Approved wording (filled in from the provider's list)</label><textarea id="mBody" rows="4" maxlength="2000" class="${inputCls}" oninput="previewMatch()" aria-describedby="mBodyHelp">${esc(old ? old.approved_body : '')}</textarea><p id="mBodyHelp" class="mt-1 text-xs text-slate-500">It must stay exactly the same to switch this message on. Values are shown as {{1}}, {{2}} and so on.</p></div>
+      <div id="mValues" class="grid gap-3 sm:grid-cols-2"></div>
+      <fieldset><legend class="${labelCls}">Reply buttons ${M.msg.buttons_needed.length ? '(this message needs taken and not taken)' : '(if any)'}</legend><div class="grid gap-2">${[0, 1, 2, 3].map(i => `<div class="grid grid-cols-2 gap-2"><input id="mB${i}" maxlength="120" aria-label="Button ${i + 1} ID" placeholder="Button reply from the provider" class="${inputCls}" value="${esc((M.buttons[i] || [''])[0])}"><select id="mA${i}" aria-label="Button ${i + 1} meaning" class="${inputCls}"><option value="">Meaning…</option>${WA.actions.map(x => `<option value="${x}" ${(M.buttons[i] || [])[1] === x ? 'selected' : ''}>${MEANING[x]}</option>`).join('')}</select></div>`).join('')}</div></fieldset>
+      <div><div class="${labelCls}">Preview with sample values</div><div id="mPreview" class="min-h-[3rem] whitespace-pre-line rounded-lg bg-[#ECE5DD] p-3 text-sm text-slate-800"></div></div>
+      <label class="flex items-center gap-2 text-sm"><input id="mApproved" type="checkbox" class="h-4 w-4 accent-[#2C5457]" ${old && old.is_approved ? 'checked' : ''}> WhatsApp has approved this template</label>
+      <div><label class="${labelCls}" for="mSigned">Signed off at REACH by</label><input id="mSigned" maxlength="100" class="${inputCls}" value="${esc(old && old.signed_off_by || '')}"></div>
+      <label class="flex items-center gap-2 text-sm font-semibold"><input id="mOn" type="checkbox" class="h-4 w-4 accent-[#2C5457]" ${old && old.is_active ? 'checked' : ''}> Switch on (this message may be sent when WhatsApp sending is on)</label></div>`,
+      { wide: true, footer: `<button onclick="closeModal()" class="${btnGhost}">Back</button><button onclick="saveMatch()" class="${btnPrimary}">Save</button>` });
+    drawMatch();
+  }
+  const provNow = () => WA.provider.find(p => p.name === document.getElementById('mProv').value);
+  function useWording() {
+    const p = provNow();
+    document.getElementById('mBody').value = p ? p.body : '';
+    M.names = [];          // the values of another template may mean something else
+  }
+  function drawMatch() {
+    const p = provNow();
+    document.getElementById('mProvId').textContent = p ? `ID ${p.id} · Buttons: ${p.buttons.length ? p.buttons.join(', ') : 'none'}` : '';
+    document.getElementById('mValues').innerHTML = p ? Array.from({ length: p.values }, (_, i) => `<div><label class="${labelCls}" for="mV${i}">Value {{${i + 1}}}</label><select id="mV${i}" class="${inputCls}" onchange="M.names[${i}] = this.value; previewMatch()"><option value="">Choose…</option>${M.sendable.map(v => `<option ${M.names[i] === v ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select></div>`).join('') : '';
+    previewMatch();
+  }
+  function previewMatch() {
+    document.getElementById('mPreview').textContent = document.getElementById('mBody').value.replace(/{{(\d+)}}/g, (_, n) => { const name = M.names[n - 1]; return name ? String((M.msg.fixed || {})[name] ?? SAMPLE[name] ?? `[${name}]`) : `{{${n}}}`; });
+  }
+  async function saveMatch() {
+    const p = provNow(), v = id => document.getElementById(id).value.trim(), buttons = {};
+    if (!p) { toast('Choose the WhatsApp template', 'warn'); document.getElementById('mProv').focus(); return; }
+    for (let i = 0; i < 4; i++) {
+      const id = v('mB' + i), meaning = v('mA' + i);
+      if (!id && !meaning) continue;
+      if (!id || !meaning || Object.hasOwn(buttons, id)) { toast(`Button ${i + 1}: enter a different ID for each button, and its meaning`, 'warn'); document.getElementById('mB' + i).focus(); return; }
+      buttons[id] = meaning;
+    }
+    const names = Array.from({ length: p.values }, (_, i) => v('mV' + i));
+    if (names.some(x => !x)) { toast('Choose what each value is', 'warn'); return; }
+    try {
+      await api('PUT', `/provider-templates/${sel}/${M.lang}`, { provider_name: p.name, approved_body: document.getElementById('mBody').value, value_names: names, buttons, is_approved: document.getElementById('mApproved').checked, signed_off_by: v('mSigned') || null, is_active: document.getElementById('mOn').checked });
+      closeModal(); toast('Match saved'); await loadMatches();
+    } catch (e) { apiFailed(e); }
+  }
+  async function loadMatches() {
+    try { WA = await api('GET', '/provider-templates'); } catch (e) { apiFailed(e); }
+    render();
+  }
+  function newTemplate() {
+    openModal('New message template', `<div class="grid gap-3">
+      <div class="grid gap-3 sm:grid-cols-2"><div><label class="${labelCls}" for="tId">Template ID</label><input id="tId" class="${inputCls}" maxlength="40" autocapitalize="none" spellcheck="false" aria-describedby="tIdHelp"><p id="tIdHelp" class="mt-1 text-xs text-slate-500">Small letters, numbers and underscore, for example clinic_closed</p></div>
+      <div><label class="${labelCls}" for="tName">Name</label><input id="tName" class="${inputCls}" maxlength="120"></div></div>
+      <div class="grid gap-3 sm:grid-cols-2"><div><label class="${labelCls}" for="tCat">Category</label><select id="tCat" class="${inputCls}"><option>Utility</option><option>Authentication</option><option>Session reply</option><option>SMS (DLT)</option></select></div>
+      <div><label class="${labelCls}" for="tLang">Languages</label><input id="tLang" class="${inputCls}" maxlength="60" value="English, Tamil, Hindi"></div></div>
+      <div><label class="${labelCls}" for="tBody">Message text</label><textarea id="tBody" rows="5" class="${inputCls}" maxlength="2000" aria-describedby="tBodyHelp"></textarea><p id="tBodyHelp" class="mt-1 text-xs text-slate-500">Use {{name}}, {{facility}} and similar for the parts filled in automatically. A new template starts as "Pending approval".</p></div></div>`,
+      { footer: `<button onclick="closeModal()" class="${btnGhost}">Back</button><button onclick="saveTemplate()" class="${btnPrimary}">Save template</button>` });
+  }
+  async function saveTemplate() {
+    const v = id => document.getElementById(id).value.trim();
+    if (!/^[a-z0-9_]{3,40}$/.test(v('tId'))) { toast('Template ID: small letters, numbers and underscore, 3 to 40 characters', 'warn'); return; }
+    if (v('tName').length < 3 || v('tBody').length < 3) { toast('Enter the name and the message text', 'warn'); return; }
+    try { const t = await api('POST', '/templates', { template_id: v('tId'), name: v('tName'), category: v('tCat'), languages: v('tLang') || null, body: v('tBody') }); closeModal(); sel = t.template_id; toast('Template saved · pending approval'); await refresh(); } catch (e) { apiFailed(e); }
+  }
+  document.getElementById('lang').onchange = render;
+  if (adminOnly()) { render(); loadMatches(); }
+</script>
+</body>
+</html>

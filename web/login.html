@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · TB Shield MIS</title>
+<link rel="stylesheet" href="assets/tailwind.css?v=2">
+</head>
+<body class="min-h-screen bg-slate-50 font-sans text-slate-800 antialiased" data-public="1">
+<main class="mx-auto flex min-h-screen max-w-5xl flex-col justify-center gap-8 px-4 py-8 lg:flex-row lg:items-center">
+  <section class="flex-1">
+    <div data-brand="lockup" data-h="64" data-ntep="1" class="max-w-md rounded-2xl border border-slate-200 shadow-sm"></div>
+    <h1 class="mt-6 text-3xl font-bold text-tifa-800">TB Shield</h1>
+    <p class="mt-2 max-w-md text-sm text-slate-600">TPT e-voucher and adherence system: register beneficiaries, issue test vouchers, follow results and support TB preventive treatment.</p>
+    <p class="mt-4 max-w-md text-xs text-slate-500">Lab users sign in through the TB Shield mobile app. Beneficiaries interact only on WhatsApp.</p>
+  </section>
+
+  <section class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm" aria-labelledby="formTitle">
+    <h2 id="formTitle" class="text-xl font-bold text-tifa-800">Sign in</h2>
+    <p id="formHelp" class="mt-1 text-sm text-slate-600">Use the username and password given to you by the administrator.</p>
+    <div id="notice" role="status" class="mt-3 hidden rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"></div>
+    <div id="error" role="alert" class="mt-3 hidden rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800"></div>
+
+    <form id="loginForm" class="mt-4 space-y-4" novalidate>
+      <div>
+        <label for="username" class="mb-1 block text-sm font-semibold text-slate-700">Username</label>
+        <input id="username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="40"
+               class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-800 shadow-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-100">
+      </div>
+      <div>
+        <label for="password" class="mb-1 block text-sm font-semibold text-slate-700">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="200"
+               class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-800 shadow-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-100">
+        <label class="mt-2 inline-flex items-center gap-2 text-sm text-slate-600"><input type="checkbox" id="showPw" class="h-4 w-4 rounded border-slate-300"> Show password</label>
+      </div>
+      <button type="submit" id="loginBtn" class="inline-flex w-full items-center justify-center rounded-lg bg-brand px-4 py-2.5 text-base font-semibold text-white shadow-sm hover:bg-brand-700 disabled:opacity-60">Sign in</button>
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+        <button type="button" id="forgotLink" class="font-semibold text-brand hover:underline">Forgot password?</button>
+        <span>The account locks for 15 minutes after 5 wrong attempts.</span>
+      </div>
+    </form>
+
+    <form id="forgotForm" class="mt-4 hidden space-y-4" novalidate>
+      <div>
+        <label for="fUser" class="mb-1 block text-sm font-semibold text-slate-700">Username</label>
+        <input id="fUser" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="40"
+               class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base shadow-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-100">
+      </div>
+      <div>
+        <label for="fMobile" class="mb-1 block text-sm font-semibold text-slate-700">Mobile number on your account</label>
+        <input id="fMobile" type="text" inputmode="numeric" autocomplete="tel-national" maxlength="10" aria-describedby="fMobileHelp"
+               class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base shadow-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-100">
+        <p id="fMobileHelp" class="mt-1 text-xs text-slate-500">The 10-digit number the administrator recorded for you.</p>
+      </div>
+      <button type="submit" id="forgotBtn" class="inline-flex w-full items-center justify-center rounded-lg bg-brand px-4 py-2.5 text-base font-semibold text-white shadow-sm hover:bg-brand-700 disabled:opacity-60">Ask for a password reset</button>
+      <button type="button" id="backToLogin" class="block w-full text-center text-sm font-semibold text-brand hover:underline">Back to sign in</button>
+    </form>
+
+    <form id="changeForm" class="mt-4 hidden space-y-4" novalidate>
+      <div id="currentWrap">
+        <label for="current" class="mb-1 block text-sm font-semibold text-slate-700">Current password</label>
+        <input id="current" type="password" autocomplete="current-password" maxlength="200"
+               class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base shadow-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-100">
+      </div>
+      <div>
+        <label for="new1" class="mb-1 block text-sm font-semibold text-slate-700">New password</label>
+        <input id="new1" type="password" autocomplete="new-password" aria-describedby="pwRules" maxlength="200"
+               class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base shadow-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-100">
+        <p id="pwRules" class="mt-1 text-xs text-slate-500">At least 10 characters, with a letter and a number. Not your username, and not a common password.</p>
+      </div>
+      <div>
+        <label for="new2" class="mb-1 block text-sm font-semibold text-slate-700">New password again</label>
+        <input id="new2" type="password" autocomplete="new-password" maxlength="200"
+               class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base shadow-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand-100">
+        <label class="mt-2 inline-flex items-center gap-2 text-sm text-slate-600"><input type="checkbox" id="showNew" class="h-4 w-4 rounded border-slate-300"> Show passwords</label>
+      </div>
+      <button type="submit" id="changeBtn" class="inline-flex w-full items-center justify-center rounded-lg bg-brand px-4 py-2.5 text-base font-semibold text-white shadow-sm hover:bg-brand-700 disabled:opacity-60">Save new password</button>
+      <a id="cancelChange" href="dashboard.html" class="hidden text-center text-sm font-semibold text-brand hover:underline">Cancel and go back</a>
+    </form>
+  </section>
+</main>
+<footer data-brand="footer"></footer>
+
+<script src="assets/brand.js?v=1"></script>
+<script src="assets/api.js?v=1"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const q = new URLSearchParams(location.search);
+  // After signing in, go to the page that was asked for, if it is one of this site's own pages (never another address).
+  const asked = q.get('next') || '';
+  const landing = /^[a-z][a-z0-9-]*\.html(\?[A-Za-z0-9_=&.%-]*)?$/.test(asked) && !/^(login|index)\.html/.test(asked) ? asked : 'dashboard.html';
+  let typedPassword = '';              // kept in memory only, for the forced change right after sign-in
+
+  function say(id, text) { const el = $(id); el.textContent = text || ''; el.classList.toggle('hidden', !text); }
+  function busy(btn, on, label) { btn.disabled = on; btn.textContent = on ? 'Please wait…' : label; }
+
+  function showChange(forced) {
+    $('loginForm').classList.add('hidden'); $('changeForm').classList.remove('hidden');
+    $('formTitle').textContent = forced ? 'Choose a new password' : 'Change password';
+    $('formHelp').textContent = forced ? 'You are signing in for the first time, or your password was reset. Choose your own password to continue.' : 'Enter your current password and choose a new one.';
+    $('currentWrap').classList.toggle('hidden', forced && !!typedPassword);
+    $('cancelChange').classList.toggle('hidden', forced); $('cancelChange').classList.toggle('block', !forced);
+    (forced && typedPassword ? $('new1') : $('current')).focus();
+  }
+
+  function showForm(which) {
+    say('error'); say('notice');
+    ['loginForm', 'forgotForm', 'changeForm'].forEach(f => $(f).classList.toggle('hidden', f !== which));
+    $('formTitle').textContent = which === 'forgotForm' ? 'Forgot password' : 'Sign in';
+    $('formHelp').textContent = which === 'forgotForm' ? 'Enter your username and the mobile number on your account. A Super Admin will reset your password and give you a temporary one.' : 'Use the username and password given to you by the administrator.';
+    if (which === 'forgotForm') { $('fUser').value = $('username').value.trim(); ($('fUser').value ? $('fMobile') : $('fUser')).focus(); } else $('username').focus();
+  }
+  $('forgotLink').onclick = () => showForm('forgotForm');
+  $('backToLogin').onclick = () => showForm('loginForm');
+  $('fMobile').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); });
+  $('forgotForm').onsubmit = async e => {
+    e.preventDefault(); say('error'); say('notice');
+    const username = $('fUser').value.trim(), mobile = $('fMobile').value.trim();
+    if (!username) { say('error', 'Enter your username.'); $('fUser').focus(); return; }
+    if (!/^[6-9]\d{9}$/.test(mobile)) { say('error', 'Enter the 10-digit mobile number on your account (it starts with 6, 7, 8 or 9).'); $('fMobile').focus(); return; }
+    busy($('forgotBtn'), true);
+    try {
+      const out = await api('POST', '/auth/forgot-password', { username, mobile });
+      showForm('loginForm'); say('notice', out.detail);
+    } catch (err) { say('error', err.message); }
+    busy($('forgotBtn'), false, 'Ask for a password reset');
+  };
+
+  $('showPw').onchange = e => { $('password').type = e.target.checked ? 'text' : 'password'; };
+  $('showNew').onchange = e => { ['current', 'new1', 'new2'].forEach(i => { $(i).type = e.target.checked ? 'text' : 'password'; }); };
+
+  $('loginForm').onsubmit = async e => {
+    e.preventDefault(); say('error'); say('notice');
+    const username = $('username').value.trim(), password = $('password').value;
+    if (!username || !password) { say('error', 'Enter your username and password.'); (username ? $('password') : $('username')).focus(); return; }
+    busy($('loginBtn'), true);
+    await ending;                      // the earlier session's sign-out must finish first, or its reply would clear the new sign-in
+    try {
+      const out = await api('POST', '/auth/login', { username, password, app: 'Web MIS' });
+      if (out.user.must_change_password) { typedPassword = password; showChange(true); }
+      else location.replace(landing);                   // the sign-in page is not kept in the Back history
+    } catch (err) {
+      say('error', err.code === 'wrong_app' ? 'This account is for the TB Shield lab app. Sign in on the phone app.' : err.message);
+      $('password').value = ''; $('password').focus();
+    }
+    busy($('loginBtn'), false, 'Sign in');
+  };
+
+  $('changeForm').onsubmit = async e => {
+    e.preventDefault(); say('error');
+    const current = typedPassword || $('current').value, a = $('new1').value, b = $('new2').value;
+    if (!current) { say('error', 'Enter your current password.'); $('current').focus(); return; }
+    if (a.length < 10) { say('error', 'The new password must be at least 10 characters.'); $('new1').focus(); return; }
+    if (a !== b) { say('error', 'The two new passwords are not the same.'); $('new2').focus(); return; }
+    busy($('changeBtn'), true);
+    try {
+      await api('POST', '/auth/change-password', { current_password: current, new_password: a });
+      location.replace(landing);
+    } catch (err) {
+      if (err.status === 401) { say('notice', 'Please sign in first.'); $('changeForm').classList.add('hidden'); $('loginForm').classList.remove('hidden'); $('formTitle').textContent = 'Sign in'; }
+      else { say('error', err.message); if (err.code === 'bad_password') { typedPassword = ''; $('currentWrap').classList.remove('hidden'); $('current').focus(); } else $('new1').focus(); }
+    }
+    busy($('changeBtn'), false, 'Save new password');
+  };
+
+  if (q.get('ended')) say('notice', 'Your session has ended. Please sign in again.');
+  // Opening the sign-in page ends any earlier session in this browser (25 Nov 2026 testing feedback): the dashboard
+  // cannot then be reached again with Back / Forward or by opening the link a second time without the password.
+  let ending = Promise.resolve();
+  const endEarlierSession = () => ending = fetch(API + '/auth/logout', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': decodeURIComponent(cookie('tbs_csrf')) }, body: '{}' }).catch(() => {});
+  // A page restored from the browser's memory (Back / Forward) is treated like a fresh visit.
+  window.addEventListener('pageshow', e => { if (e.persisted && !q.get('change')) { endEarlierSession(); $('password').value = ''; } });
+  if (q.get('change')) {
+    // reached from the menu, or sent here because a password change is due
+    api('GET', '/auth/me').then(me => showChange(me.must_change_password)).catch(() => say('notice', 'Please sign in first.'));
+  } else { endEarlierSession(); $('password').value = ''; $('username').focus(); }
+</script>
+</body>
+</html>

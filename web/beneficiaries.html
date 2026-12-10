@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beneficiaries · TB Shield MIS</title>
+<link rel="stylesheet" href="assets/tailwind.css?v=2">
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased" data-page="beneficiaries" data-title="Beneficiaries" data-needs="beneficiaries,vouchers,tpt" data-wired="1">
+<a href="#content" class="sr-only-focusable fixed left-2 top-2 z-50 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-brand shadow">Skip to content</a>
+<div class="flex min-h-screen">
+  <aside id="sidebar"></aside>
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header id="topbar"></header>
+    <main id="content" class="flex-1 space-y-4 p-4 lg:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <p class="text-sm text-slate-600">Household contacts of TB patients and high-risk individuals enrolled for TB preventive treatment.</p>
+        <div class="flex gap-2">
+          <a id="importBtn" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Bulk import</a>
+          <a id="addBtn" class="inline-flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-700">+ Register beneficiary</a>
+        </div>
+      </div>
+
+      <div class="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
+        <div class="lg:col-span-2"><label class="mb-1 block text-xs font-semibold text-slate-600">Search</label><input id="q" placeholder="Name, ID, mobile or Ni-kshay ID" class="block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
+        <div><label class="mb-1 block text-xs font-semibold text-slate-600">Type</label><select id="fType" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"><option value="">All types</option><option value="HHC">Household contact</option><option value="HR">High-risk</option></select></div>
+        <div><label class="mb-1 block text-xs font-semibold text-slate-600">District</label><select id="fDistrict" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"></select></div>
+        <div><label class="mb-1 block text-xs font-semibold text-slate-600">Facility</label><select id="fFacility" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"></select></div>
+        <div><label class="mb-1 block text-xs font-semibold text-slate-600">Status</label><select id="fStatus" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"></select></div>
+      </div>
+
+      <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="flex items-center justify-between border-b border-slate-100 px-5 py-3 text-sm"><span id="count" class="font-semibold text-slate-700"></span><button onclick="exportBens()" class="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">Export to Excel (CSV)</button></div>
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-sm">
+            <thead class="bg-slate-50 text-left text-xs font-semibold text-slate-500">
+              <tr><th class="px-5 py-3">Beneficiary</th><th class="px-3 py-3">Type</th><th class="px-3 py-3">Index patient / Condition</th><th class="px-3 py-3">Facility</th><th class="px-3 py-3">Vouchers</th><th class="px-3 py-3">Status</th><th class="px-5 py-3"></th></tr>
+            </thead>
+            <tbody id="rows" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+    <footer id="footer"></footer>
+  </div>
+</div>
+<script src="assets/brand.js?v=1"></script>
+<script src="assets/api.js?v=1"></script>
+<script src="assets/app.js?v=3"></script>
+<script type="text/plain" id="page-code">
+  document.getElementById('addBtn').href = L('register.html');
+  document.getElementById('importBtn').href = L('import.html');
+  const q = document.getElementById('q'), fType = document.getElementById('fType'), fDistrict = document.getElementById('fDistrict'), fFacility = document.getElementById('fFacility'), fStatus = document.getElementById('fStatus');
+  fDistrict.innerHTML = options(scopedDistricts(), '', 'All districts');
+  const fillFac = () => { fFacility.innerHTML = options(scopedFacilities().filter(f => !fDistrict.value || f.district === fDistrict.value), '', 'All facilities'); };
+  fillFac();
+  const statuses = ['Enrolled', 'Testing', 'Report pending', 'TBI positive', 'On TPT', 'Completed', 'Not eligible', 'Referred for NAAT', 'TPT stopped', 'Lost to follow-up'];
+  fStatus.innerHTML = options(statuses.map(s => ({ id: s, name: s })), param('status') || '', 'All statuses');
+
+  var LIST = [];
+  function exportBens() {
+    if (!LIST.length) { toast('Nothing to export in this view', 'warn'); return; }
+    const head = ['Beneficiary ID', 'Name', 'Age', 'Gender', 'Mobile', 'WhatsApp number', 'Language', 'Type', 'Index patient', 'Index Ni-kshay ID', 'Enrollment Ni-kshay ID', 'Facility', 'District', 'Registered on', 'Status', 'Vouchers', 'Tests done', 'TPT regimen', 'TPT status'];
+    const rows = LIST.map(b => {
+      const f = facility(b.facility), vs = vouchersOf(b.id).filter(v => v.status !== 'Cancelled'), t = tptOf(b.id);
+      return [b.id, b.name, b.age, sexLabel(b.sex), b.mobile, b.whatsapp === undefined ? b.mobile : b.whatsapp, b.lang, typeLabel(b), b.index ? b.index.name : '', b.index ? b.index.nikshay : '', b.nikshay || '',
+        f.name, district(f.district).name, b.enrolled, b.status, vs.map(v => `${v.test} (${v.status})`).join('; '), vs.filter(v => v.used).length, t ? t.regimen : '', t ? t.status : ''];
+    });
+    downloadCsv(`beneficiaries-${TODAY}.csv`, [head, ...rows]);
+    api('POST', '/web/exported', { what: 'beneficiaries list', rows: LIST.length }).catch(() => {});
+    toast(`${LIST.length} beneficiaries exported`);
+  }
+  function render() {
+    const term = q.value.trim().toLowerCase();
+    // newest registration first (25 Nov 2026); IDs are given in order, so they break ties within a day
+    const list = LIST = scopedBens().slice().sort((a, b) => (b.enrolled || '').localeCompare(a.enrolled || '') || b.id.localeCompare(a.id)).filter(b =>
+      (!fType.value || b.type === fType.value) &&
+      (!fDistrict.value || facility(b.facility).district === fDistrict.value) &&
+      (!fFacility.value || b.facility === fFacility.value) &&
+      (!fStatus.value || b.status === fStatus.value) &&
+      (!term || [b.name, b.id, b.mobile, b.index && b.index.nikshay, b.index && b.index.name].some(x => x && x.toLowerCase().includes(term))));
+    document.getElementById('count').textContent = `${list.length} beneficiar${list.length === 1 ? 'y' : 'ies'}`;
+    document.getElementById('rows').innerHTML = list.map(b => {
+      const vs = vouchersOf(b.id);
+      const f = facility(b.facility);
+      return `<tr class="hover:bg-slate-50">
+        <td class="px-5 py-3"><a href="${L('beneficiary.html?id=' + b.id)}" class="font-semibold text-slate-800 hover:text-brand">${esc(b.name)}</a><div class="text-xs text-slate-500">${b.id} · ${b.age} ${b.sex} · ${b.mobile.replace(/(\d{5})(\d{5})/, '$1 $2')}</div></td>
+        <td class="px-3 py-3 text-xs"><span class="rounded-md ${b.type === 'HHC' ? 'bg-brand-50 text-brand-700' : 'bg-accent-50 text-accent-700'} px-2 py-0.5 font-semibold">${typeLabel(b)}</span></td>
+        <td class="px-3 py-3 text-xs text-slate-600">${b.index ? `${esc(b.index.name || '—')}<div class="font-mono text-[11px] text-slate-400">${esc(b.index.nikshay)}</div>` : b.type === 'HHC' ? '<span class="text-amber-700">Index not recorded</span>' : 'High-risk individual'}</td>
+        <td class="px-3 py-3 text-xs text-slate-600">${esc(f.name)}<div class="text-slate-400">${esc(district(f.district).name)} · ${f.type}</div></td>
+        <td class="px-3 py-3"><div class="flex flex-wrap gap-1">${vs.length ? vs.filter(v => v.status !== 'Cancelled').map(v => `<span title="${esc(v.status)}" class="inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] font-semibold ${v.status === 'Used' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : v.status === 'Issued' ? 'border-brand-200 bg-brand-50 text-brand-700' : v.status === 'Expired' ? 'border-rose-200 bg-rose-50 text-rose-700 line-through' : 'border-amber-200 bg-amber-50 text-amber-800'}">${test(v.test).short}</span>`).join('') : '<span class="text-xs text-slate-400">None yet</span>'}</div></td>
+        <td class="px-3 py-3">${badge(b.status)}</td>
+        <td class="whitespace-nowrap px-5 py-3 text-right"><a href="${L('beneficiary.html?id=' + b.id + '&new=voucher')}#vouchers" title="Generate e-voucher" class="mr-3 inline-flex items-center gap-1 text-xs font-semibold text-tifa hover:underline">${icon('qr', 'h-3.5 w-3.5')} Voucher</a><a href="${L('beneficiary.html?id=' + b.id)}" class="text-xs font-semibold text-brand hover:underline">Open →</a></td>
+      </tr>`;
+    }).join('') || emptyRow(7);
+  }
+  [q, fType, fFacility, fStatus].forEach(el => el.addEventListener('input', render));
+  fDistrict.addEventListener('input', () => { fillFac(); render(); });
+  render();
+  addResetFilters(['q', 'fType', 'fDistrict', 'fFacility', 'fStatus']);
+</script>
+</body>
+</html>

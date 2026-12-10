@@ -1,0 +1,47 @@
+# TB Shield (staging). This file belongs to this folder only; the site's main .htaccess is not changed.
+Options -Indexes
+DirectoryIndex index.html
+
+RewriteEngine On
+# Every page except the sign-in page goes through the session and role check in the API (backend/app/routers/pages.py),
+# so a page file is never sent to a browser that is not signed in, or to the wrong role. No page file is served directly.
+RewriteCond %{REQUEST_URI} !/(login|index)\.html$
+RewriteRule ^([a-z][a-z0-9-]*)\.html$ http://127.0.0.1:8017/api/v1/pages/$1 [P,L]
+RewriteCond %{REQUEST_URI} !/(login|index)\.html$
+RewriteRule \.html?$ - [F,NC]
+# The lab app file is sent by the API to a signed-in MIS user only (/api/v1/downloads/lab-app), never straight from the folder.
+RewriteRule ^downloads(/|$) - [F,NC]
+# /tbshield/api/...  ->  the TB Shield API service on this machine
+RewriteRule ^api/(.*)$ http://127.0.0.1:8017/api/$1 [P,L]
+
+<IfModule mod_headers.c>
+  # The API sets its own headers; these are for the pages and their files only (so nothing is sent twice).
+  <If "%{REQUEST_URI} !~ m#^/tbshield/api/#">
+    # A page that came through the gate already carries these from the API. They are taken off first, so that each is sent once.
+    Header unset X-Content-Type-Options
+    Header unset X-Frame-Options
+    Header unset Referrer-Policy
+    Header unset Permissions-Policy
+    Header unset Strict-Transport-Security
+    Header unset Content-Security-Policy
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "DENY"
+    Header always set Referrer-Policy "no-referrer"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+  </If>
+  # Scripts and styles are checked with the server on every visit, so a new release is picked up at once.
+  <FilesMatch "\.(js|css)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  # Pages are never kept by the browser, so Back / Forward after signing out cannot show a signed-in page again.
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-store"
+  </FilesMatch>
+</IfModule>
+
+# Nothing but the pages and their assets is served from here.
+<FilesMatch "\.(env|py|sql|sh|md|log)$">
+  Require all denied
+</FilesMatch>

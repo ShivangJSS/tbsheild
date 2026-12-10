@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beneficiary · TB Shield MIS</title>
+<link rel="stylesheet" href="assets/tailwind.css?v=2">
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased" data-page="beneficiaries" data-title="Beneficiary Profile" data-needs="beneficiaries,vouchers,tpt,consults,calls" data-wired="1">
+<a href="#content" class="sr-only-focusable fixed left-2 top-2 z-50 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-brand shadow">Skip to content</a>
+<div class="flex min-h-screen">
+  <aside id="sidebar"></aside>
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header id="topbar"></header>
+    <main id="content" class="flex-1 space-y-4 p-4 lg:p-6"></main>
+    <footer id="footer"></footer>
+  </div>
+</div>
+<script src="assets/brand.js?v=1"></script>
+<script src="assets/api.js?v=1"></script>
+<script src="assets/app.js?v=3"></script>
+<script src="assets/calls.js?v=1"></script>
+<script src="assets/docs.js?v=1"></script>
+<script src="assets/consult.js?v=3"></script>
+<script type="text/plain" id="page-code">
+  let B = ben(param('id') || 'BEN-0001');
+  const TABS = [['overview', 'Overview'], ['vouchers', 'E-Vouchers'], ['tpt', 'TPT & Adherence'], ['documents', 'Documents'], ['consult', 'Teleconsultation & calls'], ['messages', 'WhatsApp Log']];
+  let tab = (location.hash || '#overview').slice(1);
+
+  function header() {
+    const f = facility(B.facility), d = district(f.district);
+    const household = B.index ? DATA.beneficiaries.filter(x => x.index && x.index.nikshay === B.index.nikshay && x.id !== B.id) : [];
+    return `
+      <a href="${L('beneficiaries.html')}" class="inline-flex items-center gap-1 text-sm font-semibold text-slate-500 hover:text-brand">← All beneficiaries</a>
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+          <div class="flex gap-4">
+            <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ${B.type === 'HHC' ? 'bg-brand-50 text-brand' : 'bg-accent-50 text-accent-700'} text-lg font-bold">${B.name.split(' ').map(s => s[0]).join('').slice(0, 2)}</div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2"><h2 class="text-xl font-bold text-slate-800">${esc(B.name)}</h2>${badge(B.status)}</div>
+              <div class="mt-1 text-sm text-slate-600">${B.id} · ${B.age} yrs · ${sexLabel(B.sex)} · ${typeLabel(B)}</div>
+              <div class="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-slate-500">
+                <span class="inline-flex items-center gap-1">${WA_ICON('h-4 w-4 text-emerald-600')} +91 ${B.mobile.replace(/(\d{5})(\d{5})/, '$1 $2')}</span>
+                ${B.whatsapp && B.whatsapp !== B.mobile ? `<span>WhatsApp on +91 ${B.whatsapp}</span>` : B.whatsapp === '' ? '<span class="text-amber-700">No WhatsApp – please call</span>' : ''}
+                <span>Language: ${esc(B.lang)}</span>
+                <span>${B.nikshay ? `Enrollment Ni-kshay ID: <span class="font-mono">${B.nikshay}</span>` : `<button onclick="addOwnNk()" class="font-semibold text-brand hover:underline">+ Add enrollment Ni-kshay ID</button>`}</span>
+                <span>Test: ${B.testLocation === 'Home' ? `home visit · ${esc(B.address)}` : B.testLocation === 'Lab' ? 'at the lab' : 'lab or home visit is chosen on the e-voucher'} <button onclick="editPlace()" class="font-semibold text-brand hover:underline" aria-label="Change where the test is done">Change</button></span>
+                <span>${esc(f.name)} (${f.type}) · ${esc(d.name)}</span>
+                <span>Enrolled ${fmt(B.enrolled)}</span>${(() => { const other = [...new Set(vouchersOf(B.id).map(v => v.facility).filter(f => f && f !== B.facility))]; return other.length ? `<span class="font-semibold text-brand">Also served at: ${other.map(f => esc(facility(f).name)).join(', ')}</span>` : ''; })()}
+                <span class="inline-flex items-center gap-1 text-emerald-700">${icon('check', 'h-3.5 w-3.5')} Consent recorded</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="generateVoucher()" class="${btnPrimary}">${icon('qr', 'h-4 w-4')} Generate voucher</button>
+            <button onclick="startTpt()" class="${btnAccent}" ${runningTpt(B.id) || tptResults().stop ? `disabled title="${runningTpt(B.id) ? 'A TPT course is running' : tptStopText()}" style="opacity:.5;cursor:not-allowed"` : ''}>${icon('calendar', 'h-4 w-4')} Start TPT</button>
+            <button onclick="openNewConsult('${B.id}')" class="${btnGhost}">${icon('video', 'h-4 w-4')} Teleconsult</button>
+            <button onclick="callPatient()" class="${btnGhost}">${icon('phone', 'h-4 w-4')} Call</button>
+          </div>
+        </div>
+        ${B.index ? `<div class="mt-4 flex flex-wrap items-center gap-2 rounded-xl bg-slate-50 p-3 text-xs">
+          <span class="font-semibold text-slate-700">Index TB patient:</span> ${esc(B.index.name)} <span class="font-mono text-slate-500">${B.index.nikshay ? 'Ni-kshay ' + B.index.nikshay : ''}</span>
+          ${household.length ? `<span class="mx-1 text-slate-300">|</span><span class="font-semibold text-slate-700">Other household members:</span> ${household.map(h => `<a href="${L('beneficiary.html?id=' + h.id)}" class="rounded-full bg-white px-2 py-0.5 font-semibold text-brand ring-1 ring-slate-200 hover:ring-brand">${esc(h.name)}</a>`).join(' ')}` : ''}
+        </div>` : B.type === 'HHC' ? `<div class="mt-4 flex flex-wrap items-center gap-2 rounded-xl bg-amber-50 p-3 text-xs text-amber-800">
+          <span class="font-semibold">Index TB patient not recorded.</span> <span>Optional, and can be linked whenever known.</span>
+          <button onclick="addIndex()" class="ml-auto rounded-lg bg-white px-2.5 py-1 font-semibold text-brand ring-1 ring-amber-200 hover:ring-brand">+ Add index patient</button>
+        </div>` : `<div class="mt-4 rounded-xl bg-accent-50 p-3 text-xs text-accent-700"><span class="font-semibold">High-risk individual</span>${B.conditions && B.conditions.length ? ' · ' + esc(B.conditions.join(', ')) : ''} · No index patient (direct referral)</div>`}
+      </div>`;
+  }
+  // Tabs (25 Nov 2026 "glitch when switching tabs"): only the tab bar and the panel below it are redrawn, the page does not jump.
+  function tabBar() {
+    return TABS.map(([id, label]) => `<a href="#${id}" role="tab" id="tab-${id}" aria-controls="benPanel" aria-selected="${tab === id}" onclick="return pickTab('${id}')" class="whitespace-nowrap rounded-lg px-4 py-2 text-sm font-semibold ${tab === id ? 'bg-tifa text-white' : 'text-slate-600 hover:bg-slate-100'}">${label}</a>`).join('');
+  }
+
+  function overview() {
+    const vs = vouchersOf(B.id), t = tptOf(B.id), a = t && adherence(t);
+    const events = [];
+    events.push([B.enrolled, 'Enrolled', `Registered at ${facility(B.facility).name}.${B.symptoms ? ' Symptom screening: ' + B.symptoms + '.' : ''}`, 'tifa']);
+    vs.forEach(v => {
+      events.push([v.issued, `${test(v.test).short} voucher issued`, `${v.id}${B.whatsapp ? '' : ' · no WhatsApp – please call'}${v.visitMode === 'Home' ? ' · home visit' : ''}`, 'brand']);
+      if (v.used) events.push([v.used, `${test(v.test).short} test done`, `${v.extLab ? 'Reported by ' + v.extLab : v.visitMode === 'Home' ? 'Home visit by ' + lab(v.lab).name : 'QR scanned at ' + lab(v.lab).name}`, 'brand']);
+      if (v.resultDate) events.push([v.resultDate, `${test(v.test).short} result: ${v.result}`, 'Message saved for the beneficiary; task for the coordinator', /Positive|Abnormal/.test(v.result) ? 'accent' : 'emerald']);
+      (v.labRemarks || []).forEach(r => events.push([r.at.slice(0, 10), `${test(v.test).short}: lab remark – ${r.reason.toLowerCase()}`, `${r.note ? r.note + ' · ' : ''}${lab(v.lab).name}${r.by ? ' · ' + r.by : ''}`, 'accent']));
+      if (v.status === 'Expired') events.push([expiryOf(v), `${test(v.test).short} voucher expired`, 'Not used within validity period', 'rose']);
+    });
+    consultsOf(B.id).filter(c => c.when).forEach(c => events.push([c.when.slice(0, 10), `Teleconsultation ${c.status.toLowerCase()}`, `${c.reason} · ${c.doctor}`, 'tifa']));
+    if (t) {
+      events.push([t.start, `TPT started – ${t.regimen}`, `Prescribed by ${t.doctor}.`, 'accent']);
+      if (t.status === 'Completed') events.push([a.doses[a.doses.length - 1].date, 'TPT completed', `${a.taken}/${a.total} doses confirmed`, 'emerald']);
+    }
+    events.sort((x, y) => y[0].localeCompare(x[0]));
+    const dot = { tifa: 'bg-tifa', brand: 'bg-brand', accent: 'bg-accent', emerald: 'bg-emerald-500', rose: 'bg-rose-500' };
+    const activeV = vs.filter(v => v.status === 'Issued' || v.status === 'Test done – report pending');
+    const prompt = !activeV.length && !t ? `<div class="mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-brand-100 bg-brand-50 p-4">
+        <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand text-white">${icon('qr', 'h-5 w-5')}</span>
+        <div class="flex-1 text-sm text-brand-800"><b>${vs.length ? 'No active e-vouchers.' : 'No e-vouchers issued yet.'}</b> Generate them whenever the doctor advises tests: any of CXR, IGRA, TST or Cy-TB, in any combination.</div>
+        <button onclick="generateVoucher()" class="${btnPrimary}">${icon('qr', 'h-4 w-4')} Generate e-voucher</button>
+      </div>` : '';
+    return `${prompt}<div class="grid gap-4 xl:grid-cols-3">
+      <div class="space-y-4 xl:col-span-1">
+        ${card(`<div class="p-5"><h3 class="mb-3 text-sm font-bold text-tifa-800">Testing summary</h3>
+          <ul class="space-y-2">${DATA.tests.map(tt => { const v = vs.filter(x => x.test === tt.id && x.status !== 'Cancelled').slice(-1)[0]; return `<li class="flex items-center justify-between gap-2 text-sm"><span class="flex items-center gap-2">${testChip(tt.id)} <span class="text-slate-600">${tt.short === 'CXR' ? 'Chest X-ray' : tt.short}</span></span>${v ? (v.result ? resultBadge(v.result) : badge(v.status)) : `<button onclick="generateVoucher('${tt.id}')" class="text-xs font-semibold text-brand hover:underline">+ Issue voucher</button>`}</li>`; }).join('')}</ul></div>`)}
+        ${card(`<div class="p-5"><h3 class="mb-3 text-sm font-bold text-tifa-800">TPT</h3>${t ? `<div class="flex items-end justify-between"><div><div class="text-2xl font-bold text-tifa-800">${pctText(a)}</div><div class="text-xs text-slate-500">adherence · ${a.taken} taken of ${a.due} confirmed${a.open ? ` · ${a.open} not confirmed` : ''}</div></div>${badge(t.status)}</div><div class="mt-3 h-2 overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full ${a.pct >= 90 ? 'bg-emerald-500' : 'bg-amber-500'}" style="width:${Math.round(a.taken / a.total * 100)}%"></div></div><div class="mt-1 text-xs text-slate-500">${a.taken} of ${a.total} total doses · ${t.regimen}</div>` : `<p class="text-sm text-slate-500">Not started.</p>`}</div>`)}
+      </div>
+      ${card(`<div class="p-5"><h3 class="mb-4 text-sm font-bold text-tifa-800">Care timeline</h3>
+        <ol class="relative ml-2 border-l border-slate-200">${events.map(([d, h, s, k]) => `<li class="mb-5 ml-5"><span class="absolute -left-[7px] mt-1 h-3.5 w-3.5 rounded-full ring-4 ring-white ${dot[k]}"></span><div class="text-xs text-slate-400">${fmt(d)}</div><div class="text-sm font-semibold text-slate-800">${esc(h)}</div><div class="text-xs text-slate-500">${esc(s)}</div></li>`).join('')}</ol></div>`, 'xl:col-span-2')}
+    </div>`;
+  }
+
+  function vouchersTab() {
+    const vs = vouchersOf(B.id);
+    return `<div class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-100 bg-brand-50 p-3 text-xs text-brand-800">
+        <span>One QR code per test · usable once · valid ${DATA.settings.voucherValidityDays} days · each voucher is for <b>one named lab</b> and goes as its own message. Each test can be done at the lab or on a home visit.</span>
+        <span class="flex gap-2"><button onclick="generateVoucher()" class="rounded-lg bg-brand px-3 py-1.5 font-semibold text-white hover:bg-brand-700">+ New voucher</button></span>
+      </div>
+      ${vs.length ? `<div class="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">${vs.map(v => voucherCard(v)).join('')}</div>` : card('<div class="p-10 text-center text-sm text-slate-500">No vouchers yet. Use <b>Generate voucher</b> to advise tests.</div>')}
+    </div>`;
+  }
+
+  function tptTab() {
+    const t = tptOf(B.id);
+    if (!t) {
+      const tbi = vouchersOf(B.id).find(v => v.test !== 'CXR' && /Positive/.test(v.result));
+      return card(`<div class="p-8 text-center">
+        <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-accent-50 text-accent">${icon('calendar', 'h-6 w-6')}</div>
+        <h3 class="font-bold text-slate-800">TPT not started</h3>
+        <p class="mx-auto mt-1 max-w-md text-sm text-slate-500">${tbi ? `TB infection test is <b>positive</b> (${test(tbi.test).short}). Record the doctor's decision to start TPT; a WhatsApp reminder is then prepared for each dose day.` : 'The treating doctor may start TPT based on test results or clinical judgement (e.g. treat-all for child contacts).'}</p>
+        ${tptResults().stop ? `<p class="mx-auto mt-3 max-w-md rounded-lg bg-rose-50 p-2.5 text-sm font-semibold text-rose-700">${tptStopText()}</p>`
+          : `${tptResults().negative ? `<p class="mx-auto mt-3 max-w-md rounded-lg bg-amber-50 p-2.5 text-sm text-amber-800">The TB infection test (${esc(tptResults().tests)}) is <b>negative</b>. TPT can be started only on the doctor's clinical decision.</p>` : ''}<button onclick="startTpt()" class="${btnAccent} mt-4">Start TPT</button>`}</div>`);
+    }
+    const r = regimen(t.regimen), a = adherence(t);
+    const cell = d => {
+      const past = d.state === 'due' && d.date < TODAY;
+      const c = past ? 'bg-white text-amber-800 ring-2 ring-inset ring-amber-400' : { taken: 'bg-emerald-700 text-white', missed: 'bg-rose-700 text-white', due: 'bg-amber-300 text-slate-900 ring-2 ring-amber-200', upcoming: 'bg-slate-100 text-slate-600' }[d.state];
+      return `<div title="Dose ${d.i + 1} · ${fmt(d.date)} · ${past ? 'not confirmed – call' : d.state}" class="flex h-9 flex-col items-center justify-center rounded-md text-[10px] font-semibold leading-tight ${c}"><span>${d.i + 1}</span><span>${fmtShort(d.date).replace(' ', '')}</span></div>`;
+    };
+    const shown = r.step === 7 ? a.doses : a.doses.slice(0, Math.min(a.doses.length, Math.max(42, a.due + 14)));
+    return `<div class="grid gap-4 xl:grid-cols-3">
+      ${card(`<div class="space-y-3 p-5 text-sm">
+        <div class="flex items-center justify-between"><h3 class="font-bold text-tifa-800">Treatment</h3>${badge(t.status)}</div>
+        <dl class="grid grid-cols-2 gap-y-2 text-xs"><dt class="text-slate-500">Regimen</dt><dd class="font-semibold">${esc(r.name)}</dd><dt class="text-slate-500">Frequency</dt><dd>${r.freq} · ${r.duration}</dd><dt class="text-slate-500">Start date</dt><dd>${fmt(t.start)}</dd><dt class="text-slate-500">Expected end</dt><dd>${fmt(a.doses[a.doses.length - 1].date)}</dd><dt class="text-slate-500">Prescribed by</dt><dd>${esc(t.doctor)}</dd><dt class="text-slate-500">Reminder time</dt><dd>${t.reminderTime || DATA.settings.reminderTime} on each dose day${B.whatsapp ? '' : ' – no WhatsApp, please call'}</dd><dt class="text-slate-500">Completed when</dt><dd>${esc(r.complete)}</dd><dt class="text-slate-500">Lost to follow-up if</dt><dd>${esc(r.ltfu)}</dd>${t.assessment ? `<dt class="text-slate-500">Pre-treatment check</dt><dd>Active TB ruled out${t.assessment.relative.length ? ` · <span class="text-amber-700">Relative contraindication: ${esc(t.assessment.relative.join(', '))}</span>` : ' · no relative contraindications'}</dd>` : ''}</dl>
+        <div class="grid grid-cols-3 gap-2 pt-2 text-center"><div class="rounded-lg bg-emerald-50 p-2"><div class="text-lg font-bold text-emerald-700">${a.taken}</div><div class="text-[11px] text-emerald-700">Taken</div></div><div class="rounded-lg bg-rose-50 p-2"><div class="text-lg font-bold text-rose-700">${a.missed}</div><div class="text-[11px] text-rose-700">Missed</div></div><div class="rounded-lg bg-slate-50 p-2"><div class="text-lg font-bold text-slate-700">${a.total - a.taken - a.missed}</div><div class="text-[11px] text-slate-500">Remaining</div></div></div>
+        ${a.missed && t.status !== 'Completed' ? `<details class="rounded-lg bg-amber-50 p-3 text-xs text-amber-900"><summary class="cursor-pointer font-semibold">Missed doses – what to do (${t.regimen})</summary><ul class="mt-1.5 list-disc space-y-1 pl-4">${MISSED_RULES[t.regimen].map(x => `<li>${x}</li>`).join('')}</ul><div class="mt-1 text-[11px] text-amber-700">From REACH TPT brochure (PMTPT 2021). Final guidance document awaited from REACH.</div></details>` : ''}
+        ${a.streak >= DATA.settings.escalateAfterMissed && t.status !== 'Completed' ? `<div class="rounded-lg bg-rose-50 p-3 text-xs text-rose-800"><b>${a.streak} consecutive doses missed.</b> Escalated to TB care coordinator ${esc(facility(B.facility).coordinator)} for a follow-up call.</div>` : ''}
+        ${a.open && t.status === 'On treatment' ? `<div class="rounded-lg bg-amber-50 p-3 text-xs text-amber-900"><b>${a.open} past dose${a.open > 1 ? 's are' : ' is'} not confirmed.</b> No reminder is known to have arrived, so ${a.open > 1 ? 'they are' : 'it is'} not counted as missed. Please call and record.</div>` : ''}
+        ${t.status === 'On treatment' ? `<div class="flex flex-wrap gap-2 pt-1"><button onclick="markDose()" class="${btnGhost} !px-3 !py-1.5 !text-xs">Record dose (phone call)</button><button onclick="remindDose()" class="${btnGhost} !px-3 !py-1.5 !text-xs">Prepare reminder now</button><button onclick="stopTpt()" class="${btnGhost} !border-rose-300 !px-3 !py-1.5 !text-xs !text-rose-700 hover:!bg-rose-50">Stop / outcome</button></div>`
+          : `<div class="flex flex-wrap gap-2 pt-1"><button disabled class="${btnGhost} !px-3 !py-1.5 !text-xs cursor-not-allowed opacity-50">Record dose (phone call)</button><button disabled class="${btnGhost} !px-3 !py-1.5 !text-xs cursor-not-allowed opacity-50">Prepare reminder now</button><button disabled class="inline-flex cursor-not-allowed items-center justify-center gap-1.5 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white">Outcome: ${esc(t.outcome || t.status)}</button></div>
+        <p class="text-[11px] text-slate-500">This course has ended, so doses and reminders can no longer be recorded.</p>`}
+      </div>`)}
+      ${card(`<div class="p-5"><div class="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 class="text-sm font-bold text-tifa-800">Dose calendar</h3>
+        <div class="flex gap-3 text-[11px] text-slate-500"><span class="flex items-center gap-1"><i class="h-2.5 w-2.5 rounded-sm bg-emerald-500"></i>Taken</span><span class="flex items-center gap-1"><i class="h-2.5 w-2.5 rounded-sm bg-rose-500"></i>Missed</span><span class="flex items-center gap-1"><i class="h-2.5 w-2.5 rounded-sm bg-amber-400"></i>Due today</span><span class="flex items-center gap-1"><i class="h-2.5 w-2.5 rounded-sm bg-white ring-2 ring-inset ring-amber-400"></i>Not confirmed – call</span><span class="flex items-center gap-1"><i class="h-2.5 w-2.5 rounded-sm bg-slate-200"></i>Upcoming</span></div></div>
+        <div class="grid grid-cols-6 gap-1.5 sm:grid-cols-10 lg:grid-cols-14" style="grid-template-columns:repeat(auto-fill,minmax(44px,1fr))">${shown.map(cell).join('')}</div>
+        ${shown.length < a.doses.length ? `<p class="mt-2 text-xs text-slate-500">Showing first ${shown.length} of ${a.doses.length} doses.</p>` : ''}
+      </div>`, 'xl:col-span-2')}
+    </div>${doseActivity()}`;
+  }
+
+  function callsTab() {
+    const cs = callsOf(B.id);
+    return `<div class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-tifa-100 bg-tifa-50 p-3 text-xs text-tifa-800"><span>Every call to ${esc(B.name.split(' ')[0])} is kept here with its outcome and notes.</span><button onclick="callPatient()" class="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 font-semibold text-white hover:bg-emerald-700">${icon('phone', 'h-3.5 w-3.5')} Call now</button></div>
+      ${cs.length ? `${callSummary(B.id)}<div class="flex items-center justify-between pt-1"><h3 class="text-sm font-bold text-tifa-800">Call log (${cs.length})</h3><button onclick="exportCalls(callsOf(B.id))" class="text-xs font-semibold text-brand hover:underline">Export CSV</button></div>` + cs.map(c => callCard(c)).join('') : card('<div class="p-10 text-center text-sm text-slate-500">No calls yet. Use <b>Call now</b> to note a call.</div>')}
+    </div>`;
+  }
+
+  function consultTab() {
+    const cs = consultsOfBen(B.id);
+    return `<div class="space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-tifa-100 bg-tifa-50 p-3 text-xs text-tifa-800"><span>Collect the doctor's free times, agree one with ${esc(B.name.split(' ')[0])}, and enter it here.${meetOn() ? '' : ' Then create the meeting in Google Meet and paste its link.'}</span><button onclick="openNewConsult('${B.id}')" class="inline-flex items-center gap-1 rounded-lg bg-tifa px-3 py-1.5 font-semibold text-white hover:bg-tifa-700">${icon('video', 'h-3.5 w-3.5')} New consultation</button></div>
+      ${cs.length ? cs.map(c => consultCard(c)).join('') : card('<div class="p-10 text-center text-sm text-slate-500">No consultations yet.</div>')}
+      ${apptCard()}
+      <h3 class="pt-3 text-sm font-bold text-tifa-800">Phone calls</h3>
+      ${callsTab()}
+    </div>`;
+  }
+
+  // Messages both ways, from the server. While this tab or the TPT tab is open, it is read again every 20 seconds.
+  let MSGS = null, MSG_TOTAL = 0, MSG_PAGE = 1, MSG_AT = null, SAVE_TEXT = false, APPTS = null, DOSES = null, asking = 0;
+  const time12 = at => `${fmt(at.slice(0, 10))}, ${at.slice(11, 16)}`;
+  const KINDS = { text: 'Text', button: 'Button', interactive: 'Button', image: 'Picture', video: 'Video', audio: 'Voice message', document: 'File', sticker: 'Sticker', location: 'Location', contacts: 'Contact', reaction: 'Reaction', order: 'Order', unsupported: 'Not supported' };
+  const pillOf = (label, tone) => `<span class="rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset ${tone}">${esc(label)}</span>`;
+  const LABEL_TONE = { Sent: 'bg-brand-50 text-brand-700 ring-brand-200', Received: 'bg-emerald-50 text-emerald-700 ring-emerald-200', Waiting: 'bg-amber-50 text-amber-800 ring-amber-200', 'Not certain': 'bg-amber-50 text-amber-800 ring-amber-200', 'Not sent': 'bg-slate-100 text-slate-700 ring-slate-300' };
+  async function loadMessages(quiet) {
+    const mine = ++asking, page = MSG_PAGE;
+    try {
+      const d = await api('GET', `/whatsapp/logs?beneficiary=${B.id}&size=50&page=${page}`);
+      if (mine !== asking) return;
+      MSGS = d.items; MSG_TOTAL = d.total; SAVE_TEXT = d.save_text; MSG_AT = new Date();
+    } catch (e) { if (quiet || mine !== asking) return false; MSGS = MSGS || 'failed'; apiFailed(e); if (tab === 'messages') redraw(); return false; }
+    if (tab === 'messages') redraw();
+    return true;
+  }
+  // The Refresh button: reads the newest messages again (page 1) and says so, because often nothing new has arrived and the list looks the same.
+  async function refreshMessages(button) {
+    const before = MSG_TOTAL;
+    button.disabled = true; button.textContent = 'Refreshing…';
+    MSG_PAGE = 1;
+    const ok = await loadMessages();
+    if (button.isConnected) { button.disabled = false; button.textContent = 'Refresh'; }
+    if (ok) toast(MSG_TOTAL > before ? `Updated: ${MSG_TOTAL - before} new message${MSG_TOTAL - before === 1 ? '' : 's'}` : 'Updated: no new messages');
+  }
+  // What a tapped button means: our own fixed answers, shown even when the words people type are not saved.
+  const TAPPED = { taken: 'Medicine taken', not_taken: 'Medicine not taken', side_effect: 'Feeling unwell / side effects', call_me: 'Call me', well: 'I am well', ok: 'OK / understood', forgot: 'Forgot to take it', medicine_finished: 'Medicine finished' };
+  function msgPage(n) { MSG_PAGE = n; loadMessages(); }
+  function messagesTab() {
+    if (MSGS === null) { loadMessages(); return card('<div class="p-10 text-center text-sm text-slate-500" role="status">Loading the WhatsApp log…</div>'); }
+    if (MSGS === 'failed') return card('<div class="p-10 text-center text-sm text-rose-700" role="alert">The messages could not be loaded. <button onclick="MSGS = null; showTab()" class="font-semibold text-brand hover:underline">Try again</button></div>');
+    const last = Math.max(1, Math.ceil(MSG_TOTAL / 50));
+    const row = x => {
+      const got = x.direction === 'in', steps = !got && x.status !== x.label && x.label === 'Sent' ? ` · ${x.status}` : '';
+      const kind = got ? KINDS[x.kind] || 'Other' : x.channel === 'SMS' ? 'No WhatsApp' : x.recipient === 'writer' ? 'Automatic reply' : '';
+      const isTap = x.kind === 'button' || x.kind === 'interactive', tapped = got && TAPPED[x.action];
+      const words = tapped ? `<p class="mt-1 text-sm text-slate-700">Reply: <b>${esc(tapped)}</b></p>${x.not_accepted ? '<p class="mt-1 text-xs font-semibold text-rose-700">Not accepted: a different answer was given earlier. Nothing was changed; the person is asked to call the coordinator.</p>' : ''}` : x.body ? `<p class="mt-1 whitespace-pre-line break-words text-sm text-slate-700">${esc(x.body)}</p>` : got ? `<p class="mt-1 text-sm italic text-slate-500">${isTap ? 'A button was tapped; which one was not recorded (an older reply)' : SAVE_TEXT ? 'No text' : 'The text is not saved'}</p>` : '';
+      return `<li class="px-5 py-3"><div class="flex flex-wrap items-center justify-between gap-2"><span class="text-xs text-slate-500">${time12(x.at)} · ${got ? 'From' : 'To'} ${esc(x.mobile || 'number not shown')}${kind ? ' · ' + esc(kind) : ''}</span><span class="flex items-center gap-2 text-xs text-slate-500">${pillOf(x.label, LABEL_TONE[x.label])}${esc(steps.replace(' · ', ''))}</span></div>
+        ${words}${x.reason ? `<p class="mt-1 text-xs font-semibold text-slate-600">${esc(x.reason)}${x.error_code ? ', error code ' + esc(x.error_code) : ''}</p>` : ''}${x.can_retry ? `<button onclick="retryMsg(${x.id}, this)" class="mt-1 text-xs font-semibold text-brand hover:underline">Try again</button>` : ''}</li>`;
+    };
+    return card(`<div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3"><div><h2 class="text-sm font-bold text-tifa-800">WhatsApp messages with ${esc(B.name)} <span class="font-normal text-slate-500">(${MSG_TOTAL})</span></h2><p class="text-xs text-slate-500">Newest first, in India time. Updated every 20 seconds. ${waNote()}</p><p class="text-xs text-slate-500">An incoming message is shown here only if it answers one of our messages, because family members may share a phone. The others are in <a href="${L('whatsapp.html')}" class="font-semibold text-brand hover:underline">WhatsApp Logs</a>.</p></div><div class="flex items-center gap-2"><span class="text-xs text-slate-500" role="status">${MSG_AT ? 'Last updated ' + MSG_AT.toLocaleTimeString('en-IN', { hour12: false }) : ''}</span><button onclick="refreshMessages(this)" class="${btnGhost} !px-3 !py-1.5 !text-xs">Refresh</button></div></div>
+      ${MSGS.length ? `<ul class="divide-y divide-slate-100">${MSGS.map(row).join('')}</ul>` : '<div class="p-10 text-center text-sm text-slate-500">No messages yet.</div>'}
+      ${last > 1 ? `<div class="flex items-center justify-between border-t border-slate-100 px-5 py-3 text-xs"><button onclick="msgPage(${MSG_PAGE - 1})" ${MSG_PAGE > 1 ? '' : 'disabled'} class="font-semibold ${MSG_PAGE > 1 ? 'text-brand hover:underline' : 'text-slate-400'}">Previous</button><span class="text-slate-500">Page ${MSG_PAGE} of ${last}</span><button onclick="msgPage(${MSG_PAGE + 1})" ${MSG_PAGE < last ? '' : 'disabled'} class="font-semibold ${MSG_PAGE < last ? 'text-brand hover:underline' : 'text-slate-400'}">Next</button></div>` : ''}`);
+  }
+
+  async function retryMsg(id, button) {
+    button.disabled = true;
+    try { await api('POST', `/messages/${id}/retry`); toast('Added to send again'); } catch (e) { apiFailed(e); }
+    loadMessages();
+  }
+
+  // The doses as they are now, with each reminder and answer. The calendar and the counts use the same answer.
+  async function loadDoses(quiet) {
+    const t = tptOf(B.id), id = B.id;
+    if (!t) return;
+    try {
+      const rows = await api('GET', `/tpt/${t.id}/doses`);
+      if (id !== B.id) return;
+      DOSES = rows;
+      const state = d => d.status === 'Taken' ? 'taken' : d.status === 'Missed' ? 'missed' : d.due_date <= TODAY ? 'due' : 'upcoming';
+      t.doses = rows.map(d => ({ i: d.dose_no - 1, n: d.dose_no, date: d.due_date, state: state(d), via: d.reported_via, reason: d.reason_not_taken, sideEffect: d.side_effect }));
+      t.missed = t.doses.filter(d => d.state === 'missed').map(d => d.i);
+      t.pendingToday = t.doses.some(d => d.state === 'due' && d.date === TODAY);
+    } catch (e) { if (quiet) return; DOSES = DOSES || 'failed'; apiFailed(e); }
+    if (tab === 'tpt') redraw();
+  }
+  function doseActivity() {
+    if (DOSES === null) { loadDoses(); return card('<div class="p-6 text-center text-sm text-slate-500" role="status">Loading reminders and answers…</div>', 'mt-4'); }
+    if (DOSES === 'failed') return card('<div class="p-6 text-center text-sm text-rose-700" role="alert">Reminders and answers could not be loaded.</div>', 'mt-4');
+    const rows = DOSES.filter(d => d.due_date <= TODAY).slice(-14).reverse();
+    const sent = d => d.reminders.length ? d.reminders.map(r => `<div>${r.repeat ? 'Second reminder' : 'Reminder'}: <b>${esc(r.label)}</b>${r.label === 'Sent' ? ` ${r.at.slice(11, 16)}${r.status !== 'Sent' ? ' · ' + esc(r.status) : ''}` : ''}${r.reason ? ` · ${esc(r.reason)}` : ''}</div>`).join('') : '<span class="text-slate-400">None</span>';
+    const got = d => `<b>${d.status === 'Pending' ? 'No answer' : esc(d.status)}</b>${d.reported_via ? ` · ${esc(d.reported_via)}` : ''}${d.reported_at ? ` · ${time12(d.reported_at)}` : ''}${d.reason_not_taken ? `<div>${esc(d.reason_not_taken)}</div>` : ''}${d.side_effect ? `<div class="font-semibold text-rose-700">${esc(d.side_effect)}</div>` : ''}`;
+    return card(`<div class="border-b border-slate-100 px-5 py-3"><h3 class="text-sm font-bold text-tifa-800">WhatsApp reminders and answers</h3><p class="text-xs text-slate-500">The last 14 doses due. Updated every 20 seconds. ${waNote()}</p></div>
+      ${rows.length ? `<div class="overflow-x-auto"><table class="min-w-full text-xs"><thead class="bg-slate-50 text-left font-semibold text-slate-500"><tr><th scope="col" class="px-5 py-3">Dose</th><th scope="col" class="px-5 py-3">Reminders</th><th scope="col" class="px-5 py-3">Answer</th></tr></thead><tbody class="divide-y divide-slate-100">${rows.map(d => `<tr><td class="px-5 py-3"><b>${d.dose_no}</b> · ${fmt(d.due_date)}</td><td class="px-5 py-3">${sent(d)}</td><td class="px-5 py-3">${got(d)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="p-6 text-center text-sm text-slate-500">No dose has been due yet.</div>'}`, 'mt-4');
+  }
+  // Only the panel is drawn again, so the page does not jump. Not while a window is open.
+  function redraw() {
+    const panel = document.getElementById('benPanel'), focus = document.activeElement && panel.contains(document.activeElement);
+    if (focus && document.activeElement.tagName !== 'BUTTON') return;
+    const y = window.scrollY;
+    panel.innerHTML = panelHtml(); hydrateQrs(panel); window.scrollTo(0, y);
+  }
+  setInterval(() => {
+    if (document.hidden || (document.activeElement && document.getElementById('benPanel')?.contains(document.activeElement))) return;       // someone is using a button here
+    if (tab === 'messages' && MSGS !== null) loadMessages(true);
+    if (tab === 'tpt' && DOSES !== null) loadDoses(true);
+  }, 20000);
+
+  // Clinic visits and follow-up calls at an agreed time
+  async function loadAppts() {
+    try { APPTS = await api('GET', `/beneficiaries/${B.id}/appointments`); } catch (e) { APPTS = APPTS || 'failed'; apiFailed(e); }
+    if (tab === 'consult') redraw();
+  }
+  function apptCard() {
+    if (APPTS === null) { loadAppts(); return card('<div class="p-6 text-center text-sm text-slate-500" role="status">Loading visits and calls…</div>'); }
+    const link = (a, what, words, tone = 'text-brand') => `<button onclick="${what}(${a.appointment_id})" class="text-xs font-semibold ${tone} hover:underline">${words}</button>`;
+    const body = APPTS === 'failed' ? '<div class="p-6 text-center text-sm text-rose-700" role="alert">Visits and calls could not be loaded.</div>'
+      : APPTS.length ? `<ul class="divide-y divide-slate-100">${APPTS.map(a => `<li class="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm"><div><b>${esc(a.kind)}</b> · ${time12(a.starts_at)}${a.note ? `<div class="text-xs text-slate-500">${esc(a.note)}</div>` : ''}</div><div class="flex flex-wrap items-center gap-3">${a.status === 'Scheduled' ? link(a, 'moveAppt', 'Change time') + (a.starts_at.slice(0, 10) <= TODAY ? link(a, 'apptDone', a.kind === 'Clinic visit' ? 'Visited' : 'Call done') : '') + link(a, 'cancelAppt', 'Cancel', 'text-rose-700') : ''}${badge(a.status)}</div></li>`).join('')}</ul>`
+        : '<div class="p-6 text-center text-sm text-slate-500">No visits or calls booked.</div>';
+    return card(`<div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3"><div><h3 class="text-sm font-bold text-tifa-800">Clinic visits and follow-up calls</h3><p class="text-xs text-slate-500">Each booking, change and reminder has its own message. ${waNote()}</p></div><button onclick="bookAppt()" class="${btnPrimary} !py-1.5">+ Book</button></div>${body}`);
+  }
+  const apptTime = value => `<div><label class="${labelCls}" for="apWhen">Date and time (India time) *</label><input id="apWhen" type="datetime-local" value="${value}" class="${inputCls}"></div>`;
+  const apptFoot = act => `<button onclick="closeModal()" class="${btnGhost}">Back</button><button id="apSave" onclick="${act}" class="${btnPrimary}">Save</button>`;
+  function bookAppt() {
+    openModal('Book a visit or call', `<div class="grid gap-3"><div><label class="${labelCls}" for="apKind">What is it? *</label><select id="apKind" class="${inputCls}"><option>Clinic visit</option><option>Follow-up call</option></select></div>${apptTime('')}
+      <div><label class="${labelCls}" for="apNote">Note for staff (optional)</label><input id="apNote" maxlength="160" class="${inputCls}"><p class="mt-1 text-xs text-slate-500">This is never put in a message.</p></div></div>`, { footer: apptFoot('saveAppt()') });
+  }
+  async function sendAppt(method, path, body, done) {
+    const b = document.getElementById('apSave'); if (b) b.disabled = true;
+    try { await api(method, path, body); closeModal(); toast(done); MSGS = null; await loadAppts(); } catch (e) { if (b) b.disabled = false; apiFailed(e); }
+  }
+  const apptWhen = () => { const v = document.getElementById('apWhen').value; if (!v) { toast('Choose the date and time', 'warn'); document.getElementById('apWhen').focus(); } return v; };
+  function saveAppt() { const at = apptWhen(); if (at) sendAppt('POST', `/beneficiaries/${B.id}/appointments`, { kind: document.getElementById('apKind').value, starts_at: at, note: document.getElementById('apNote').value.trim() || null }, 'Booked'); }
+  function moveAppt(id) { openModal('Change the time', apptTime(APPTS.find(a => a.appointment_id === id).starts_at.slice(0, 16)), { footer: apptFoot(`saveMove(${id})`) }); }
+  function saveMove(id) { const at = apptWhen(); if (at) sendAppt('PATCH', `/appointments/${id}`, { starts_at: at }, 'Time changed'); }
+  function apptDone(id) { sendAppt('PATCH', `/appointments/${id}`, { status: 'Done' }, 'Saved'); }
+  function cancelAppt(id) { confirmAction('Cancel this booking?', 'A cancellation message will be saved for the beneficiary.', 'Yes, cancel it', () => sendAppt('PATCH', `/appointments/${id}`, { status: 'Cancelled' }, 'Cancelled')); }
+
+  // Reports the person already had. They are documents only, not lab results.
+  let DOCS = null, NEW_DOCS = null;
+  async function loadDocs() {
+    try { DOCS = await api('GET', `/beneficiaries/${B.id}/documents`); } catch (e) { DOCS = []; apiFailed(e); }
+    if (tab === 'documents') showTab();
+  }
+  function documentsTab() {
+    if (DOCS === null) { loadDocs(); return card('<div class="p-10 text-center text-sm text-slate-500" role="status">Loading the documents…</div>'); }
+    return card(`<div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3"><div><h2 class="text-sm font-bold text-tifa-800">Documents</h2><p class="text-xs text-slate-500">Reports ${esc(B.name)} already had. They do not change the status or count as lab results.</p></div>
+      <button onclick="addDocs()" class="${btnPrimary} !py-1.5">+ Add report</button></div>
+      ${DOCS.length ? `<ul class="divide-y divide-slate-100">${DOCS.map(d => `<li class="flex flex-wrap items-center justify-between gap-3 px-5 py-3"><div class="min-w-0"><div class="break-words text-sm font-semibold text-slate-800">${esc(d.title)}</div><div class="text-xs text-slate-500">${d.mime_type === 'application/pdf' ? 'PDF' : 'Picture'} · ${d.size_bytes < 1048576 ? Math.max(1, Math.round(d.size_bytes / 1024)) + ' KB' : (d.size_bytes / 1048576).toFixed(1) + ' MB'} · ${fmt(d.uploaded_at.slice(0, 10))}${d.uploaded_by ? ' · ' + esc(d.uploaded_by) : ''}</div></div>
+        <div class="flex gap-3"><a href="${API}/documents/${d.document_id}" target="_blank" rel="noopener" class="text-xs font-semibold text-brand hover:underline" aria-label="Open ${esc(d.title)}">Open</a><button onclick="removeDoc(${d.document_id})" class="text-xs font-semibold text-rose-700 hover:underline" aria-label="Remove ${esc(d.title)}">Remove</button></div></li>`).join('')}</ul>`
+        : '<div class="p-10 text-center text-sm text-slate-500">No documents yet.</div>'}`);
+  }
+  function addDocs() {
+    openModal('Add existing reports', '<div id="newDocs"></div>', { footer: `<button onclick="closeModal()" class="${btnGhost}">Back</button><button id="upDocs" onclick="uploadDocs()" class="${btnPrimary}">Upload</button>` });
+    NEW_DOCS = docRows(document.getElementById('newDocs'));
+  }
+  async function uploadDocs() {
+    if (!NEW_DOCS.check()) return;
+    const btn = document.getElementById('upDocs'); btn.disabled = true;
+    const left = await NEW_DOCS.upload(B.id);
+    DOCS = null; if (tab === 'documents') showTab();
+    btn.disabled = false;
+    if (left) { btn.textContent = 'Try again'; toast(`${left} report${left > 1 ? 's' : ''} not uploaded. Check the message and try again.`, 'warn'); } else { closeModal(); toast('Reports uploaded'); }
+  }
+  function removeDoc(id) {
+    const d = DOCS.find(x => x.document_id === id);
+    confirmAction('Remove this document?', `<b>${esc(d.title)}</b> will no longer be shown on the profile.`, 'Yes, remove it', async () => {
+      try { await api('DELETE', `/documents/${id}`); toast('Document removed'); DOCS = null; showTab(); } catch (e) { apiFailed(e); }
+    });
+  }
+  // Where the next test is done. Vouchers already issued do not change: each one has "Change lab or visit".
+  function editPlace() {
+    openModal('Where will the test be done?', `${visitChoice('bPlace', B.testLocation || 'Lab', "document.getElementById('bAddrBox').classList.toggle('hidden', this.value !== 'Home')")}
+      <div id="bAddrBox" class="mt-3 ${B.testLocation === 'Home' ? '' : 'hidden'}"><label class="${labelCls}" for="bAddr">Home address *</label><textarea id="bAddr" rows="2" maxlength="200" class="${inputCls}">${esc(B.address || '')}</textarea></div>
+      <p class="mt-2 text-xs text-slate-500">Used for new vouchers. Vouchers already issued do not change; use "Change lab or visit" on the voucher.</p>`,
+      { footer: `<button onclick="closeModal()" class="${btnGhost}">Back</button><button onclick="savePlace()" class="${btnPrimary}">Save</button>` });
+  }
+  async function savePlace() {
+    const body = { test_location: document.querySelector('input[name=bPlace]:checked').value };
+    if (body.test_location === 'Home') {
+      body.address = document.getElementById('bAddr').value.trim();
+      if (body.address.length < 10) { toast('Enter the full home address', 'warn'); document.getElementById('bAddr').focus(); return; }
+    }
+    try { await api('PATCH', `/beneficiaries/${B.id}`, body); closeModal(); toast('Saved'); await refresh(); } catch (e) { apiFailed(e); }
+  }
+
+  function readTab() {
+    tab = (location.hash || '#overview').slice(1);
+    if (tab === 'calls') tab = 'consult';
+    if (!TABS.some(([id]) => id === tab)) tab = 'overview';
+  }
+  const panelHtml = () => ({ overview, vouchers: vouchersTab, tpt: tptTab, calls: callsTab, consult: consultTab, documents: documentsTab, messages: messagesTab }[tab]());
+  function render() {
+    const fresh = ben(param('id'));
+    if (fresh && fresh !== B) { MSGS = null; MSG_PAGE = 1; DOCS = null; APPTS = null; DOSES = null; }      // data was reloaded: read the message log again when it is next opened
+    B = fresh || B;            // fresh copy after every save
+    readTab();
+    if (!document.getElementById('benPanel')) {
+      document.getElementById('content').innerHTML = `<div id="benHead" class="space-y-4"></div>
+        <div id="benTabs" role="tablist" aria-label="Beneficiary profile" class="flex gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1 shadow-sm"></div>
+        <div id="benPanel" role="tabpanel" style="min-height:calc(100vh - 9rem)"></div>`;   // a short tab does not pull the tab bar down
+    }
+    document.getElementById('benHead').innerHTML = header();
+    showTab();
+  }
+  // Redraws the tab bar and the panel only. The page keeps its scroll position; if the tab bar had been scrolled
+  // past, the page goes back to the tab bar so the new tab is read from its start.
+  function showTab() {
+    const bar = document.getElementById('benTabs'), panel = document.getElementById('benPanel');
+    const barX = bar.scrollLeft;
+    bar.innerHTML = tabBar();
+    panel.innerHTML = panelHtml();
+    panel.setAttribute('aria-labelledby', 'tab-' + tab);
+    hydrateQrs(panel);
+    bar.scrollLeft = barX;
+    const active = document.getElementById('tab-' + tab);
+    if (active && (active.offsetLeft < bar.scrollLeft || active.offsetLeft + active.offsetWidth > bar.scrollLeft + bar.clientWidth)) active.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    const top = bar.getBoundingClientRect().top + window.scrollY - 72;   // 64px sticky top bar + a little room
+    if (window.scrollY > top) window.scrollTo(0, top);
+  }
+  function pickTab(id) {
+    if (id === tab) return false;
+    history.pushState(null, '', '#' + id);               // Back still returns to the previous tab
+    readTab(); showTab();
+    document.getElementById('tab-' + tab)?.focus({ preventScroll: true });
+    return false;
+  }
+  window.addEventListener('hashchange', () => { readTab(); showTab(); });   // also fires on Back / Forward between tabs
+
+  // ---------- actions ----------
+  function generateVoucher(pre) {
+    const active = new Set(vouchersOf(B.id).filter(v => v.status === 'Issued' || v.status === 'Test done – report pending').map(v => v.test));
+    window.__vPre = pre;
+    openModal('Generate e-vouchers', `
+      <p class="mb-2 text-sm text-slate-600">Select the tests for <b>${esc(B.name)}</b>. For each test, choose <b>at the lab or a home visit</b>, and the <b>lab</b>. ${B.whatsapp ? `Each voucher has its <b>own message</b> for <b>+91 ${B.whatsapp}</b>.` : '<b>No WhatsApp:</b> print or show the QR code, and call.'} ${waNote()}</p>
+      <p class="mb-3 rounded-lg bg-slate-50 p-2.5 text-xs text-slate-600">A voucher works only with the lab chosen here, at the lab or on a home visit. Labs that have switched a test off in the Lab app are not listed.${B.type === 'HHC' && B.age < 5 ? ' <b class="text-amber-700">Under 5 years:</b> as per PMTPT 2021, after chest X-ray TPT can start without a TB infection test.' : ''}</p>
+      <div class="mb-3 grid gap-3 sm:grid-cols-2">
+        <div><label class="${labelCls}">Issued at facility</label><select id="vFac" onchange="drawVoucherTests(); drawVoucherDoctors()" class="${inputCls}">${scopedFacilities().map(f => `<option value="${f.id}" ${f.id === B.facility ? 'selected' : ''}>${esc(f.name)}${f.id === B.facility ? ' (registered here)' : ''}</option>`).join('')}</select></div>
+      </div>
+      <div id="vTests" class="space-y-2"></div>
+      <div id="vAddrBox" class="mt-3 hidden"><label class="${labelCls}" for="vAddr">Address for the home visit *</label><textarea id="vAddr" rows="2" maxlength="200" class="${inputCls}" placeholder="House no., street, area, PIN">${esc(B.address || '')}</textarea><p class="mt-1 text-[11px] text-slate-500">Shared only with the lab that makes the home visit. It is not written in messages.</p></div>
+      <div class="mt-4 grid gap-3 sm:grid-cols-2">
+        <div><label class="${labelCls}" for="vBy">Advised by *</label><select id="vBy" class="${inputCls}"></select><p id="vByNote" class="mt-1 text-[11px] text-slate-500"></p></div>
+        <div><label class="${labelCls}">Reason for repeat <span class="font-normal text-slate-400">(only if repeating a test)</span></label><input id="vWhy" class="${inputCls}" placeholder="e.g. symptoms during TPT"></div>
+      </div>
+      <p class="mt-3 text-xs text-slate-500">Valid for ${DATA.settings.voucherValidityDays} days · one-time use · no payment by beneficiary. The person does not need to register again at another facility.</p>`,
+      { footer: `<button onclick="closeModal()" class="${btnGhost}">Back</button><button onclick="confirmVouchers()" class="${btnPrimary}">Generate</button>` });
+    window.__vActive = active;
+    drawVoucherTests(); drawVoucherDoctors();
+  }
+  // Test rows with a lab picker each; redrawn when the issuing facility changes (only labs in its district are offered; see labsFor).
+  // "Advised by" (points 6, 7 of 9 Dec): only the active doctors of the facility chosen in "Issued at facility". Never doctors of another facility.
+  // With no active doctor there, the list is empty and no voucher can be generated.
+  function drawVoucherDoctors() {
+    const sel = document.getElementById('vBy'), fac = document.getElementById('vFac').value, was = sel.value;
+    const here = DATA.doctors.filter(d => d.active && d.facility === fac);
+    sel.innerHTML = `<option value="">${here.length ? 'Select the doctor' : 'No active doctor at this facility'}</option>` + here.map(d => `<option value="${esc(d.name)}">${esc(d.name)}${d.specialty ? ' · ' + esc(d.specialty) : ''}</option>`).join('');
+    sel.value = here.some(d => d.name === was) ? was : (here.length === 1 ? here[0].name : '');
+    document.getElementById('vByNote').textContent = here.length ? `Doctors of ${facility(fac).name}.` : `${facility(fac).name} has no active doctor. A Super Admin can add or switch on a doctor in Master Tables, Doctors. A voucher cannot be generated until then.`;
+    document.getElementById('vByNote').className = 'mt-1 text-[11px] ' + (here.length ? 'text-slate-500' : 'font-semibold text-amber-700');
+  }
+  function drawVoucherTests() {
+    const fac = document.getElementById('vFac').value, active = window.__vActive, pre = window.__vPre;
+    const keep = {}, was = {}; document.querySelectorAll('input[name=tests]').forEach(i => { keep[i.value] = i.checked; });
+    DATA.tests.forEach(t => { const v = x => (document.getElementById(x + t.id) || {}).value || ''; was[t.id] = { mode: (document.querySelector(`input[name="vMode-${t.id}"]:checked`) || {}).value, lab: v('vLab-'), on: v('vOn-') }; });
+    document.getElementById('vTests').innerHTML = DATA.tests.map(t => {
+      const before = vouchersOf(B.id).filter(v => v.test === t.id && v.used).slice(-1)[0];
+      const anyLab = labsFor(t.id, fac), noHome = !labsFor(t.id, fac, 'Home').length;
+      const want = was[t.id].mode || (B.testLocation === 'Home' ? 'Home' : 'Lab'), mode = want === 'Home' && !noHome ? 'Home' : 'Lab';
+      const labs = mode === 'Home' ? labsFor(t.id, fac, 'Home') : anyLab, off = DATA.labs.filter(l => l.tests.includes(t.id) && !labOffers(l, t.id) && district(l.district).state === stateOfFacility(fac));
+      const dis = active.has(t.id) || !labs.length;
+      // filled in automatically: the lab chosen before if it is still offered, else the facility's own in-house lab (a single lab is chosen by the list itself)
+      const pick = labs.some(l => l.id === was[t.id].lab) ? was[t.id].lab : ((labs.find(l => l.facility === fac) || {}).id || '');
+      const on = !dis && (t.id in keep ? keep[t.id] : pre === t.id);
+      return `<div class="rounded-xl border p-3 ${dis ? 'border-slate-200 bg-slate-50 opacity-70' : 'border-slate-200 hover:border-brand'}">
+        <label class="flex items-start gap-3 ${dis ? 'cursor-not-allowed' : 'cursor-pointer'}"><input type="checkbox" name="tests" value="${t.id}" onchange="document.getElementById('vLabBox-${t.id}').classList.toggle('hidden', !this.checked); showVisitAddress()" class="mt-1 h-4 w-4 accent-[#1A47A0]" ${dis ? 'disabled' : (on ? 'checked' : '')}><span class="flex-1">${before && !dis ? `<span class="mb-1 block text-[11px] font-semibold text-amber-700">Done before on ${fmt(before.used)} (${esc(before.result || 'result pending')}) – a repeat is allowed, e.g. new symptoms</span>` : ''}<span class="flex items-center gap-2">${testChip(t.id)}<span class="text-sm font-semibold text-slate-800">${esc(t.name)}</span></span><span class="mt-0.5 block text-xs text-slate-500">${active.has(t.id) ? 'An active voucher already exists for this test' : !labs.length ? 'No lab does this test right now' : `${t.kind} · ${anyLab.length} lab${anyLab.length === 1 ? '' : 's'} can do it now`}${off.length ? ` <span class="text-amber-700">· switched off at ${off.map(l => esc(l.name)).join(', ')}</span>` : ''}</span></span></label>
+        ${dis ? '' : `<div id="vLabBox-${t.id}" class="${on ? '' : 'hidden'} ml-7 mt-2">${visitChoice('vMode-' + t.id, mode, 'drawVoucherTests()', { noHome })}
+          ${noHome && B.testLocation === 'Home' ? `<p class="mt-1 text-[11px] font-semibold text-amber-700">A home visit was chosen for this person, but no lab does home visits for ${esc(t.short)} here right now.</p>` : ''}
+          <label class="${labelCls} mt-2" for="vLab-${t.id}">Lab for ${esc(t.short)} *</label>${labsFromOutside(t.id, fac, mode) ? `<p class="mb-1 text-[11px] text-amber-700">No lab in ${esc(district(facility(fac).district).name)} does ${esc(t.short)}${mode === 'Home' ? ' at home' : ''} right now, so labs elsewhere in the state are shown.</p>` : ''}<select id="vLab-${t.id}" class="${inputCls}">${labs.length > 1 ? '<option value="">Choose the lab…</option>' : ''}${labs.map(l => `<option value="${l.id}" ${l.id === pick ? 'selected' : ''}>${esc(labLine(l))}${l.kind === 'In-house' ? ' (in-house)' : ''}</option>`).join('')}</select>
+          ${mode === 'Home' ? `<label class="${labelCls} mt-2" for="vOn-${t.id}">Preferred date (optional)</label><input id="vOn-${t.id}" type="date" min="${TODAY}" max="${addDays(TODAY, Number(DATA.settings.voucherValidityDays))}" value="${was[t.id].on}" class="${inputCls}">` : ''}</div>`}
+      </div>`;
+    }).join('');
+    showVisitAddress();
+  }
+  const modeOf = tid => document.querySelector(`input[name="vMode-${tid}"]:checked`).value;
+  function showVisitAddress() {
+    const home = [...document.querySelectorAll('input[name=tests]:checked')].some(i => modeOf(i.value) === 'Home');
+    document.getElementById('vAddrBox').classList.toggle('hidden', !home);
+  }
+  async function confirmVouchers() {
+    const picked = [...document.querySelectorAll('input[name=tests]:checked')].map(i => i.value);
+    if (!picked.length) { toast('Select at least one test', 'warn'); return; }
+    const labOf = {};
+    for (const tid of picked) { labOf[tid] = document.getElementById('vLab-' + tid).value; if (!labOf[tid]) { toast(`Choose the lab for ${test(tid).short}`, 'warn'); document.getElementById('vLab-' + tid).focus(); return; } }
+    const by = document.getElementById('vBy');
+    if (!by.value) { toast(by.options.length > 1 ? 'Select the doctor in "Advised by"' : 'This facility has no active doctor. Add or switch on a doctor in Master Tables before generating a voucher.', 'warn'); by.focus(); return; }
+    const home = picked.some(t => modeOf(t) === 'Home'), addr = document.getElementById('vAddr').value.trim();
+    if (home && addr.length < 10) { toast('Enter the full home address', 'warn'); document.getElementById('vAddr').focus(); return; }
+    let out;
+    try { out = await api('POST', `/beneficiaries/${B.id}/vouchers`, { items: picked.map(tid => ({ test_id: tid, lab_id: labOf[tid], visit_mode: modeOf(tid), visit_on: modeOf(tid) === 'Home' ? document.getElementById('vOn-' + tid).value || null : null })), visit_address: home ? addr : null, advised_by: document.getElementById('vBy').value.trim() || null, repeat_reason: document.getElementById('vWhy').value.trim() || null, issuing_facility_id: document.getElementById('vFac').value || null }); }
+    catch (e) { return apiFailed(e); }
+    await refresh();
+    const created = out.vouchers.map(v => byId(DATA.vouchers, v.voucher_id));
+    const n = created.length;
+    openModal('Vouchers created', `<p class="mb-3 text-sm text-slate-600">${n} voucher${n > 1 ? 's' : ''} created, each naming its lab. ${B.whatsapp ? `${n > 1 ? n + ' messages are' : 'One message is'} saved for <b>+91 ${B.whatsapp}</b>.` : '<b>No WhatsApp:</b> print or show the QR code, and call.'} ${waNote()}</p><div class="grid gap-3">${created.map(v => voucherCard(v, { compact: true })).join('')}</div><p class="mt-3 text-xs text-slate-500">Tip: in the Lab app, sign in as the lab named on the voucher and enter the code to use it.</p>`, { footer: `<button onclick="closeModal(); location.hash='vouchers'; render()" class="${btnPrimary}">Done</button>` });
+    hydrateQrs(document.getElementById('modal'));
+  }
+
+  function addIndex() {
+    openModal('Link index TB patient', `<div class="grid gap-3">
+      <p class="text-sm text-slate-600">Link <b>${esc(B.name)}</b> to the index TB patient whose household they belong to.</p>
+      <div class="grid gap-3 sm:grid-cols-2"><div><label class="${labelCls}">Ni-kshay ID</label><input id="iNk" inputmode="numeric" class="${inputCls}" placeholder="Numbers only"></div><div><label class="${labelCls}">Index patient name</label><input id="iName" class="${inputCls}"></div></div>
+</div>`,
+      { footer: `<button onclick="closeModal()" class="${btnGhost}">Back</button><button onclick="confirmIndex()" class="${btnPrimary}">Save</button>` });
+  }
+  // Beneficiary's own Ni-kshay ID – optional, can be filled whenever it is generated (REACH, 19 Nov)
+  function addOwnNk() {
+    openModal('Enrollment Ni-kshay ID', `<label class="${labelCls}">Enrollment Ni-kshay ID (numbers only)</label><input id="oNk" inputmode="numeric" class="${inputCls}" value="${B.nikshay || ''}">`,
+      { footer: `<button onclick="closeModal()" class="${btnGhost}">Back</button><button onclick="saveOwnNk()" class="${btnPrimary}">Save</button>` });
+  }
+  async function saveOwnNk() {
+    const v = document.getElementById('oNk').value.trim();
+    if (!/^\d{6,12}$/.test(v)) { toast('Ni-kshay ID should be 6 to 12 digits', 'warn'); return; }
+    try { await api('PATCH', `/beneficiaries/${B.id}`, { own_nikshay_id: v }); closeModal(); toast('Enrollment Ni-kshay ID saved'); await refresh(); } catch (e) { apiFailed(e); }
+  }
+  async function confirmIndex() {
+    const nk = document.getElementById('iNk').value.trim(), nm = document.getElementById('iName').value.trim();
+    if (!nk || !nm) { toast('Enter both the name and the Ni-kshay ID of the index patient', 'warn'); return; }
+    if (!/^\d{6,12}$/.test(nk)) { toast('Ni-kshay ID should be 6 to 12 digits', 'warn'); return; }
+    try { await api('PATCH', `/beneficiaries/${B.id}`, { index_patient: { nikshay_id: nk, name: nm } }); closeModal(); toast('Index patient linked'); await refresh(); } catch (e) { apiFailed(e); }
+  }
+
+  // From the REACH TPT brochure (PMTPT guideline 2021)
+  const TPT_OUTCOMES = ['Treatment completed', 'Lost to follow-up', 'Treatment failed (developed active TB)', 'Discontinued (adverse event or drug interaction)', 'Not evaluated (records lost / transferred)', 'Died'];
+  const MISSED_RULES = {
+    '3HP': ['Up to 3 missed doses: if within 2 days, take immediately.', 'After 2 days: take immediately and reschedule so each dose is at least 4 days apart.', 'If 1–3 weekly doses are missed, continue to a maximum of 16 weeks.', 'More than 3 missed doses: restart the full course; consider the daily regimen if adherence is difficult.'],
+    '6H': ['Missed for less than 2 weeks: add the missed days to the total duration (e.g. 3 days missed = 6 months + 3 days).', 'More than 2 weeks, after 80% of doses: complete only the remaining doses.', 'Less than 80% of doses: continue if it can be completed within 33% additional time; otherwise consider restarting the full course.'],
+  };
+  // Lab results that stop a TPT start (the server applies the same rule), on the latest reported result of each test.
+  // stop: chest X-ray suggestive of TB. negative: TB infection test negative and none positive, so only a clinical decision may start TPT.
+  const CLINICAL_DECISION = 'Clinical decision (treat without test)';
+  function tptResults() {
+    const latest = {};
+    vouchersOf(B.id).filter(v => v.result && v.resultDate).sort((a, b) => a.resultDate.localeCompare(b.resultDate)).forEach(v => { latest[v.test] = v.result; });
+    const xray = latest.CXR || ''; delete latest.CXR;
+    const tbi = Object.entries(latest);
+    return { stop: /suggestive of tb/i.test(xray), negative: tbi.length > 0 && !tbi.some(([, r]) => /^Positive/i.test(r)) && tbi.some(([, r]) => /^Negative/i.test(r)), tests: tbi.filter(([, r]) => /^Negative/i.test(r)).map(([t]) => test(t).short).join(', ') };
+  }
+  function tptStopText() { return 'The chest X-ray is abnormal and suggestive of TB. TPT cannot be started until active TB is ruled out and a new X-ray result is recorded.'; }
+  function startTpt() {
+    if (tptOf(B.id)) return;
+    const res = tptResults();
+    if (res.stop) { toast(tptStopText(), 'warn'); return; }
+    // Point 1 (7 Dec): only the active doctors of the beneficiary's own facility are offered.
+    const tptDocs = DATA.doctors.filter(d => d.active && d.facility === B.facility);
+    openModal('Start TB preventive treatment', `
+      <div class="grid gap-3">
+        <div><label class="${labelCls}">Regimen</label><select id="tReg" class="${inputCls}">${DATA.regimens.map(r => `<option value="${r.id}" ${((consultsOfBen(B.id).find(c => c.rx) || { rx: {} }).rx.regimen || (B.age <= 2 ? '6H' : '3HP')) === r.id ? 'selected' : ''}>${esc(r.name)} · ${r.freq}, ${r.duration}</option>`).join('')}</select>
+          <p class="mt-1 text-[11px] text-slate-500">3HP: household contacts over 2 years and other high-risk groups. 6H: household contacts 2 years or under, pregnant and lactating women.</p></div>
+        <div><label class="${labelCls}">Reminder time preferred by the beneficiary</label><input id="tTime" type="time" class="${inputCls}" value="${DATA.settings.reminderTime}"><p class="mt-1 text-[11px] text-slate-500">Ask the beneficiary when they will take the medicine. Each reminder is prepared for this time. ${B.whatsapp ? waNote() : 'No WhatsApp: please call on dose days.'}</p></div>
+        <div class="grid gap-3 sm:grid-cols-2"><div><label class="${labelCls}">Start date</label><input id="tStart" type="date" min="${TODAY}" max="${addDays(TODAY, 30)}" class="${inputCls}" value="${TODAY}"><p class="mt-1 text-[11px] text-slate-500">Today or a later date, up to 30 days ahead.</p></div><div><label class="${labelCls}" for="tDoc">Prescribing doctor</label><select id="tDoc" class="${inputCls}">${tptDocs.length ? tptDocs.map(d => `<option value="${d.id}">${esc(d.name)}${d.specialty ? ' · ' + esc(d.specialty) : ''}</option>`).join('') : '<option value="">No doctor at this facility yet</option>'}</select><p class="mt-1 text-[11px] text-slate-500">Doctors of ${esc(facility(B.facility).name)}.${tptDocs.length ? '' : ' A Super Admin can add one in Master Tables, Doctors.'}</p></div></div>
+        <div><label class="${labelCls}" for="tBasis">Basis for decision</label><select id="tBasis" class="${inputCls}">${res.negative ? '' : `<option>TB infection test positive</option><option ${consultsOfBen(B.id).some(c => c.rx) ? 'selected' : ''}>e-Prescription after teleconsultation</option>`}<option>${CLINICAL_DECISION}</option></select>
+          ${res.negative ? `<p class="mt-1 rounded-lg bg-amber-50 p-2 text-xs text-amber-800">The TB infection test (${esc(res.tests)}) is <b>negative</b>. TPT can be started only on the doctor's clinical decision, which is recorded as the basis.</p>` : ''}</div>
+        <div class="rounded-xl border border-slate-200 p-3">
+          <div class="mb-1.5 text-xs font-bold text-slate-700">Pre-treatment assessment <span class="font-normal text-slate-400">(REACH TPT brochure, PMTPT 2021)</span></div>
+          <label class="flex items-start gap-2 py-0.5 text-xs text-slate-700"><input type="checkbox" id="aTb" class="mt-0.5 accent-[#2C5457]"> <span><b>Active TB ruled out</b> – symptom screening done (10-symptom screen) and chest X-ray normal or active TB excluded. <span class="text-rose-700">Required: active TB is an absolute contraindication.</span></span></label>
+          <label class="flex items-start gap-2 py-0.5 text-xs text-slate-700"><input type="checkbox" class="pa mt-0.5 accent-[#2C5457]"> Personal and clinical history taken (drug allergies, other illnesses, contraception, pregnancy, breastfeeding)</label>
+          <label class="flex items-start gap-2 py-0.5 text-xs text-slate-700"><input type="checkbox" class="pa mt-0.5 accent-[#2C5457]"> Current medicines reviewed for interactions</label>
+          <label class="flex items-start gap-2 py-0.5 text-xs text-slate-700"><input type="checkbox" class="pa mt-0.5 accent-[#2C5457]"> Alcohol use asked; baseline liver function test done if needed</label>
+          <div class="mt-2 text-xs font-semibold text-slate-700">Relative contraindications <span class="font-normal text-slate-400">(tick any present)</span></div>
+          <div class="grid gap-0.5 sm:grid-cols-2">${['Hepatitis / significant liver disease', 'Other liver-toxic medicines', 'Regular heavy alcohol use', 'Signs of peripheral neuropathy'].map(x => `<label class="flex items-center gap-2 text-xs text-slate-700"><input type="checkbox" class="rc accent-[#F47B20]" value="${x}" onchange="document.getElementById('rcWarn').classList.toggle('hidden', !document.querySelector('.rc:checked'))"> ${x}</label>`).join('')}</div>
+          <div id="rcWarn" class="mt-2 hidden rounded-lg bg-amber-50 p-2 text-xs text-amber-800">A relative contraindication is present. The doctor should weigh the benefit; TPT may be deferred and reviewed.</div>
+        </div>
+        <div class="rounded-lg bg-tifa-50 p-3 text-xs text-tifa-800">${B.whatsapp ? 'A start message is saved now, and a reminder is prepared for each dose day at the chosen time.' : 'No WhatsApp: please call on dose days.'} ${waNote()} If a reminder is not confirmed as delivered, the dose is left "not confirmed" and you get a task to call.</div>
+      </div>`, { footer: `<button onclick="closeModal()" class="${btnGhost}">Back</button><button onclick="confirmTpt()" class="${btnAccent}">Start TPT</button>` });
+  }
+  async function confirmTpt() {
+    if (!document.getElementById('aTb').checked) { toast('Confirm that active TB has been ruled out before starting TPT', 'warn'); return; }
+    const startOn = document.getElementById('tStart').value || TODAY;
+    if (startOn < TODAY) { toast('The start date cannot be in the past. Choose today or a later date.', 'warn'); document.getElementById('tStart').focus(); return; }
+    if (startOn > addDays(TODAY, 30)) { toast('The start date can be up to 30 days ahead.', 'warn'); document.getElementById('tStart').focus(); return; }
+    const doc = byId(DATA.doctors, document.getElementById('tDoc').value);
+    const assessment = { activeTbRuledOut: true, checksDone: [...document.querySelectorAll('.pa:checked')].map(i => i.parentElement.textContent.trim()), cautions: [...document.querySelectorAll('.rc:checked')].map(i => i.value) };
+    const rx = (consultsOfBen(B.id).find(c => c.rx) || {}).rx;
+    try {
+      await api('POST', `/beneficiaries/${B.id}/tpt`, { regimen_id: document.getElementById('tReg').value, start_date: startOn, doctor_id: doc ? doc.id : null, prescription_id: rx ? rx.id : null, reminder_time: document.getElementById('tTime').value || null, decision_basis: document.getElementById('tBasis').value, assessment });
+      closeModal(); toast(`${WA_ICON('inline h-4 w-4')} TPT started · dose calendar created · start message saved`);
+      location.hash = 'tpt'; await refresh();
+    } catch (e) { apiFailed(e); }
+  }
+  async function remindDose() {
+    try { const r = await api('POST', `/tpt/${tptOf(B.id).id}/remind`); toast(`Reminder for dose ${r.dose_no} saved. ${waNote()}`); MSGS = null; loadDoses(true); } catch (e) { apiFailed(e); }
+  }
+  async function markDose() {
+    const due = (tptOf(B.id).doses || []).filter(d => d.state === 'due');
+    if (!due.length) { toast('No dose is waiting to be recorded', 'warn'); return; }
+    openModal('Record a dose (phone call)', `<div class="grid gap-3">
+      <div><label class="${labelCls}" for="dNo">Dose</label><select id="dNo" class="${inputCls}">${due.map(d => `<option value="${d.n}">Dose ${d.n} · ${fmt(d.date)}${d.date === TODAY ? ' (today)' : ''}</option>`).join('')}</select></div>
+      <div><label class="${labelCls}" for="dStatus">What did the person say?</label><select id="dStatus" class="${inputCls}" onchange="document.getElementById('dWhyBox').classList.toggle('hidden', this.value !== 'Missed')"><option value="">Choose…</option><option value="Taken">Taken</option><option value="Missed">Not taken</option></select></div>
+      <div id="dWhyBox" class="hidden"><label class="${labelCls}" for="dWhy">Reason</label><input id="dWhy" maxlength="120" class="${inputCls}"></div></div>`,
+      { footer: `<button onclick="closeModal()" class="${btnGhost}">Back</button><button onclick="saveDose()" class="${btnPrimary}">Save</button>` });
+  }
+  async function saveDose() {
+    const v = id => document.getElementById(id).value.trim();
+    const no = v('dNo');
+    if (!v('dStatus')) { toast('Choose taken or not taken', 'warn'); document.getElementById('dStatus').focus(); return; }
+    try {
+      await api('POST', `/tpt/${tptOf(B.id).id}/doses`, { dose_no: Number(no), status: v('dStatus'), reported_via: 'Call', reason_not_taken: v('dStatus') === 'Missed' ? v('dWhy') || null : null });
+      closeModal(); toast(`Dose ${no} saved`); await refresh();
+    } catch (e) { apiFailed(e); }
+  }
+  // The outcomes on this list map to the three ways a course can end in the database.
+  const OUTCOME_STATUS = { 'Treatment completed': 'Completed', 'Lost to follow-up': 'LTFU' };
+  function stopTpt() {
+    openModal('Record TPT outcome', `<div class="grid gap-3"><div><label class="${labelCls}" for="oOutcome">Outcome</label><select id="oOutcome" class="${inputCls}">${TPT_OUTCOMES.map(o => `<option>${o}</option>`).join('')}</select></div><div><label class="${labelCls}" for="oRemarks">Remarks</label><textarea id="oRemarks" rows="3" maxlength="300" class="${inputCls}"></textarea></div></div>`,
+      { footer: `<button onclick="closeModal()" class="${btnGhost}">Back</button><button onclick="saveOutcome()" class="${btnPrimary}">Save outcome</button>` });
+  }
+  async function saveOutcome() {
+    const t = tptOf(B.id), outcome = document.getElementById('oOutcome').value;
+    try { await api('PATCH', `/tpt/${t.id}`, { status: OUTCOME_STATUS[outcome] || 'Stopped', outcome, remarks: document.getElementById('oRemarks').value.trim() || null }); closeModal(); toast('Outcome saved'); await refresh(); } catch (e) { apiFailed(e); }
+  }
+  // Ad-hoc recorded call through the telephony gateway (shared flow in assets/calls.js)
+  CALL_DONE = () => { location.hash = 'consult'; render(); };
+  function callPatient() { openCallDialog(B.id, { onDone: CALL_DONE }); }
+  CONSULT_DONE = () => { location.hash = 'consult'; render(); };
+
+  if (!B) document.getElementById('content').innerHTML = card('<div class="p-10 text-center">Beneficiary not found.</div>');
+  else if (!inScope(B.facility)) document.getElementById('content').innerHTML = card(`<div class="p-10 text-center text-sm text-slate-600">This beneficiary belongs to a state outside your access (${esc(ROLE.scopeLabel)} only).</div>`);
+  else {
+    document.title = `${B.name} · TB Shield MIS`; render();
+    const nw = param('new');
+    if (nw) {
+      const u = new URL(location.href); u.searchParams.delete('new'); history.replaceState(null, '', u);
+      ({ voucher: () => generateVoucher(), consult: () => openNewConsult(B.id), tpt: () => startTpt() }[nw] || (() => {}))();
+    }
+  }
+</script>
+</body>
+</html>

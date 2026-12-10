@@ -1,0 +1,1259 @@
+{
+ "at": "2026-12-10T11:41:46.656Z",
+ "steps": [
+  {
+   "id": "A1",
+   "title": "A page opened without signing in goes to the sign-in page",
+   "role": "Not signed in",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "A2",
+   "title": "Sign-in page is shown",
+   "role": "Not signed in",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "A3",
+   "title": "A wrong password is refused with a clear message",
+   "role": "Not signed in",
+   "result": "Pass",
+   "note": "Message shown: \"The username or password is not correct.\""
+  },
+  {
+   "id": "A4",
+   "title": "Forgot password form opens",
+   "role": "Not signed in",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "A5",
+   "title": "Keyboard: first Tab stop on a signed-in page is \"Skip to content\"",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "B1",
+   "title": "Dashboard opens with data",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "B2",
+   "title": "My Tasks opens with data",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "B3",
+   "title": "Beneficiaries list opens with data",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "B4",
+   "title": "E-Vouchers opens with data",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "B5",
+   "title": "Lab Results opens with data",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "B6",
+   "title": "TPT & Adherence opens with data",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "B7",
+   "title": "Teleconsultation opens with data",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "B8",
+   "title": "Phone calls opens with data",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "B9",
+   "title": "WhatsApp Logs opens with data",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "B10",
+   "title": "Bulk Import opens with data",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "B11",
+   "title": "Beneficiaries: search by name narrows the list",
+   "role": "Program User",
+   "result": "Pass",
+   "note": "Searched for a first name from the list"
+  },
+  {
+   "id": "B12",
+   "title": "A Program User cannot open an administration page",
+   "role": "Program User",
+   "result": "Pass",
+   "note": "Shown instead: masters.html"
+  },
+  {
+   "id": "C1",
+   "title": "Registration form opens, with the user's own facility filled in",
+   "role": "Program User",
+   "result": "Pass",
+   "note": "Facility chosen: F01"
+  },
+  {
+   "id": "C2",
+   "title": "Registration refuses a mobile number that is not valid",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "C3",
+   "title": "Registration refuses saving when consent is \"No\"",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "C4",
+   "title": "A household contact is registered with consent and lands on the profile",
+   "role": "Program User",
+   "result": "Pass",
+   "note": "Registered as BEN-0037"
+  },
+  {
+   "id": "C5",
+   "title": "E-voucher cannot be generated without choosing a test",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "C6",
+   "title": "E-voucher is generated for a test, advised by a doctor of the facility",
+   "role": "Program User",
+   "result": "Pass",
+   "note": "Test CXR at lab L01, advised by Dr. Priya Raman"
+  },
+  {
+   "id": "C7",
+   "title": "The same person cannot be registered twice (same name, mobile and type)",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "D1",
+   "title": "Beneficiary profile: Overview tab (person on TPT from the sample data)",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "D2",
+   "title": "Beneficiary profile: E-Vouchers tab (person on TPT from the sample data)",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "D3",
+   "title": "Beneficiary profile: TPT & Adherence tab (person on TPT from the sample data)",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "D4",
+   "title": "Beneficiary profile: Documents tab (person on TPT from the sample data)",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "D5",
+   "title": "Beneficiary profile: Teleconsultation & calls tab (person on TPT from the sample data)",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "D6",
+   "title": "Beneficiary profile: WhatsApp Log tab (person on TPT from the sample data)",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "D7",
+   "title": "New beneficiary profile shows the voucher just generated",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "D8",
+   "title": "Start TPT dialog opens and lists only the facility's doctors",
+   "role": "Program User",
+   "result": "Pass",
+   "note": "Dialog shown"
+  },
+  {
+   "id": "D9",
+   "title": "Book teleconsultation dialog opens",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "E1",
+   "title": "Bulk import: the template is downloaded and checked row by row before anything is saved",
+   "role": "Program User",
+   "result": "Pass",
+   "note": "16 rows read; rows with problems are marked, nothing saved"
+  },
+  {
+   "id": "E2",
+   "title": "Teleconsultation: \"attention\" tab",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "E3",
+   "title": "Teleconsultation: \"Completed\" tab",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "E4",
+   "title": "Sign out returns to the sign-in page and the session is closed",
+   "role": "Program User",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "F1",
+   "title": "Super Admin signs in and sees the Administration menu",
+   "role": "Super Admin",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "F2",
+   "title": "Master Tables opens",
+   "role": "Super Admin",
+   "result": "Pass",
+   "note": "Tabs: States & Districts, Facilities (TPT clinics), Doctors, Labs (X-ray / TBI), Tests, TPT Regimens"
+  },
+  {
+   "id": "F3",
+   "title": "Master Tables: States & Districts",
+   "role": "Super Admin",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "F4",
+   "title": "Master Tables: Facilities (TPT clinics)",
+   "role": "Super Admin",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "F5",
+   "title": "Master Tables: Doctors",
+   "role": "Super Admin",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "F6",
+   "title": "Master Tables: Labs (X-ray / TBI)",
+   "role": "Super Admin",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "F7",
+   "title": "Master Tables: Tests",
+   "role": "Super Admin",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "F8",
+   "title": "Master Tables: TPT Regimens",
+   "role": "Super Admin",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "F9",
+   "title": "Users & Roles opens",
+   "role": "Super Admin",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "F10",
+   "title": "Message Templates opens",
+   "role": "Super Admin",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "F11",
+   "title": "Settings opens",
+   "role": "Super Admin",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "F12",
+   "title": "Activity Log opens",
+   "role": "Super Admin",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "F13",
+   "title": "WhatsApp Logs (Super Admin) opens",
+   "role": "Super Admin",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "F14",
+   "title": "The new beneficiary and voucher are in the Activity Log",
+   "role": "Super Admin",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "G1",
+   "title": "Phone size: sign-in",
+   "role": "Program User (phone, 390 px)",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "G2",
+   "title": "Phone size: Dashboard",
+   "role": "Program User (phone, 390 px)",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "G3",
+   "title": "Phone size: Beneficiaries",
+   "role": "Program User (phone, 390 px)",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "G4",
+   "title": "Phone size: Register Beneficiary",
+   "role": "Program User (phone, 390 px)",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "G5",
+   "title": "Phone size: Beneficiary profile",
+   "role": "Program User (phone, 390 px)",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "G6",
+   "title": "Phone size: TPT & Adherence",
+   "role": "Program User (phone, 390 px)",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "G7",
+   "title": "Phone size: My Tasks",
+   "role": "Program User (phone, 390 px)",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "G8",
+   "title": "Phone size: the menu opens from the menu button",
+   "role": "Program User (phone, 390 px)",
+   "result": "Pass",
+   "note": ""
+  },
+  {
+   "id": "G9",
+   "title": "WCAG 1.4.10 Reflow: no sideways scrolling of the page at 320 px",
+   "role": "Program User (320 px)",
+   "result": "Pass",
+   "note": "All 11 signed-in pages fit"
+  }
+ ],
+ "screens": [
+  {
+   "file": "01-sign-in.png",
+   "title": "Sign-in page",
+   "role": "Not signed in",
+   "url": "login.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 21,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "02-sign-in-wrong-password.png",
+   "title": "Sign-in: wrong password",
+   "role": "Not signed in",
+   "url": "login.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 24,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "03-forgot-password.png",
+   "title": "Forgot password form",
+   "role": "Not signed in",
+   "url": "login.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 21,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "04-dashboard.png",
+   "title": "Dashboard",
+   "role": "Program User",
+   "url": "dashboard.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 30,
+    "incomplete": 1
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "05-my-tasks.png",
+   "title": "My Tasks",
+   "role": "Program User",
+   "url": "tasks.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 23,
+    "incomplete": 2
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "06-beneficiaries.png",
+   "title": "Beneficiaries list",
+   "role": "Program User",
+   "url": "beneficiaries.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 28,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "07-e-vouchers.png",
+   "title": "E-Vouchers",
+   "role": "Program User",
+   "url": "vouchers.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 28,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "08-lab-results.png",
+   "title": "Lab Results",
+   "role": "Program User",
+   "url": "results.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 27,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "09-tpt-adherence.png",
+   "title": "TPT & Adherence",
+   "role": "Program User",
+   "url": "tpt.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 26,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "10-teleconsultation.png",
+   "title": "Teleconsultation",
+   "role": "Program User",
+   "url": "teleconsult.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 29,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "11-calls.png",
+   "title": "Phone calls",
+   "role": "Program User",
+   "url": "calls.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 25,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "12-whatsapp-logs.png",
+   "title": "WhatsApp Logs",
+   "role": "Program User",
+   "url": "whatsapp.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 26,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "13-bulk-import.png",
+   "title": "Bulk Import",
+   "role": "Program User",
+   "url": "import.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 23,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "14-beneficiaries-search.png",
+   "title": "Beneficiaries: search",
+   "role": "Program User",
+   "url": "beneficiaries.html",
+   "viewport": 1440
+  },
+  {
+   "file": "15-admin-page-refused.png",
+   "title": "Administration page opened by a Program User",
+   "role": "Program User",
+   "url": "masters.html",
+   "viewport": 1440
+  },
+  {
+   "file": "16-register-empty.png",
+   "title": "Register Beneficiary: empty form",
+   "role": "Program User",
+   "url": "register.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 24,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "17-register-invalid-mobile.png",
+   "title": "Register Beneficiary: invalid mobile number",
+   "role": "Program User",
+   "url": "register.html",
+   "viewport": 1440
+  },
+  {
+   "file": "18-register-no-consent.png",
+   "title": "Register Beneficiary: consent refused",
+   "role": "Program User",
+   "url": "register.html",
+   "viewport": 1440
+  },
+  {
+   "file": "19-register-filled.png",
+   "title": "Register Beneficiary: filled form",
+   "role": "Program User",
+   "url": "register.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 27,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "20-voucher-dialog.png",
+   "title": "Generate e-vouchers dialog (opens after registration)",
+   "role": "Program User",
+   "url": "beneficiary.html?id=BEN-0037#vouchers",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 29,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "21-voucher-no-test.png",
+   "title": "Generate e-vouchers: nothing chosen",
+   "role": "Program User",
+   "url": "beneficiary.html?id=BEN-0037#vouchers",
+   "viewport": 1440
+  },
+  {
+   "file": "22-voucher-chosen.png",
+   "title": "Generate e-vouchers: test, lab and doctor chosen",
+   "role": "Program User",
+   "url": "beneficiary.html?id=BEN-0037#vouchers",
+   "viewport": 1440
+  },
+  {
+   "file": "23-voucher-created.png",
+   "title": "Vouchers created",
+   "role": "Program User",
+   "url": "beneficiary.html?id=BEN-0037#vouchers",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 26,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "24-register-duplicate.png",
+   "title": "Register Beneficiary: already registered warning",
+   "role": "Program User",
+   "url": "register.html",
+   "viewport": 1440
+  },
+  {
+   "file": "25-profile-overview.png",
+   "title": "Beneficiary profile: Overview",
+   "role": "Program User",
+   "url": "beneficiary.html?id=BEN-0001#overview",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 28,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "26-profile-vouchers.png",
+   "title": "Beneficiary profile: E-Vouchers",
+   "role": "Program User",
+   "url": "beneficiary.html?id=BEN-0001#vouchers",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 26,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "27-profile-tpt.png",
+   "title": "Beneficiary profile: TPT & Adherence",
+   "role": "Program User",
+   "url": "beneficiary.html?id=BEN-0001#tpt",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 30,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "28-profile-documents.png",
+   "title": "Beneficiary profile: Documents",
+   "role": "Program User",
+   "url": "beneficiary.html?id=BEN-0001#documents",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 26,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "29-profile-consult.png",
+   "title": "Beneficiary profile: Teleconsultation & calls",
+   "role": "Program User",
+   "url": "beneficiary.html?id=BEN-0001#consult",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 27,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "30-profile-messages.png",
+   "title": "Beneficiary profile: WhatsApp Log",
+   "role": "Program User",
+   "url": "beneficiary.html?id=BEN-0001#messages",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 27,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "31-profile-new-voucher.png",
+   "title": "New beneficiary: voucher on the profile",
+   "role": "Program User",
+   "url": "beneficiary.html?id=BEN-0037#vouchers",
+   "viewport": 1440
+  },
+  {
+   "file": "32-start-tpt-dialog.png",
+   "title": "Start TPT (new beneficiary, no results yet)",
+   "role": "Program User",
+   "url": "beneficiary.html?id=BEN-0037",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 32,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "33-teleconsult-dialog.png",
+   "title": "Book a teleconsultation",
+   "role": "Program User",
+   "url": "beneficiary.html?id=BEN-0001",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 31,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "34-bulk-import-check.png",
+   "title": "Bulk Import: rows checked",
+   "role": "Program User",
+   "url": "import.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 27,
+    "incomplete": 1
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "35-teleconsultation-needs-attention.png",
+   "title": "Teleconsultation: attention",
+   "role": "Program User",
+   "url": "teleconsult.html#attention",
+   "viewport": 1440
+  },
+  {
+   "file": "36-teleconsultation-completed.png",
+   "title": "Teleconsultation: Completed",
+   "role": "Program User",
+   "url": "teleconsult.html#Completed",
+   "viewport": 1440
+  },
+  {
+   "file": "37-account-menu.png",
+   "title": "Account menu",
+   "role": "Program User",
+   "url": "dashboard.html",
+   "viewport": 1440
+  },
+  {
+   "file": "38-admin-dashboard.png",
+   "title": "Dashboard (Super Admin, all states)",
+   "role": "Super Admin",
+   "url": "dashboard.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 30,
+    "incomplete": 1
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "39-masters-geo.png",
+   "title": "Master Tables: States & Districts",
+   "role": "Super Admin",
+   "url": "masters.html#geo",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 24,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "40-masters-facilities.png",
+   "title": "Master Tables: Facilities (TPT clinics)",
+   "role": "Super Admin",
+   "url": "masters.html#facilities",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 27,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "41-masters-doctors.png",
+   "title": "Master Tables: Doctors",
+   "role": "Super Admin",
+   "url": "masters.html#doctors",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 26,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "42-masters-labs.png",
+   "title": "Master Tables: Labs (X-ray / TBI)",
+   "role": "Super Admin",
+   "url": "masters.html#labs",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 26,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "43-masters-tests.png",
+   "title": "Master Tables: Tests",
+   "role": "Super Admin",
+   "url": "masters.html#tests",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 24,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "44-masters-regimens.png",
+   "title": "Master Tables: TPT Regimens",
+   "role": "Super Admin",
+   "url": "masters.html#regimens",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 24,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "45-users-roles.png",
+   "title": "Users & Roles",
+   "role": "Super Admin",
+   "url": "users.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 27,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "46-message-templates.png",
+   "title": "Message Templates",
+   "role": "Super Admin",
+   "url": "templates.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 21,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "47-settings.png",
+   "title": "Settings",
+   "role": "Super Admin",
+   "url": "settings.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 23,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "48-activity-log.png",
+   "title": "Activity Log",
+   "role": "Super Admin",
+   "url": "activity.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 28,
+    "incomplete": 1
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "49-admin-whatsapp-logs.png",
+   "title": "WhatsApp Logs (Super Admin)",
+   "role": "Super Admin",
+   "url": "whatsapp.html",
+   "viewport": 1440,
+   "axe": {
+    "violations": 0,
+    "passes": 26,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "50-phone-sign-in.png",
+   "title": "Phone: sign-in",
+   "role": "Program User (phone, 390 px)",
+   "url": "login.html",
+   "viewport": 390,
+   "axe": {
+    "violations": 0,
+    "passes": 21,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "51-phone-dashboard.png",
+   "title": "Phone: Dashboard",
+   "role": "Program User (phone, 390 px)",
+   "url": "dashboard.html",
+   "viewport": 390,
+   "axe": {
+    "violations": 0,
+    "passes": 31,
+    "incomplete": 1
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "52-phone-beneficiaries.png",
+   "title": "Phone: Beneficiaries",
+   "role": "Program User (phone, 390 px)",
+   "url": "beneficiaries.html",
+   "viewport": 390,
+   "axe": {
+    "violations": 0,
+    "passes": 29,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "53-phone-register.png",
+   "title": "Phone: Register Beneficiary",
+   "role": "Program User (phone, 390 px)",
+   "url": "register.html",
+   "viewport": 390,
+   "axe": {
+    "violations": 0,
+    "passes": 24,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "54-phone-profile.png",
+   "title": "Phone: Beneficiary profile",
+   "role": "Program User (phone, 390 px)",
+   "url": "beneficiary.html?id=BEN-0001",
+   "viewport": 390,
+   "axe": {
+    "violations": 0,
+    "passes": 29,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "55-phone-tpt.png",
+   "title": "Phone: TPT & Adherence",
+   "role": "Program User (phone, 390 px)",
+   "url": "tpt.html",
+   "viewport": 390,
+   "axe": {
+    "violations": 0,
+    "passes": 27,
+    "incomplete": 0
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "56-phone-tasks.png",
+   "title": "Phone: My Tasks",
+   "role": "Program User (phone, 390 px)",
+   "url": "tasks.html",
+   "viewport": 390,
+   "axe": {
+    "violations": 0,
+    "passes": 23,
+    "incomplete": 2
+   },
+   "lang": "en",
+   "h1": 1
+  },
+  {
+   "file": "57-phone-menu.png",
+   "title": "Phone: menu open",
+   "role": "Program User (phone, 390 px)",
+   "url": "dashboard.html",
+   "viewport": 390
+  }
+ ],
+ "axe": [],
+ "problems": [
+  {
+   "kind": "HTTP 401",
+   "role": "Not signed in",
+   "url": "about:blank",
+   "text": "GET dashboard.html"
+  },
+  {
+   "kind": "console error",
+   "role": "Not signed in",
+   "url": "dashboard.html",
+   "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  },
+  {
+   "kind": "console error",
+   "role": "Not signed in",
+   "url": "dashboard.html",
+   "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  },
+  {
+   "kind": "console error",
+   "role": "Not signed in",
+   "url": "login.html",
+   "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  },
+  {
+   "kind": "HTTP 403",
+   "role": "Program User",
+   "url": "beneficiaries.html",
+   "text": "GET masters.html"
+  },
+  {
+   "kind": "console error",
+   "role": "Program User",
+   "url": "masters.html",
+   "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)"
+  },
+  {
+   "kind": "HTTP 401",
+   "role": "Program User",
+   "url": "login.html",
+   "text": "GET dashboard.html"
+  },
+  {
+   "kind": "console error",
+   "role": "Program User",
+   "url": "dashboard.html",
+   "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  },
+  {
+   "kind": "console error",
+   "role": "Program User",
+   "url": "dashboard.html",
+   "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  }
+ ],
+ "reflow": [
+  {
+   "page": "dashboard.html",
+   "scrollWidth": 320,
+   "width": 320
+  },
+  {
+   "page": "tasks.html",
+   "scrollWidth": 320,
+   "width": 320
+  },
+  {
+   "page": "beneficiaries.html",
+   "scrollWidth": 320,
+   "width": 320
+  },
+  {
+   "page": "register.html",
+   "scrollWidth": 320,
+   "width": 320
+  },
+  {
+   "page": "beneficiary.html",
+   "scrollWidth": 320,
+   "width": 320
+  },
+  {
+   "page": "vouchers.html",
+   "scrollWidth": 320,
+   "width": 320
+  },
+  {
+   "page": "results.html",
+   "scrollWidth": 320,
+   "width": 320
+  },
+  {
+   "page": "tpt.html",
+   "scrollWidth": 320,
+   "width": 320
+  },
+  {
+   "page": "teleconsult.html",
+   "scrollWidth": 320,
+   "width": 320
+  },
+  {
+   "page": "whatsapp.html",
+   "scrollWidth": 320,
+   "width": 320
+  },
+  {
+   "page": "import.html",
+   "scrollWidth": 320,
+   "width": 320
+  }
+ ],
+ "made": {
+  "beneficiary": "BEN-0037",
+  "seeded": "BEN-0001"
+ }
+}

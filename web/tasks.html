@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Tasks · TB Shield MIS</title>
+<link rel="stylesheet" href="assets/tailwind.css?v=2">
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased" data-page="tasks" data-title="My Tasks" data-wired="1" data-needs="beneficiaries,vouchers,tpt,consults,calls,tasks">
+<a href="#content" class="sr-only-focusable fixed left-2 top-2 z-50 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-brand shadow">Skip to content</a>
+<div class="flex min-h-screen">
+  <aside id="sidebar"></aside>
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header id="topbar"></header>
+    <main id="content" class="flex-1 space-y-4 p-4 lg:p-6">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <p class="max-w-2xl text-sm text-slate-600">Everything due for your facilities, day by day: TPT doses, consultations, call-backs, home visits, vouchers about to expire, reports awaited and decisions pending. Pick a day to see the list.</p>
+        <div class="w-full sm:w-72"><label class="mb-1 block text-xs font-semibold text-slate-600">Facility</label><select id="fac" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"></select></div>
+      </div>
+      <div class="grid gap-4 xl:grid-cols-5">
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm xl:col-span-3">
+          <div class="mb-3 flex items-center justify-between">
+            <button id="prev" class="rounded-lg px-2.5 py-1 text-lg text-slate-500 hover:bg-slate-100" aria-label="Previous month">‹</button>
+            <h2 id="month" class="text-sm font-bold text-tifa-800"></h2>
+            <button id="next" class="rounded-lg px-2.5 py-1 text-lg text-slate-500 hover:bg-slate-100" aria-label="Next month">›</button>
+          </div>
+          <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-slate-400"><div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div></div>
+          <div id="grid" class="mt-1 grid grid-cols-7 gap-1"></div>
+          <div id="legend" class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-slate-500"></div>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white shadow-sm xl:col-span-2">
+          <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3"><h2 id="dayTitle" class="text-sm font-bold text-tifa-800"></h2><span id="dayCount" class="rounded-full bg-tifa-50 px-2 py-0.5 text-xs font-semibold text-tifa-700"></span></div>
+          <div id="day" class="max-h-[640px] divide-y divide-slate-100 overflow-y-auto"></div>
+        </div>
+      </div>
+    </main>
+    <footer id="footer"></footer>
+  </div>
+</div>
+<script src="assets/brand.js?v=1"></script>
+<script src="assets/api.js?v=1"></script>
+<script src="assets/app.js?v=3"></script>
+<script src="assets/calls.js?v=1"></script>
+<script src="assets/consult.js?v=3"></script>
+<script type="text/plain" id="page-code">
+  const KINDS = {
+    dose: ['TPT dose', 'bg-tifa'], consult: ['Consultation', 'bg-brand'], call: ['Call-back', 'bg-emerald-500'],
+    expiry: ['Voucher expiring', 'bg-amber-500'], report: ['Report awaited', 'bg-violet-500'], decision: ['Decision / action', 'bg-rose-500'],
+    visit: ['Home visit', 'bg-sky-600'], todo: ['To do', 'bg-slate-600'],
+  };
+  let VIEW = TODAY.slice(0, 7), SEL = TODAY;
+  const fSel = document.getElementById('fac');
+  fSel.innerHTML = '<option value="">All my facilities</option>' + scopedFacilities().map(f => `<option value="${f.id}">${esc(f.name)}</option>`).join('');
+  const okBen = b => b && inScope(b.facility) && (!fSel.value || b.facility === fSel.value);
+
+  // All tasks for one day
+  function tasksOn(d) {
+    const out = [];
+    scopedTpt().filter(t => t.status === 'On treatment' && okBen(ben(t.ben))).forEach(t => {
+      adherence(t).doses.filter(x => x.date === d).forEach(x => out.push({ k: 'dose', b: ben(t.ben), h: `Dose ${x.i + 1} of ${adherence(t).total} · ${t.regimen}`,
+        s: x.state === 'taken' ? `Taken${x.via ? ' · ' + x.via : ''}` : x.state === 'missed' ? 'Missed – follow up' : x.state === 'due' && d < TODAY ? 'Not confirmed – call' : !ben(t.ben).whatsapp ? 'No WhatsApp – call' : x.state === 'due' ? 'Due today – no reply yet' : 'Reminder time ' + (t.reminderTime || DATA.settings.reminderTime),
+        tone: x.state === 'due' && d < TODAY ? 'text-amber-700' : x.state === 'missed' ? 'text-rose-700' : x.state === 'taken' ? 'text-emerald-700' : 'text-slate-500', href: `beneficiary.html?id=${t.ben}#tpt` }));
+    });
+    DATA.consults.filter(c => c.when && c.when.startsWith(d) && ['Scheduled', 'Completed', 'No-show'].includes(c.status) && okBen(ben(c.ben))).forEach(c => out.push({ k: 'consult', b: ben(c.ben), h: `${fmtClock(c.when.slice(11))} video consultation · ${c.doctor}`, s: `${c.reason} · ${c.status}`, href: `teleconsult.html?open=${c.id}` }));
+    const latest = {};
+    DATA.calls.forEach(c => { if (!latest[c.ben] || c.when > latest[c.ben].when) latest[c.ben] = c; });
+    Object.values(latest).filter(c => c.followUp === d && okBen(ben(c.ben))).forEach(c => out.push({ k: 'call', b: ben(c.ben), h: `Call back · ${c.reason}`, s: `Last call ${fmtShort(c.when)}: ${c.outcome.toLowerCase()}`, href: `beneficiary.html?id=${c.ben}#consult` }));
+    DATA.vouchers.filter(v => v.status === 'Issued' && expiryOf(v) === d && okBen(ben(v.ben))).forEach(v => out.push({ k: 'expiry', b: ben(v.ben), h: `${test(v.test).short} voucher ${v.id} expires`, s: v.visitMode === 'Home' ? 'Check the home visit with the lab' : 'Remind the person to visit a lab', href: `beneficiary.html?id=${v.ben}#vouchers` }));
+    // Home visits on their preferred date. A date that has passed stays on today's list until the test is done or the visit is changed.
+    DATA.vouchers.filter(v => v.status === 'Issued' && v.visitMode === 'Home' && v.visitOn && expiryOf(v) >= TODAY && (v.visitOn === d || (d === TODAY && v.visitOn < TODAY)) && okBen(ben(v.ben))).forEach(v => out.push({ k: 'visit', b: ben(v.ben), h: `${test(v.test).short} home visit by ${labName(v)}`,
+      s: v.visitOn < TODAY ? `Preferred date was ${fmtShort(v.visitOn)} – check with the lab` : 'Preferred date', tone: v.visitOn < TODAY ? 'text-rose-700' : '', href: `beneficiary.html?id=${v.ben}#vouchers` }));
+    DATA.vouchers.filter(v => v.status === 'Test done – report pending' && okBen(ben(v.ben))).forEach(v => {
+      const due = addDays(v.used, v.test === 'CXR' ? 2 : 3);
+      if (due === d || (d === TODAY && due < TODAY)) out.push({ k: 'report', b: ben(v.ben), h: `${test(v.test).short} report from ${labName(v)}`, s: due < TODAY ? `Overdue since ${fmtShort(due)} – contact the lab` : `Expected ${fmtShort(due)}`, tone: due < TODAY ? 'text-rose-700' : '', href: `beneficiary.html?id=${v.ben}#vouchers` });
+    });
+    // Tasks the server created (new result, corrected result, missed doses, side effect) and tasks added by hand.
+    // Follow-up calls and overdue reports are already listed above from the records themselves.
+    (DATA.tasks || []).filter(t => t.status === 'Open' && !['Follow-up call', 'Report overdue'].includes(t.kind) && (t.due === d || (d === TODAY && t.due < TODAY)) && (!t.ben || okBen(ben(t.ben))) && (!fSel.value || !t.facility || t.facility === fSel.value))
+      .forEach(t => out.push({ k: 'todo', taskId: t.id, b: t.ben ? ben(t.ben) : { name: t.kind, id: '' }, h: t.title, s: t.due < TODAY ? `${t.kind} · due since ${fmtShort(t.due)}` : t.kind, tone: t.due < TODAY ? 'text-rose-700' : '',
+        href: t.ben ? `beneficiary.html?id=${t.ben}${t.refType === 'voucher' ? '#vouchers' : t.refType === 'tpt' ? '#tpt' : ''}` : t.refType === 'user' ? 'users.html' : 'tasks.html' }));
+    if (d === TODAY) {
+      scopedBens().filter(b => b.status === 'TBI positive' && !tptOf(b.id) && okBen(b)).forEach(b => out.push({ k: 'decision', b, h: 'TPT decision pending', s: 'TB infection positive – book a consultation or record the doctor\'s decision', href: `beneficiary.html?id=${b.id}#tpt` }));
+      scopedConsults().filter(c => attention(c) && okBen(ben(c.ben))).forEach(c => out.push({ k: 'decision', b: ben(c.ben), h: `Consultation ${c.id} needs you`, s: attention(c), href: `teleconsult.html?open=${c.id}` }));
+    }
+    return out;
+  }
+
+  function render() {
+    const [y, m] = VIEW.split('-').map(Number);
+    document.getElementById('month').textContent = `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1]} ${y}`;
+    const first = new Date(y, m - 1, 1), days = new Date(y, m, 0).getDate();
+    let html = '<div></div>'.repeat(first.getDay());
+    for (let i = 1; i <= days; i++) {
+      const d = `${VIEW}-${String(i).padStart(2, '0')}`, ts = tasksOn(d), by = {};
+      ts.forEach(t => by[t.k] = (by[t.k] || 0) + 1);
+      html += `<button onclick="pick('${d}')" class="flex min-h-[64px] flex-col rounded-lg p-1.5 text-left ring-1 ${d === SEL ? 'bg-tifa-50 ring-2 ring-tifa' : 'ring-slate-100 hover:bg-slate-50'}">
+        <span class="text-xs font-semibold ${d === TODAY ? 'flex h-5 w-5 items-center justify-center rounded-full bg-brand text-white' : d < TODAY ? 'text-slate-400' : 'text-slate-700'}">${i}</span>
+        <span class="mt-auto flex flex-wrap gap-0.5">${Object.entries(by).map(([k, n]) => `<span class="inline-flex items-center gap-0.5 rounded px-1 text-[10px] font-semibold text-white ${KINDS[k][1]}" title="${KINDS[k][0]}">${n}</span>`).join('')}</span></button>`;
+    }
+    document.getElementById('grid').innerHTML = html;
+    document.getElementById('legend').innerHTML = Object.values(KINDS).map(([l, c]) => `<span class="flex items-center gap-1"><i class="h-2.5 w-2.5 rounded-sm ${c}"></i>${l}</span>`).join('');
+
+    const list = tasksOn(SEL);
+    const order = ['decision', 'todo', 'report', 'visit', 'consult', 'call', 'expiry', 'dose'];
+    list.sort((a, b) => order.indexOf(a.k) - order.indexOf(b.k));
+    document.getElementById('dayTitle').textContent = SEL === TODAY ? `Today · ${fmt(SEL)}` : fmt(SEL);
+    document.getElementById('dayCount').textContent = `${list.length} task${list.length === 1 ? '' : 's'}`;
+    document.getElementById('day').innerHTML = list.map(t => `<div class="flex items-center gap-2 pl-3 hover:bg-slate-50">
+      ${t.b.id && t.b.mobile ? `<button onclick="callFromTask('${t.b.id}','${t.k}')" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 hover:bg-emerald-100" title="Call ${esc(t.b.name)} (+91 ${esc(t.b.mobile)})" aria-label="Call ${esc(t.b.name)}">${icon('phone', 'h-4 w-4')}</button>` : '<span class="w-9 shrink-0" aria-hidden="true"></span>'}
+      <a href="${t.href}" class="flex min-w-0 flex-1 gap-3 py-3 pr-4">
+      <span class="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${KINDS[t.k][1]}" aria-hidden="true"></span>
+      <span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-800">${esc(t.b.name)} ${t.b.id ? `<span class="font-normal text-slate-400">· ${t.b.id}</span>` : ''}</span>
+        <span class="block text-xs text-slate-600">${esc(t.h)}</span><span class="block text-xs ${t.tone || 'text-slate-500'}">${esc(t.s)}</span></span>
+      <span class="shrink-0 self-center text-[11px] font-semibold text-slate-400">${KINDS[t.k][0]}</span></a>
+      ${t.taskId ? `<button onclick="taskDone(${t.taskId})" class="mr-3 shrink-0 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">Mark done</button>` : ''}</div>`).join('') || '<div class="p-10 text-center text-sm text-slate-500">Nothing due on this day.</div>';
+  }
+  // Phone button in front of the name: opens the call form with a reason that fits the task (dose → dose reminder)
+  const CALL_FOR = { dose: 'Dose reminder', expiry: 'Voucher reminder', report: 'Result explanation', call: 'Follow-up' };
+  function callFromTask(benId, kind) { openCallDialog(benId, { reason: CALL_FOR[kind] || 'Follow-up' }); }
+  async function taskDone(id) {
+    try { await api('PATCH', `/tasks/${id}`, { status: 'Done' }); toast('Task marked done'); await refresh(); } catch (e) { apiFailed(e); }
+  }
+  function pick(d) { SEL = d; render(); }
+  const shift = n => { const [y, m] = VIEW.split('-').map(Number); const d = new Date(y, m - 1 + n, 1); VIEW = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; render(); };
+  document.getElementById('prev').onclick = () => shift(-1);
+  document.getElementById('next').onclick = () => shift(1);
+  fSel.onchange = render;
+  render();
+  addResetFilters(['fac']);
+</script>
+</body>
+</html>

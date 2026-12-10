@@ -1,0 +1,6489 @@
+{
+ "states": [
+  {
+   "id": "TN",
+   "name": "Tamil Nadu"
+  },
+  {
+   "id": "DL",
+   "name": "Delhi"
+  }
+ ],
+ "districts": [
+  {
+   "id": "CHN",
+   "name": "Chennai",
+   "state": "TN"
+  },
+  {
+   "id": "MDU",
+   "name": "Madurai",
+   "state": "TN"
+  },
+  {
+   "id": "CBE",
+   "name": "Coimbatore",
+   "state": "TN"
+  },
+  {
+   "id": "SDL",
+   "name": "South Delhi",
+   "state": "DL"
+  },
+  {
+   "id": "NWD",
+   "name": "North West Delhi",
+   "state": "DL"
+  },
+  {
+   "id": "EDL",
+   "name": "East Delhi",
+   "state": "DL"
+  }
+ ],
+ "facilities": [
+  {
+   "id": "F01",
+   "name": "Anna Nagar Chest & Diabetes Clinic",
+   "type": "Apex",
+   "district": "CHN",
+   "doctor": "Dr. Priya Raman",
+   "coordinator": "Priya S"
+  },
+  {
+   "id": "F02",
+   "name": "Adyar Multispeciality Hospital",
+   "type": "Apex",
+   "district": "CHN",
+   "doctor": "Dr. K. Balaji",
+   "coordinator": "Deepa R"
+  },
+  {
+   "id": "F03",
+   "name": "Madurai Kidney Care Centre",
+   "type": "Satellite",
+   "district": "MDU",
+   "doctor": "Dr. S. Venkatesh",
+   "coordinator": "Muthu K"
+  },
+  {
+   "id": "F04",
+   "name": "Meenakshi Diabetes Clinic",
+   "type": "Satellite",
+   "district": "MDU",
+   "doctor": "Dr. A. Meenakshi",
+   "coordinator": "Saranya P"
+  },
+  {
+   "id": "F05",
+   "name": "RS Puram Chest Clinic",
+   "type": "Satellite",
+   "district": "CBE",
+   "doctor": "Dr. R. Karthik",
+   "coordinator": "Vignesh M"
+  },
+  {
+   "id": "F06",
+   "name": "Saket Lung Care Hospital",
+   "type": "Apex",
+   "district": "SDL",
+   "doctor": "Dr. Neeraj Kapoor",
+   "coordinator": "Ritu Sharma"
+  },
+  {
+   "id": "F07",
+   "name": "Rohini Dialysis Centre",
+   "type": "Satellite",
+   "district": "NWD",
+   "doctor": "Dr. Anjali Mehta",
+   "coordinator": "Aman Verma"
+  },
+  {
+   "id": "F08",
+   "name": "Laxmi Nagar Family Clinic",
+   "type": "Satellite",
+   "district": "EDL",
+   "doctor": "Dr. Sandeep Arora",
+   "coordinator": "Pooja Rawat"
+  }
+ ],
+ "doctors": [
+  {
+   "id": "D01",
+   "name": "Dr. Priya Raman",
+   "facility": "F01",
+   "mobile": "9840000201",
+   "specialty": "Pulmonologist"
+  },
+  {
+   "id": "D02",
+   "name": "Dr. K. Balaji",
+   "facility": "F02",
+   "mobile": "9840000202",
+   "specialty": "Pulmonologist"
+  },
+  {
+   "id": "D03",
+   "name": "Dr. S. Venkatesh",
+   "facility": "F03",
+   "mobile": "9840000203",
+   "specialty": "Pulmonologist"
+  },
+  {
+   "id": "D04",
+   "name": "Dr. A. Meenakshi",
+   "facility": "F04",
+   "mobile": "9840000204",
+   "specialty": "Pulmonologist"
+  },
+  {
+   "id": "D05",
+   "name": "Dr. R. Karthik",
+   "facility": "F05",
+   "mobile": "9840000205",
+   "specialty": "Pulmonologist"
+  },
+  {
+   "id": "D06",
+   "name": "Dr. Neeraj Kapoor",
+   "facility": "F06",
+   "mobile": "9810000206",
+   "specialty": "Pulmonologist"
+  },
+  {
+   "id": "D07",
+   "name": "Dr. Anjali Mehta",
+   "facility": "F07",
+   "mobile": "9810000207",
+   "specialty": "Pulmonologist"
+  },
+  {
+   "id": "D08",
+   "name": "Dr. Sandeep Arora",
+   "facility": "F08",
+   "mobile": "9810000208",
+   "specialty": "Pulmonologist"
+  }
+ ],
+ "labs": [
+  {
+   "id": "L01",
+   "name": "Anna Nagar Imaging Centre",
+   "kind": "Standalone",
+   "district": "CHN",
+   "tests": [
+    "CXR"
+   ],
+   "phone": "9840011001"
+  },
+  {
+   "id": "L02",
+   "name": "Chennai Diagnostics – TBI Lab",
+   "kind": "Standalone",
+   "district": "CHN",
+   "tests": [
+    "IGRA",
+    "TST",
+    "CYTB"
+   ],
+   "phone": "9840011002"
+  },
+  {
+   "id": "L10",
+   "name": "Vadapalani Diagnostics",
+   "kind": "Standalone",
+   "district": "CHN",
+   "tests": [
+    "IGRA",
+    "TST",
+    "CYTB"
+   ],
+   "phone": "9840011010"
+  },
+  {
+   "id": "L06",
+   "name": "Adyar Multispeciality – In-house X-ray",
+   "kind": "In-house",
+   "district": "CHN",
+   "tests": [
+    "CXR"
+   ],
+   "phone": "9840011006"
+  },
+  {
+   "id": "L03",
+   "name": "Madurai Scan & X-ray",
+   "kind": "Standalone",
+   "district": "MDU",
+   "tests": [
+    "CXR"
+   ],
+   "phone": "9840011003"
+  },
+  {
+   "id": "L07",
+   "name": "Madurai Diagnostic Lab",
+   "kind": "Standalone",
+   "district": "MDU",
+   "tests": [
+    "IGRA",
+    "TST",
+    "CYTB"
+   ],
+   "phone": "9840011007"
+  },
+  {
+   "id": "L08",
+   "name": "RS Puram X-ray Centre",
+   "kind": "Standalone",
+   "district": "CBE",
+   "tests": [
+    "CXR"
+   ],
+   "phone": "9840011008"
+  },
+  {
+   "id": "L09",
+   "name": "Saket Lung Care – In-house Imaging",
+   "kind": "In-house",
+   "district": "SDL",
+   "tests": [
+    "CXR"
+   ],
+   "phone": "9810022009"
+  },
+  {
+   "id": "L04",
+   "name": "South Delhi Path Labs",
+   "kind": "Standalone",
+   "district": "SDL",
+   "tests": [
+    "IGRA",
+    "TST",
+    "CYTB"
+   ],
+   "phone": "9810022004"
+  },
+  {
+   "id": "L05",
+   "name": "Rohini X-ray Centre",
+   "kind": "Standalone",
+   "district": "NWD",
+   "tests": [
+    "CXR"
+   ],
+   "phone": "9810022005"
+  }
+ ],
+ "labOff": {
+  "L02": [
+   "CYTB"
+  ]
+ },
+ "tests": [
+  {
+   "id": "CXR",
+   "name": "Chest X-ray",
+   "short": "CXR",
+   "kind": "Imaging",
+   "results": [
+    "Normal",
+    "Abnormal – suggestive of TB",
+    "Abnormal – other findings"
+   ],
+   "color": "brand"
+  },
+  {
+   "id": "IGRA",
+   "name": "IGRA (Interferon Gamma Release Assay)",
+   "short": "IGRA",
+   "kind": "TB infection",
+   "results": [
+    "Positive",
+    "Negative",
+    "Indeterminate"
+   ],
+   "color": "tifa"
+  },
+  {
+   "id": "TST",
+   "name": "Tuberculin Skin Test",
+   "short": "TST",
+   "kind": "TB infection",
+   "results": [
+    "Positive (≥10 mm)",
+    "Negative (<10 mm)",
+    "Not read"
+   ],
+   "color": "accent"
+  },
+  {
+   "id": "CYTB",
+   "name": "Cy-TB Skin Test",
+   "short": "Cy-TB",
+   "kind": "TB infection",
+   "results": [
+    "Positive (≥5 mm)",
+    "Negative (<5 mm)",
+    "Not read"
+   ],
+   "color": "info"
+  }
+ ],
+ "regimens": [
+  {
+   "id": "3HP",
+   "name": "3HP – Isoniazid + Rifapentine",
+   "freq": "Weekly",
+   "duration": "12 weeks",
+   "doses": 12,
+   "step": 7,
+   "complete": "At least 11 of 12 doses (90%) within 120 days",
+   "ltfu": "Interrupted 4 or more consecutive weeks",
+   "target": "Household contacts over 2 years, other high-risk groups"
+  },
+  {
+   "id": "6H",
+   "name": "6H – Isoniazid",
+   "freq": "Daily",
+   "duration": "6 months",
+   "doses": 180,
+   "step": 1,
+   "complete": "At least 144 of 180 doses (80%) within 239 days",
+   "ltfu": "Interrupted 8 or more consecutive weeks",
+   "target": "Household contacts 2 years or under, pregnant and lactating women"
+  }
+ ],
+ "users": [
+  {
+   "id": "U01",
+   "name": "Dr. Sadhana",
+   "role": "Super Admin",
+   "scope": "All states",
+   "mobile": "9840000101",
+   "org": "REACH – Central",
+   "status": "Active",
+   "last": "08 Nov 2026, 09:12"
+  },
+  {
+   "id": "U02",
+   "name": "REACH IT Admin",
+   "role": "Super Admin",
+   "scope": "All states",
+   "mobile": "9840000102",
+   "org": "REACH – Central",
+   "status": "Active",
+   "last": "07 Nov 2026, 18:40"
+  },
+  {
+   "id": "U03",
+   "name": "Dr. Prabhu",
+   "role": "Program User",
+   "scope": "All states",
+   "mobile": "9840000103",
+   "org": "REACH – Technical",
+   "status": "Active",
+   "last": "08 Nov 2026, 08:55"
+  },
+  {
+   "id": "U04",
+   "name": "Annie",
+   "role": "Program User",
+   "scope": "All states",
+   "mobile": "9840000104",
+   "org": "REACH – M&E",
+   "status": "Active",
+   "last": "07 Nov 2026, 16:20"
+  },
+  {
+   "id": "U05",
+   "name": "Dr. Hashita",
+   "role": "Program User",
+   "scope": "Tamil Nadu",
+   "mobile": "9840000105",
+   "org": "Program Team – Tamil Nadu",
+   "status": "Active",
+   "last": "08 Nov 2026, 10:02"
+  },
+  {
+   "id": "U06",
+   "name": "Dr. Jothi",
+   "role": "Program User",
+   "scope": "Delhi",
+   "mobile": "9810000106",
+   "org": "Program Team – Delhi",
+   "status": "Active",
+   "last": "06 Nov 2026, 11:45"
+  },
+  {
+   "id": "U07",
+   "name": "Priya S",
+   "role": "Program User",
+   "scope": "Tamil Nadu",
+   "mobile": "9840000107",
+   "org": "TB Care Coordinator – F01",
+   "status": "Active",
+   "last": "08 Nov 2026, 09:40"
+  },
+  {
+   "id": "U08",
+   "name": "Ritu Sharma",
+   "role": "Program User",
+   "scope": "Delhi",
+   "mobile": "9810000108",
+   "org": "TB Care Coordinator – F06",
+   "status": "Active",
+   "last": "07 Nov 2026, 17:05"
+  },
+  {
+   "id": "U09",
+   "name": "Ramesh (Lab Tech)",
+   "role": "Lab User",
+   "scope": "Anna Nagar Imaging Centre",
+   "mobile": "9840011001",
+   "org": "Lab – L01",
+   "status": "Active",
+   "last": "08 Nov 2026, 10:15"
+  },
+  {
+   "id": "U10",
+   "name": "Divya (Lab Tech)",
+   "role": "Lab User",
+   "scope": "Chennai Diagnostics – TBI Lab",
+   "mobile": "9840011002",
+   "org": "Lab – L02",
+   "status": "Active",
+   "last": "08 Nov 2026, 09:58"
+  },
+  {
+   "id": "U11",
+   "name": "Sanjay (Lab Tech)",
+   "role": "Lab User",
+   "scope": "South Delhi Path Labs",
+   "mobile": "9810022004",
+   "org": "Lab – L04",
+   "status": "Invited",
+   "last": "—"
+  }
+ ],
+ "beneficiaries": [
+  {
+   "id": "BEN-0001",
+   "name": "Kavitha M",
+   "age": 36,
+   "sex": "F",
+   "mobile": "9840123401",
+   "lang": "Tamil",
+   "type": "HHC",
+   "index": {
+    "nikshay": "202604581",
+    "name": "Murugan S"
+   },
+   "relation": "Wife",
+   "conditions": [],
+   "facility": "F01",
+   "enrolled": "2026-10-14",
+   "status": "On TPT",
+   "symptoms": "No symptoms"
+  },
+  {
+   "id": "BEN-0002",
+   "name": "Arun M",
+   "age": 12,
+   "sex": "M",
+   "mobile": "9840123401",
+   "lang": "Tamil",
+   "type": "HHC",
+   "index": {
+    "nikshay": "202604581",
+    "name": "Murugan S"
+   },
+   "relation": "Son",
+   "conditions": [],
+   "facility": "F01",
+   "enrolled": "2026-11-04",
+   "status": "Report pending",
+   "symptoms": "No symptoms"
+  },
+  {
+   "id": "BEN-0003",
+   "name": "Selvi K",
+   "age": 64,
+   "sex": "F",
+   "mobile": "9840123403",
+   "lang": "Tamil",
+   "type": "HHC",
+   "index": {
+    "nikshay": "202604581",
+    "name": "Murugan S"
+   },
+   "relation": "Mother",
+   "conditions": [
+    "Diabetes"
+   ],
+   "facility": "F01",
+   "enrolled": "2026-11-04",
+   "status": "Testing",
+   "symptoms": "No symptoms"
+  },
+  {
+   "id": "BEN-0004",
+   "name": "Fathima A",
+   "age": 41,
+   "sex": "F",
+   "mobile": "9840123404",
+   "lang": "Tamil",
+   "type": "HHC",
+   "index": {
+    "nikshay": "202604912",
+    "name": "Abdul Rahman"
+   },
+   "relation": "Wife",
+   "conditions": [],
+   "facility": "F02",
+   "enrolled": "2026-10-02",
+   "status": "On TPT",
+   "symptoms": "No symptoms"
+  },
+  {
+   "id": "BEN-0005",
+   "name": "Imran A",
+   "age": 19,
+   "sex": "M",
+   "mobile": "9840123405",
+   "lang": "English",
+   "type": "HHC",
+   "index": {
+    "nikshay": "202604912",
+    "name": "Abdul Rahman"
+   },
+   "relation": "Son",
+   "conditions": [],
+   "facility": "F02",
+   "enrolled": "2026-10-02",
+   "status": "Not eligible",
+   "symptoms": "No symptoms"
+  },
+  {
+   "id": "BEN-0006",
+   "name": "Ramasamy P",
+   "age": 58,
+   "sex": "M",
+   "mobile": "9840123406",
+   "lang": "Tamil",
+   "type": "HR",
+   "index": null,
+   "relation": "",
+   "conditions": [
+    "Diabetes"
+   ],
+   "facility": "F04",
+   "enrolled": "2026-10-07",
+   "status": "On TPT",
+   "symptoms": "No symptoms"
+  },
+  {
+   "id": "BEN-0007",
+   "name": "Lakshmi N",
+   "age": 49,
+   "sex": "F",
+   "mobile": "9840123407",
+   "lang": "Tamil",
+   "type": "HR",
+   "index": null,
+   "relation": "",
+   "conditions": [
+    "CKD / Dialysis"
+   ],
+   "facility": "F03",
+   "enrolled": "2026-10-05",
+   "status": "Completed",
+   "symptoms": "No symptoms"
+  },
+  {
+   "id": "BEN-0008",
+   "name": "Senthil V",
+   "age": 63,
+   "sex": "M",
+   "mobile": "9840123408",
+   "lang": "Tamil",
+   "type": "HR",
+   "index": null,
+   "relation": "",
+   "conditions": [
+    "CKD / Dialysis"
+   ],
+   "facility": "F03",
+   "enrolled": "2026-10-19",
+   "status": "Referred – NAAT",
+   "symptoms": "Cough > 2 weeks"
+  },
+  {
+   "id": "BEN-0009",
+   "name": "Revathi S",
+   "age": 52,
+   "sex": "F",
+   "mobile": "9840123409",
+   "lang": "Tamil",
+   "type": "HR",
+   "index": null,
+   "relation": "",
+   "conditions": [
+    "Diabetes"
+   ],
+   "facility": "F05",
+   "enrolled": "2026-10-15",
+   "status": "Testing",
+   "symptoms": "No symptoms"
+  },
+  {
+   "id": "BEN-0010",
+   "name": "Prakash R",
+   "age": 45,
+   "sex": "M",
+   "mobile": "9840123410",
+   "lang": "Tamil",
+   "type": "HHC",
+   "index": {
+    "nikshay": "202605120",
+    "name": "Gopal R"
+   },
+   "relation": "Brother",
+   "conditions": [],
+   "facility": "F05",
+   "enrolled": "2026-11-07",
+   "status": "Testing",
+   "symptoms": "No symptoms"
+  },
+  {
+   "id": "BEN-0011",
+   "name": "Sunita Yadav",
+   "age": 39,
+   "sex": "F",
+   "mobile": "9810123411",
+   "lang": "Hindi",
+   "type": "HHC",
+   "index": {
+    "nikshay": "202601877",
+    "name": "Suresh Yadav"
+   },
+   "relation": "Wife",
+   "conditions": [],
+   "facility": "F06",
+   "enrolled": "2026-10-19",
+   "status": "On TPT",
+   "symptoms": "No symptoms"
+  },
+  {
+   "id": "BEN-0012",
+   "name": "Rohit Yadav",
+   "age": 16,
+   "sex": "M",
+   "mobile": "9810123411",
+   "lang": "Hindi",
+   "type": "HHC",
+   "index": {
+    "nikshay": "202601877",
+    "name": "Suresh Yadav"
+   },
+   "relation": "Son",
+   "conditions": [],
+   "facility": "F06",
+   "enrolled": "2026-10-19",
+   "status": "Not eligible",
+   "symptoms": "No symptoms"
+  },
+  {
+   "id": "BEN-0013",
+   "name": "Kamla Devi",
+   "age": 67,
+   "sex": "F",
+   "mobile": "9810123413",
+   "lang": "Hindi",
+   "type": "HHC",
+   "index": {
+    "nikshay": "202601877",
+    "name": "Suresh Yadav"
+   },
+   "relation": "Mother",
+   "conditions": [],
+   "facility": "F06",
+   "enrolled": "2026-11-06",
+   "status": "Testing",
+   "symptoms": "No symptoms"
+  },
+  {
+   "id": "BEN-0014",
+   "name": "Harish Malhotra",
+   "age": 61,
+   "sex": "M",
+   "mobile": "9810123414",
+   "lang": "Hindi",
+   "type": "HR",
+   "index": null,
+   "relation": "",
+   "conditions": [
+    "Diabetes"
+   ],
+   "facility": "F06",
+   "enrolled": "2026-09-14",
+   "status": "On TPT",
+   "symptoms": "No symptoms"
+  },
+  {
+   "id": "BEN-0015",
+   "name": "Neha Gupta",
+   "age": 34,
+   "sex": "F",
+   "mobile": "9810123415",
+   "lang": "Hindi",
+   "type": "HR",
+   "index": null,
+   "relation": "",
+   "conditions": [
+    "CKD / Dialysis"
+   ],
+   "facility": "F07",
+   "enrolled": "2026-11-03",
+   "status": "Report pending",
+   "symptoms": "No symptoms"
+  },
+  {
+   "id": "BEN-0016",
+   "name": "Mohd. Salim",
+   "age": 55,
+   "sex": "M",
+   "mobile": "9810123416",
+   "lang": "Hindi",
+   "type": "HR",
+   "index": null,
+   "relation": "",
+   "conditions": [
+    "Diabetes"
+   ],
+   "facility": "F08",
+   "enrolled": "2026-11-07",
+   "status": "Enrolled",
+   "symptoms": "No symptoms"
+  },
+  {
+   "id": "BEN-0017",
+   "name": "Pooja Sharma",
+   "age": 28,
+   "sex": "F",
+   "mobile": "9810123417",
+   "lang": "Hindi",
+   "type": "HHC",
+   "index": {
+    "nikshay": "202602044",
+    "name": "Anil Sharma"
+   },
+   "relation": "Sister",
+   "conditions": [],
+   "facility": "F08",
+   "enrolled": "2026-11-01",
+   "status": "Testing",
+   "symptoms": "No symptoms"
+  },
+  {
+   "id": "BEN-0018",
+   "name": "Vikram Singh",
+   "age": 47,
+   "sex": "M",
+   "mobile": "9810123418",
+   "lang": "Hindi",
+   "type": "HR",
+   "index": null,
+   "relation": "",
+   "conditions": [
+    "CKD / Dialysis"
+   ],
+   "facility": "F07",
+   "enrolled": "2026-10-27",
+   "status": "TBI positive",
+   "symptoms": "No symptoms"
+  },
+  {
+   "id": "BEN-0019",
+   "name": "Anitha R",
+   "age": 29,
+   "sex": "F",
+   "mobile": "9840123419",
+   "lang": "Tamil",
+   "type": "HHC",
+   "index": {
+    "nikshay": "202605301",
+    "name": "Ravi K"
+   },
+   "relation": "Wife",
+   "conditions": [],
+   "facility": "F01",
+   "enrolled": "2026-11-05",
+   "status": "Report pending",
+   "symptoms": "No symptoms"
+  },
+  {
+   "id": "BEN-0020",
+   "name": "Balu K",
+   "age": 54,
+   "sex": "M",
+   "mobile": "9840123420",
+   "lang": "Tamil",
+   "type": "HHC",
+   "index": {
+    "nikshay": "202605301",
+    "name": "Ravi K"
+   },
+   "relation": "Father",
+   "conditions": [],
+   "facility": "F01",
+   "enrolled": "2026-11-04",
+   "status": "Report pending",
+   "symptoms": "No symptoms"
+  },
+  {
+   "id": "BEN-0021",
+   "name": "Chitra V",
+   "age": 38,
+   "sex": "F",
+   "mobile": "9840123421",
+   "lang": "Tamil",
+   "type": "HHC",
+   "index": {
+    "nikshay": "202605322",
+    "name": "Vijay S"
+   },
+   "relation": "Sister",
+   "conditions": [],
+   "facility": "F02",
+   "enrolled": "2026-11-05",
+   "status": "Report pending",
+   "symptoms": "No symptoms"
+  },
+  {
+   "id": "BEN-0022",
+   "name": "Dinesh S",
+   "age": 22,
+   "sex": "M",
+   "mobile": "9840123422",
+   "lang": "Tamil",
+   "type": "HHC",
+   "index": {
+    "nikshay": "202605322",
+    "name": "Vijay S"
+   },
+   "relation": "Brother",
+   "conditions": [],
+   "facility": "F02",
+   "enrolled": "2026-11-06",
+   "status": "Report pending",
+   "symptoms": "No symptoms"
+  },
+  {
+   "id": "BEN-0023",
+   "name": "Esther J",
+   "age": 47,
+   "sex": "F",
+   "mobile": "9840123423",
+   "lang": "Tamil",
+   "type": "HR",
+   "index": null,
+   "relation": "",
+   "conditions": [
+    "Diabetes"
+   ],
+   "facility": "F01",
+   "enrolled": "2026-11-01",
+   "status": "Report pending",
+   "symptoms": "No symptoms"
+  },
+  {
+   "id": "BEN-0024",
+   "name": "Ganesh T",
+   "age": 61,
+   "sex": "M",
+   "mobile": "9840123424",
+   "lang": "Tamil",
+   "type": "HR",
+   "index": null,
+   "relation": "",
+   "conditions": [
+    "Diabetes"
+   ],
+   "facility": "F01",
+   "enrolled": "2026-11-06",
+   "status": "Testing",
+   "symptoms": "No symptoms"
+  },
+  {
+   "id": "BEN-0025",
+   "name": "Hema L",
+   "age": 33,
+   "sex": "F",
+   "mobile": "9840123425",
+   "lang": "Tamil",
+   "type": "HHC",
+   "index": {
+    "nikshay": "202605340",
+    "name": "Lokesh P"
+   },
+   "relation": "Wife",
+   "conditions": [],
+   "facility": "F02",
+   "enrolled": "2026-11-07",
+   "status": "Testing",
+   "symptoms": "No symptoms"
+  },
+  {
+   "id": "BEN-0026",
+   "name": "Irfan M",
+   "age": 15,
+   "sex": "M",
+   "mobile": "9840123426",
+   "lang": "Tamil",
+   "type": "HHC",
+   "index": {
+    "nikshay": "202605340",
+    "name": "Lokesh P"
+   },
+   "relation": "Nephew",
+   "conditions": [],
+   "facility": "F02",
+   "enrolled": "2026-11-07",
+   "status": "Testing",
+   "symptoms": "No symptoms"
+  },
+  {
+   "id": "BEN-0027",
+   "name": "Jayalakshmi P",
+   "age": 58,
+   "sex": "F",
+   "mobile": "9840123427",
+   "lang": "Tamil",
+   "type": "HR",
+   "index": null,
+   "relation": "",
+   "conditions": [
+    "CKD / Dialysis"
+   ],
+   "facility": "F01",
+   "enrolled": "2026-11-03",
+   "status": "Testing",
+   "symptoms": "No symptoms"
+  },
+  {
+   "id": "BEN-0028",
+   "name": "Karthik N",
+   "age": 41,
+   "sex": "M",
+   "mobile": "9840123428",
+   "lang": "Tamil",
+   "type": "HHC",
+   "index": {
+    "nikshay": "202605355",
+    "name": "Nirmala K"
+   },
+   "relation": "Husband",
+   "conditions": [],
+   "facility": "F01",
+   "enrolled": "2026-11-07",
+   "status": "Testing",
+   "symptoms": "No symptoms"
+  },
+  {
+   "id": "BEN-0029",
+   "name": "Latha D",
+   "age": 66,
+   "sex": "F",
+   "mobile": "9840123429",
+   "lang": "Tamil",
+   "type": "HR",
+   "index": null,
+   "relation": "",
+   "conditions": [
+    "Diabetes"
+   ],
+   "facility": "F02",
+   "enrolled": "2026-11-02",
+   "status": "Testing",
+   "symptoms": "No symptoms"
+  },
+  {
+   "id": "BEN-0030",
+   "name": "Manoj B",
+   "age": 27,
+   "sex": "M",
+   "mobile": "9840123430",
+   "lang": "Tamil",
+   "type": "HHC",
+   "index": {
+    "nikshay": "202605371",
+    "name": "Babu R"
+   },
+   "relation": "Son",
+   "conditions": [],
+   "facility": "F02",
+   "enrolled": "2026-11-07",
+   "status": "Testing",
+   "symptoms": "No symptoms"
+  }
+ ],
+ "vouchers": [
+  {
+   "id": "VCH-26-0101",
+   "ben": "BEN-0001",
+   "test": "CXR",
+   "issued": "2026-10-14",
+   "status": "Used",
+   "lab": "L01",
+   "used": "2026-10-15",
+   "result": "Normal",
+   "resultDate": "2026-10-15",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0102",
+   "ben": "BEN-0001",
+   "test": "IGRA",
+   "issued": "2026-10-14",
+   "status": "Used",
+   "lab": "L02",
+   "used": "2026-10-15",
+   "result": "Positive",
+   "resultDate": "2026-10-17",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0103",
+   "ben": "BEN-0002",
+   "test": "CXR",
+   "issued": "2026-11-04",
+   "status": "Used",
+   "lab": "L01",
+   "used": "2026-11-05",
+   "result": "Normal",
+   "resultDate": "2026-11-05",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0104",
+   "ben": "BEN-0002",
+   "test": "IGRA",
+   "issued": "2026-11-04",
+   "status": "Test done – report pending",
+   "lab": "L02",
+   "used": "2026-11-06",
+   "result": "",
+   "resultDate": "",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0105",
+   "ben": "BEN-0003",
+   "test": "CXR",
+   "issued": "2026-11-04",
+   "status": "Issued",
+   "lab": "",
+   "used": "",
+   "result": "",
+   "resultDate": "",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0106",
+   "ben": "BEN-0003",
+   "test": "IGRA",
+   "issued": "2026-11-04",
+   "status": "Issued",
+   "lab": "",
+   "used": "",
+   "result": "",
+   "resultDate": "",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0107",
+   "ben": "BEN-0004",
+   "test": "CXR",
+   "issued": "2026-10-02",
+   "status": "Used",
+   "lab": "L06",
+   "used": "2026-10-03",
+   "result": "Normal",
+   "resultDate": "2026-10-03",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0108",
+   "ben": "BEN-0004",
+   "test": "TST",
+   "issued": "2026-10-02",
+   "status": "Used",
+   "lab": "L02",
+   "used": "2026-10-04",
+   "result": "Positive (≥10 mm)",
+   "resultDate": "2026-10-07",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0109",
+   "ben": "BEN-0005",
+   "test": "CXR",
+   "issued": "2026-10-02",
+   "status": "Used",
+   "lab": "L06",
+   "used": "2026-10-03",
+   "result": "Normal",
+   "resultDate": "2026-10-03",
+   "channel": "SMS"
+  },
+  {
+   "id": "VCH-26-0110",
+   "ben": "BEN-0005",
+   "test": "IGRA",
+   "issued": "2026-10-02",
+   "status": "Used",
+   "lab": "L02",
+   "used": "2026-10-04",
+   "result": "Negative",
+   "resultDate": "2026-10-06",
+   "channel": "SMS",
+   "corrected": {
+    "from": "Indeterminate",
+    "reason": "Typing mistake",
+    "on": "2026-10-06"
+   }
+  },
+  {
+   "id": "VCH-26-0111",
+   "ben": "BEN-0006",
+   "test": "IGRA",
+   "issued": "2026-10-07",
+   "status": "Used",
+   "lab": "L07",
+   "used": "2026-10-08",
+   "result": "Positive",
+   "resultDate": "2026-10-10",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0112",
+   "ben": "BEN-0006",
+   "test": "CXR",
+   "issued": "2026-10-07",
+   "status": "Used",
+   "lab": "L03",
+   "used": "2026-10-08",
+   "result": "Normal",
+   "resultDate": "2026-10-08",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0113",
+   "ben": "BEN-0007",
+   "test": "CYTB",
+   "issued": "2026-10-05",
+   "status": "Used",
+   "lab": "L07",
+   "used": "2026-10-06",
+   "result": "Positive (≥5 mm)",
+   "resultDate": "2026-10-09",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0114",
+   "ben": "BEN-0007",
+   "test": "CXR",
+   "issued": "2026-10-05",
+   "status": "Used",
+   "lab": "L03",
+   "used": "2026-10-06",
+   "result": "Normal",
+   "resultDate": "2026-10-06",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0115",
+   "ben": "BEN-0008",
+   "test": "CXR",
+   "issued": "2026-10-19",
+   "status": "Used",
+   "lab": "L03",
+   "used": "2026-10-20",
+   "result": "Abnormal – suggestive of TB",
+   "resultDate": "2026-10-20",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0116",
+   "ben": "BEN-0009",
+   "test": "IGRA",
+   "issued": "2026-10-15",
+   "status": "Expired",
+   "lab": "",
+   "used": "",
+   "result": "",
+   "resultDate": "",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0118",
+   "ben": "BEN-0009",
+   "test": "CXR",
+   "issued": "2026-10-15",
+   "status": "Used",
+   "lab": "L08",
+   "used": "2026-10-16",
+   "result": "Normal",
+   "resultDate": "2026-10-16",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0117",
+   "ben": "BEN-0009",
+   "test": "IGRA",
+   "issued": "2026-11-03",
+   "status": "Issued",
+   "lab": "",
+   "used": "",
+   "result": "",
+   "resultDate": "",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0119",
+   "ben": "BEN-0011",
+   "test": "CXR",
+   "issued": "2026-10-19",
+   "status": "Used",
+   "lab": "L09",
+   "used": "2026-10-20",
+   "result": "Normal",
+   "resultDate": "2026-10-20",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0120",
+   "ben": "BEN-0011",
+   "test": "IGRA",
+   "issued": "2026-10-19",
+   "status": "Used",
+   "lab": "L04",
+   "used": "2026-10-20",
+   "result": "Positive",
+   "resultDate": "2026-10-22",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0121",
+   "ben": "BEN-0012",
+   "test": "CXR",
+   "issued": "2026-10-19",
+   "status": "Used",
+   "lab": "L09",
+   "used": "2026-10-20",
+   "result": "Normal",
+   "resultDate": "2026-10-20",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0122",
+   "ben": "BEN-0012",
+   "test": "IGRA",
+   "issued": "2026-10-19",
+   "status": "Used",
+   "lab": "L04",
+   "used": "2026-10-20",
+   "result": "Negative",
+   "resultDate": "2026-10-22",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0123",
+   "ben": "BEN-0013",
+   "test": "CXR",
+   "issued": "2026-11-06",
+   "status": "Issued",
+   "lab": "",
+   "used": "",
+   "result": "",
+   "resultDate": "",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0124",
+   "ben": "BEN-0013",
+   "test": "IGRA",
+   "issued": "2026-11-06",
+   "status": "Issued",
+   "lab": "",
+   "used": "",
+   "result": "",
+   "resultDate": "",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0125",
+   "ben": "BEN-0014",
+   "test": "IGRA",
+   "issued": "2026-09-14",
+   "status": "Used",
+   "lab": "L04",
+   "used": "2026-09-15",
+   "result": "Positive",
+   "resultDate": "2026-09-17",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0126",
+   "ben": "BEN-0014",
+   "test": "CXR",
+   "issued": "2026-09-14",
+   "status": "Used",
+   "lab": "L09",
+   "used": "2026-09-15",
+   "result": "Normal",
+   "resultDate": "2026-09-15",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0127",
+   "ben": "BEN-0015",
+   "test": "CYTB",
+   "issued": "2026-11-03",
+   "status": "Test done – report pending",
+   "lab": "L04",
+   "used": "2026-11-05",
+   "result": "",
+   "resultDate": "",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0128",
+   "ben": "BEN-0015",
+   "test": "CXR",
+   "issued": "2026-11-03",
+   "status": "Used",
+   "lab": "L05",
+   "used": "2026-11-04",
+   "result": "Normal",
+   "resultDate": "2026-11-04",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0129",
+   "ben": "BEN-0017",
+   "test": "CXR",
+   "issued": "2026-11-01",
+   "status": "Used",
+   "lab": "L05",
+   "used": "2026-11-02",
+   "result": "Normal",
+   "resultDate": "2026-11-02",
+   "channel": "SMS"
+  },
+  {
+   "id": "VCH-26-0130",
+   "ben": "BEN-0017",
+   "test": "IGRA",
+   "issued": "2026-11-01",
+   "status": "Issued",
+   "lab": "",
+   "used": "",
+   "result": "",
+   "resultDate": "",
+   "channel": "SMS"
+  },
+  {
+   "id": "VCH-26-0131",
+   "ben": "BEN-0018",
+   "test": "CXR",
+   "issued": "2026-10-27",
+   "status": "Used",
+   "lab": "L05",
+   "used": "2026-10-28",
+   "result": "Normal",
+   "resultDate": "2026-10-28",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0132",
+   "ben": "BEN-0018",
+   "test": "TST",
+   "issued": "2026-10-27",
+   "status": "Used",
+   "lab": "L04",
+   "used": "2026-10-28",
+   "result": "Positive (≥10 mm)",
+   "resultDate": "2026-10-31",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0133",
+   "ben": "BEN-0010",
+   "test": "CXR",
+   "issued": "2026-11-07",
+   "status": "Issued",
+   "lab": "",
+   "used": "",
+   "result": "",
+   "resultDate": "",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0134",
+   "ben": "BEN-0010",
+   "test": "TST",
+   "issued": "2026-11-07",
+   "status": "Issued",
+   "lab": "",
+   "used": "",
+   "result": "",
+   "resultDate": "",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0135",
+   "ben": "BEN-0019",
+   "test": "CXR",
+   "issued": "2026-11-05",
+   "status": "Test done – report pending",
+   "lab": "L01",
+   "used": "2026-11-06",
+   "result": "",
+   "resultDate": "",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0136",
+   "ben": "BEN-0020",
+   "test": "CXR",
+   "issued": "2026-11-04",
+   "status": "Test done – report pending",
+   "lab": "L01",
+   "used": "2026-11-05",
+   "result": "",
+   "resultDate": "",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0137",
+   "ben": "BEN-0019",
+   "test": "IGRA",
+   "issued": "2026-11-05",
+   "status": "Test done – report pending",
+   "lab": "L02",
+   "used": "2026-11-06",
+   "result": "",
+   "resultDate": "",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0138",
+   "ben": "BEN-0021",
+   "test": "TST",
+   "issued": "2026-11-05",
+   "status": "Test done – report pending",
+   "lab": "L02",
+   "used": "2026-11-06",
+   "result": "",
+   "resultDate": "",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0139",
+   "ben": "BEN-0022",
+   "test": "CYTB",
+   "issued": "2026-11-06",
+   "status": "Test done – report pending",
+   "lab": "L02",
+   "used": "2026-11-07",
+   "result": "",
+   "resultDate": "",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0140",
+   "ben": "BEN-0023",
+   "test": "IGRA",
+   "issued": "2026-11-01",
+   "status": "Test done – report pending",
+   "lab": "L02",
+   "used": "2026-11-03",
+   "result": "",
+   "resultDate": "",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0141",
+   "ben": "BEN-0020",
+   "test": "IGRA",
+   "issued": "2026-11-04",
+   "status": "Issued",
+   "lab": "",
+   "used": "",
+   "result": "",
+   "resultDate": "",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0142",
+   "ben": "BEN-0021",
+   "test": "CXR",
+   "issued": "2026-11-05",
+   "status": "Issued",
+   "lab": "",
+   "used": "",
+   "result": "",
+   "resultDate": "",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0143",
+   "ben": "BEN-0022",
+   "test": "CXR",
+   "issued": "2026-11-06",
+   "status": "Issued",
+   "lab": "",
+   "used": "",
+   "result": "",
+   "resultDate": "",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0144",
+   "ben": "BEN-0023",
+   "test": "CXR",
+   "issued": "2026-11-01",
+   "status": "Issued",
+   "lab": "",
+   "used": "",
+   "result": "",
+   "resultDate": "",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0145",
+   "ben": "BEN-0024",
+   "test": "CXR",
+   "issued": "2026-11-06",
+   "status": "Issued",
+   "lab": "",
+   "used": "",
+   "result": "",
+   "resultDate": "",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0146",
+   "ben": "BEN-0024",
+   "test": "IGRA",
+   "issued": "2026-11-06",
+   "status": "Issued",
+   "lab": "",
+   "used": "",
+   "result": "",
+   "resultDate": "",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0147",
+   "ben": "BEN-0024",
+   "test": "TST",
+   "issued": "2026-11-06",
+   "status": "Issued",
+   "lab": "",
+   "used": "",
+   "result": "",
+   "resultDate": "",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0148",
+   "ben": "BEN-0025",
+   "test": "CXR",
+   "issued": "2026-11-07",
+   "status": "Issued",
+   "lab": "",
+   "used": "",
+   "result": "",
+   "resultDate": "",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0149",
+   "ben": "BEN-0025",
+   "test": "TST",
+   "issued": "2026-11-07",
+   "status": "Issued",
+   "lab": "",
+   "used": "",
+   "result": "",
+   "resultDate": "",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0150",
+   "ben": "BEN-0026",
+   "test": "CXR",
+   "issued": "2026-11-07",
+   "status": "Issued",
+   "lab": "",
+   "used": "",
+   "result": "",
+   "resultDate": "",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0151",
+   "ben": "BEN-0026",
+   "test": "CYTB",
+   "issued": "2026-11-07",
+   "status": "Issued",
+   "lab": "",
+   "used": "",
+   "result": "",
+   "resultDate": "",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0152",
+   "ben": "BEN-0027",
+   "test": "CXR",
+   "issued": "2026-11-03",
+   "status": "Issued",
+   "lab": "",
+   "used": "",
+   "result": "",
+   "resultDate": "",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0153",
+   "ben": "BEN-0027",
+   "test": "IGRA",
+   "issued": "2026-11-03",
+   "status": "Issued",
+   "lab": "",
+   "used": "",
+   "result": "",
+   "resultDate": "",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0154",
+   "ben": "BEN-0027",
+   "test": "CYTB",
+   "issued": "2026-11-03",
+   "status": "Issued",
+   "lab": "",
+   "used": "",
+   "result": "",
+   "resultDate": "",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0155",
+   "ben": "BEN-0028",
+   "test": "CXR",
+   "issued": "2026-11-07",
+   "status": "Issued",
+   "lab": "",
+   "used": "",
+   "result": "",
+   "resultDate": "",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0156",
+   "ben": "BEN-0028",
+   "test": "IGRA",
+   "issued": "2026-11-07",
+   "status": "Issued",
+   "lab": "",
+   "used": "",
+   "result": "",
+   "resultDate": "",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0157",
+   "ben": "BEN-0029",
+   "test": "CXR",
+   "issued": "2026-11-02",
+   "status": "Issued",
+   "lab": "",
+   "used": "",
+   "result": "",
+   "resultDate": "",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0158",
+   "ben": "BEN-0029",
+   "test": "TST",
+   "issued": "2026-11-02",
+   "status": "Issued",
+   "lab": "",
+   "used": "",
+   "result": "",
+   "resultDate": "",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0159",
+   "ben": "BEN-0030",
+   "test": "CXR",
+   "issued": "2026-11-07",
+   "status": "Issued",
+   "lab": "",
+   "used": "",
+   "result": "",
+   "resultDate": "",
+   "channel": "WhatsApp"
+  },
+  {
+   "id": "VCH-26-0160",
+   "ben": "BEN-0030",
+   "test": "IGRA",
+   "issued": "2026-11-07",
+   "status": "Issued",
+   "lab": "",
+   "used": "",
+   "result": "",
+   "resultDate": "",
+   "channel": "WhatsApp"
+  }
+ ],
+ "tpt": [
+  {
+   "ben": "BEN-0001",
+   "regimen": "3HP",
+   "start": "2026-10-22",
+   "doctor": "Dr. Priya Raman",
+   "missed": [],
+   "pendingToday": false,
+   "status": "On treatment"
+  },
+  {
+   "ben": "BEN-0004",
+   "regimen": "6H",
+   "start": "2026-10-10",
+   "doctor": "Dr. K. Balaji",
+   "missed": [
+    7,
+    15,
+    22
+   ],
+   "pendingToday": false,
+   "status": "On treatment"
+  },
+  {
+   "ben": "BEN-0006",
+   "regimen": "3HP",
+   "start": "2026-10-15",
+   "doctor": "Dr. A. Meenakshi",
+   "missed": [
+    2
+   ],
+   "pendingToday": false,
+   "status": "On treatment"
+  },
+  {
+   "ben": "BEN-0007",
+   "regimen": "3HP",
+   "start": "2026-08-01",
+   "doctor": "Dr. S. Venkatesh",
+   "missed": [
+    5
+   ],
+   "pendingToday": false,
+   "status": "Completed"
+  },
+  {
+   "ben": "BEN-0011",
+   "regimen": "3HP",
+   "start": "2026-10-25",
+   "doctor": "Dr. Neeraj Kapoor",
+   "missed": [],
+   "pendingToday": true,
+   "status": "On treatment"
+  },
+  {
+   "ben": "BEN-0014",
+   "regimen": "6H",
+   "start": "2026-09-20",
+   "doctor": "Dr. Neeraj Kapoor",
+   "missed": [
+    5,
+    12,
+    19,
+    28,
+    33,
+    40,
+    47,
+    48,
+    49
+   ],
+   "pendingToday": false,
+   "status": "On treatment"
+  }
+ ],
+ "consults": [
+  {
+   "id": "TC-0012",
+   "ben": "BEN-0001",
+   "reason": "Pre-TPT counselling",
+   "doctor": "Dr. Priya Raman",
+   "coordinator": "Priya S",
+   "status": "Completed",
+   "slotMins": 15,
+   "slots": [
+    "2026-10-21 11:00",
+    "2026-10-21 16:00",
+    "2026-10-22 11:30"
+   ],
+   "when": "2026-10-21 11:00",
+   "meet": "kfp-wxbd-qtr",
+   "duration": "9 min",
+   "summary": "Explained TB infection vs disease. Counselled on 3HP weekly regimen and possible side effects (flu-like symptoms, nausea). Beneficiary agreed to start on 22 Oct.",
+   "rx": {
+    "no": "RX-0012",
+    "regimen": "3HP",
+    "weight": "58",
+    "signedBy": "Dr. Priya Raman",
+    "signedAt": "2026-10-21 11:14",
+    "meds": [
+     [
+      "Isoniazid + Rifapentine FDC 300/300 mg",
+      "3 tablets (900/900 mg)",
+      "Once a week",
+      "12 weeks"
+     ]
+    ],
+    "advice": [
+     "Take the tablets after food, on the same day/time each dose",
+     "Reply on WhatsApp after every dose",
+     "Avoid alcohol during treatment",
+     "Stop the medicine and call at once if yellow eyes/skin, dark urine, repeated vomiting, rash or fainting",
+     "Orange-red urine, sweat or tears is harmless",
+     "Use condoms or copper-T during treatment (pills may not work)"
+    ],
+    "note": "Start on Thursday 22 Oct."
+   },
+   "timeline": [
+    {
+     "at": "2026-10-20 10:05",
+     "by": "Priya S",
+     "kind": "sys",
+     "text": "Consultation requested (IGRA positive – pre-TPT counselling)"
+    },
+    {
+     "at": "2026-10-20 10:05",
+     "by": "System",
+     "kind": "wa",
+     "text": "WhatsApp sent to Dr. Priya Raman asking for available times"
+    },
+    {
+     "at": "2026-10-20 10:40",
+     "by": "Dr. Priya Raman",
+     "kind": "wa",
+     "text": "Doctor shared 3 times on WhatsApp"
+    },
+    {
+     "at": "2026-10-20 10:40",
+     "by": "System",
+     "kind": "wa",
+     "text": "Time options sent to Kavitha M on WhatsApp"
+    },
+    {
+     "at": "2026-10-20 12:15",
+     "by": "Kavitha M",
+     "kind": "wa",
+     "text": "Beneficiary chose Wed 21 Oct, 11:00 AM"
+    },
+    {
+     "at": "2026-10-20 12:15",
+     "by": "System",
+     "kind": "meet",
+     "text": "Google Meet link created and added to the doctor's calendar"
+    },
+    {
+     "at": "2026-10-20 12:15",
+     "by": "System",
+     "kind": "wa",
+     "text": "Meet link sent to Kavitha M and Dr. Priya Raman"
+    },
+    {
+     "at": "2026-10-21 10:45",
+     "by": "System",
+     "kind": "wa",
+     "text": "15-minute reminder sent to both"
+    },
+    {
+     "at": "2026-10-21 11:01",
+     "by": "Google Meet",
+     "kind": "meet",
+     "text": "Both joined · call lasted 9 min"
+    },
+    {
+     "at": "2026-10-21 11:12",
+     "by": "Dr. Priya Raman",
+     "kind": "sys",
+     "text": "Marked completed with summary"
+    },
+    {
+     "at": "2026-10-21 11:14",
+     "by": "Dr. Priya Raman",
+     "kind": "sys",
+     "text": "e-Prescription RX-0012 signed"
+    },
+    {
+     "at": "2026-10-21 11:14",
+     "by": "System",
+     "kind": "wa",
+     "text": "e-Prescription PDF sent to Kavitha M on WhatsApp"
+    }
+   ]
+  },
+  {
+   "id": "TC-0013",
+   "ben": "BEN-0006",
+   "reason": "Pre-TPT counselling",
+   "doctor": "Dr. A. Meenakshi",
+   "coordinator": "Saranya P",
+   "status": "Completed",
+   "slotMins": 15,
+   "slots": [
+    "2026-10-14 16:30",
+    "2026-10-15 10:00"
+   ],
+   "when": "2026-10-14 16:30",
+   "meet": "hzr-tqma-wfe",
+   "duration": "12 min",
+   "summary": "Diabetic, HbA1c controlled. Counselled on 3HP; advised to continue metformin and report any jaundice symptoms.",
+   "timeline": [
+    {
+     "at": "2026-10-13 15:20",
+     "by": "Saranya P",
+     "kind": "sys",
+     "text": "Consultation requested (Pre-TPT counselling)"
+    },
+    {
+     "at": "2026-10-13 15:20",
+     "by": "System",
+     "kind": "wa",
+     "text": "WhatsApp sent to Dr. A. Meenakshi asking for available times"
+    },
+    {
+     "at": "2026-10-13 18:05",
+     "by": "Dr. A. Meenakshi",
+     "kind": "wa",
+     "text": "Doctor shared 2 times on WhatsApp"
+    },
+    {
+     "at": "2026-10-13 18:05",
+     "by": "System",
+     "kind": "wa",
+     "text": "Time options sent to Ramasamy P on WhatsApp"
+    },
+    {
+     "at": "2026-10-13 19:30",
+     "by": "Ramasamy P",
+     "kind": "wa",
+     "text": "Beneficiary chose Wed 14 Oct, 4:30 PM"
+    },
+    {
+     "at": "2026-10-13 19:30",
+     "by": "System",
+     "kind": "meet",
+     "text": "Google Meet link created and added to the doctor's calendar"
+    },
+    {
+     "at": "2026-10-13 19:30",
+     "by": "System",
+     "kind": "wa",
+     "text": "Meet link sent to Ramasamy P and Dr. A. Meenakshi"
+    },
+    {
+     "at": "2026-10-14 16:31",
+     "by": "Google Meet",
+     "kind": "meet",
+     "text": "Both joined · call lasted 12 min"
+    },
+    {
+     "at": "2026-10-14 16:45",
+     "by": "Dr. A. Meenakshi",
+     "kind": "sys",
+     "text": "Marked completed with summary"
+    }
+   ]
+  },
+  {
+   "id": "TC-0014",
+   "ben": "BEN-0014",
+   "reason": "Adverse effect",
+   "doctor": "Dr. Neeraj Kapoor",
+   "coordinator": "Ritu Sharma",
+   "status": "Completed",
+   "slotMins": 15,
+   "slots": [
+    "2026-11-06 12:15"
+   ],
+   "when": "2026-11-06 12:15",
+   "meet": "nbe-kqwx-pda",
+   "duration": "7 min",
+   "manual": true,
+   "summary": "Mild nausea since last week, missed 3 doses. Advised to take dose after food. Coordinator to follow up in 3 days.",
+   "timeline": [
+    {
+     "at": "2026-11-06 09:40",
+     "by": "Ritu Sharma",
+     "kind": "sys",
+     "text": "Consultation requested (Adverse effect – nausea)"
+    },
+    {
+     "at": "2026-11-06 09:42",
+     "by": "Ritu Sharma",
+     "kind": "manual",
+     "text": "Urgent: time fixed by coordinator after speaking to doctor and patient by phone – Fri 06 Nov, 12:15 PM"
+    },
+    {
+     "at": "2026-11-06 09:42",
+     "by": "System",
+     "kind": "meet",
+     "text": "Google Meet link created and added to the doctor's calendar"
+    },
+    {
+     "at": "2026-11-06 09:42",
+     "by": "System",
+     "kind": "wa",
+     "text": "Meet link sent to Harish Malhotra and Dr. Neeraj Kapoor"
+    },
+    {
+     "at": "2026-11-06 12:16",
+     "by": "Google Meet",
+     "kind": "meet",
+     "text": "Both joined · call lasted 7 min"
+    },
+    {
+     "at": "2026-11-06 12:30",
+     "by": "Dr. Neeraj Kapoor",
+     "kind": "sys",
+     "text": "Marked completed with summary"
+    }
+   ]
+  },
+  {
+   "id": "TC-0015",
+   "ben": "BEN-0018",
+   "reason": "Pre-TPT counselling",
+   "doctor": "Dr. Anjali Mehta",
+   "coordinator": "Aman Verma",
+   "status": "Scheduled",
+   "slotMins": 15,
+   "slots": [
+    "2026-11-09 10:30",
+    "2026-11-09 17:00",
+    "2026-11-10 10:30"
+   ],
+   "when": "2026-11-09 10:30",
+   "meet": "vgu-ryzc-mkt",
+   "duration": "",
+   "summary": "",
+   "timeline": [
+    {
+     "at": "2026-11-07 11:10",
+     "by": "Aman Verma",
+     "kind": "sys",
+     "text": "Consultation requested (TST positive – pre-TPT counselling)"
+    },
+    {
+     "at": "2026-11-07 11:10",
+     "by": "System",
+     "kind": "wa",
+     "text": "WhatsApp sent to Dr. Anjali Mehta asking for available times"
+    },
+    {
+     "at": "2026-11-07 13:25",
+     "by": "Dr. Anjali Mehta",
+     "kind": "wa",
+     "text": "Doctor shared 3 times on WhatsApp"
+    },
+    {
+     "at": "2026-11-07 13:25",
+     "by": "System",
+     "kind": "wa",
+     "text": "Time options sent to Vikram Singh on WhatsApp"
+    },
+    {
+     "at": "2026-11-07 18:40",
+     "by": "Vikram Singh",
+     "kind": "wa",
+     "text": "Beneficiary chose Mon 09 Nov, 10:30 AM"
+    },
+    {
+     "at": "2026-11-07 18:40",
+     "by": "System",
+     "kind": "meet",
+     "text": "Google Meet link created and added to the doctor's calendar"
+    },
+    {
+     "at": "2026-11-07 18:40",
+     "by": "System",
+     "kind": "wa",
+     "text": "Meet link sent to Vikram Singh and Dr. Anjali Mehta"
+    }
+   ]
+  },
+  {
+   "id": "TC-0016",
+   "ben": "BEN-0003",
+   "reason": "Unable to visit – test guidance",
+   "doctor": "Dr. Priya Raman",
+   "coordinator": "Priya S",
+   "status": "Awaiting doctor",
+   "slotMins": 15,
+   "slots": [],
+   "when": "",
+   "meet": "",
+   "duration": "",
+   "summary": "",
+   "timeline": [
+    {
+     "at": "2026-11-08 08:20",
+     "by": "Priya S",
+     "kind": "sys",
+     "text": "Consultation requested (Unable to visit – test guidance)"
+    },
+    {
+     "at": "2026-11-08 08:20",
+     "by": "System",
+     "kind": "wa",
+     "text": "WhatsApp sent to Dr. Priya Raman asking for available times"
+    }
+   ]
+  },
+  {
+   "id": "TC-0017",
+   "ben": "BEN-0009",
+   "reason": "Result explanation",
+   "doctor": "Dr. R. Karthik",
+   "coordinator": "Vignesh M",
+   "status": "Awaiting patient",
+   "slotMins": 15,
+   "slots": [
+    "2026-11-08 16:00",
+    "2026-11-09 11:00",
+    "2026-11-09 15:30"
+   ],
+   "when": "",
+   "meet": "",
+   "duration": "",
+   "summary": "",
+   "timeline": [
+    {
+     "at": "2026-11-07 16:05",
+     "by": "Vignesh M",
+     "kind": "sys",
+     "text": "Consultation requested (Result explanation)"
+    },
+    {
+     "at": "2026-11-07 16:05",
+     "by": "System",
+     "kind": "wa",
+     "text": "WhatsApp sent to Dr. R. Karthik asking for available times"
+    },
+    {
+     "at": "2026-11-08 08:50",
+     "by": "Dr. R. Karthik",
+     "kind": "wa",
+     "text": "Doctor shared 3 times on WhatsApp"
+    },
+    {
+     "at": "2026-11-08 08:50",
+     "by": "System",
+     "kind": "wa",
+     "text": "Time options sent to Revathi S on WhatsApp"
+    }
+   ]
+  },
+  {
+   "id": "TC-0018",
+   "ben": "BEN-0019",
+   "reason": "Pre-TPT counselling",
+   "doctor": "Dr. Priya Raman",
+   "coordinator": "Priya S",
+   "status": "Scheduled",
+   "slotMins": 15,
+   "slots": [
+    "2026-11-08 15:00"
+   ],
+   "when": "2026-11-08 15:00",
+   "meet": "wmd-pkta-xbn",
+   "duration": "",
+   "summary": "",
+   "manual": true,
+   "timeline": [
+    {
+     "at": "2026-11-07 17:30",
+     "by": "Priya S",
+     "kind": "sys",
+     "text": "Consultation requested (Pre-TPT counselling)"
+    },
+    {
+     "at": "2026-11-07 17:30",
+     "by": "System",
+     "kind": "wa",
+     "text": "WhatsApp sent to Dr. Priya Raman asking for available times"
+    },
+    {
+     "at": "2026-11-08 09:10",
+     "by": "Priya S",
+     "kind": "manual",
+     "text": "Doctor gave a time by phone – entered by coordinator: Sun 08 Nov, 3:00 PM"
+    },
+    {
+     "at": "2026-11-08 09:12",
+     "by": "Priya S",
+     "kind": "manual",
+     "text": "Beneficiary agreed by phone – confirmed on her behalf"
+    },
+    {
+     "at": "2026-11-08 09:12",
+     "by": "System",
+     "kind": "meet",
+     "text": "Google Meet link created and added to the doctor's calendar"
+    },
+    {
+     "at": "2026-11-08 09:12",
+     "by": "System",
+     "kind": "wa",
+     "text": "Meet link sent to Anitha R and Dr. Priya Raman"
+    }
+   ]
+  },
+  {
+   "id": "TC-0019",
+   "ben": "BEN-0011",
+   "reason": "Missed doses",
+   "doctor": "Dr. Neeraj Kapoor",
+   "coordinator": "Ritu Sharma",
+   "status": "No-show",
+   "slotMins": 15,
+   "slots": [
+    "2026-11-07 17:00",
+    "2026-11-08 12:00"
+   ],
+   "when": "2026-11-07 17:00",
+   "meet": "qxa-zbrn-tey",
+   "duration": "",
+   "summary": "Beneficiary did not join. Doctor waited 10 minutes.",
+   "timeline": [
+    {
+     "at": "2026-11-06 12:40",
+     "by": "Ritu Sharma",
+     "kind": "sys",
+     "text": "Consultation requested (Missed doses)"
+    },
+    {
+     "at": "2026-11-06 12:40",
+     "by": "System",
+     "kind": "wa",
+     "text": "WhatsApp sent to Dr. Neeraj Kapoor asking for available times"
+    },
+    {
+     "at": "2026-11-06 14:00",
+     "by": "Dr. Neeraj Kapoor",
+     "kind": "wa",
+     "text": "Doctor shared 2 times on WhatsApp"
+    },
+    {
+     "at": "2026-11-06 14:00",
+     "by": "System",
+     "kind": "wa",
+     "text": "Time options sent to Sunita Yadav on WhatsApp"
+    },
+    {
+     "at": "2026-11-06 20:10",
+     "by": "Sunita Yadav",
+     "kind": "wa",
+     "text": "Beneficiary chose Sat 07 Nov, 5:00 PM"
+    },
+    {
+     "at": "2026-11-06 20:10",
+     "by": "System",
+     "kind": "meet",
+     "text": "Google Meet link created and added to the doctor's calendar"
+    },
+    {
+     "at": "2026-11-06 20:10",
+     "by": "System",
+     "kind": "wa",
+     "text": "Meet link sent to Sunita Yadav and Dr. Neeraj Kapoor"
+    },
+    {
+     "at": "2026-11-07 16:45",
+     "by": "System",
+     "kind": "wa",
+     "text": "15-minute reminder sent to both"
+    },
+    {
+     "at": "2026-11-07 17:10",
+     "by": "Dr. Neeraj Kapoor",
+     "kind": "sys",
+     "text": "Marked no-show (beneficiary did not join)"
+    }
+   ]
+  }
+ ],
+ "calls": [
+  {
+   "id": "CL-0041",
+   "ben": "BEN-0004",
+   "by": "Priya S",
+   "kind": "voice",
+   "reason": "Missed doses",
+   "when": "2026-11-08 10:05",
+   "secs": 312,
+   "outcome": "Connected",
+   "recorded": true,
+   "notes": "Missed 3 doses due to travel. Counselled; will resume today. Daughter to remind.",
+   "followUp": "2026-11-11"
+  },
+  {
+   "id": "CL-0040",
+   "ben": "BEN-0014",
+   "by": "Ritu Sharma",
+   "kind": "voice",
+   "reason": "Missed doses",
+   "when": "2026-11-07 16:40",
+   "secs": 0,
+   "outcome": "No answer",
+   "recorded": false,
+   "notes": "Rang out twice.",
+   "followUp": "2026-11-08"
+  },
+  {
+   "id": "CL-0039",
+   "ben": "BEN-0003",
+   "by": "Dr. Hashita",
+   "kind": "voice",
+   "reason": "Voucher reminder",
+   "when": "2026-11-07 11:20",
+   "secs": 145,
+   "outcome": "Connected",
+   "recorded": true,
+   "notes": "Will visit Anna Nagar Imaging on Monday for CXR and blood draw.",
+   "followUp": ""
+  },
+  {
+   "id": "CL-0038",
+   "ben": "BEN-0018",
+   "by": "Dr. Jothi",
+   "kind": "voice",
+   "reason": "Result explanation",
+   "when": "2026-11-06 12:30",
+   "secs": 421,
+   "outcome": "Connected",
+   "recorded": true,
+   "notes": "Explained positive TST. Teleconsult booked for pre-TPT counselling.",
+   "followUp": ""
+  },
+  {
+   "id": "CL-0037",
+   "ben": "BEN-0009",
+   "by": "Priya S",
+   "kind": "voice",
+   "reason": "Voucher reminder",
+   "when": "2026-11-06 15:10",
+   "secs": 0,
+   "outcome": "Busy",
+   "recorded": false,
+   "notes": "",
+   "followUp": "2026-11-08"
+  },
+  {
+   "id": "CL-0036",
+   "ben": "BEN-0006",
+   "by": "Dr. Hashita",
+   "kind": "voice",
+   "reason": "Adverse effect",
+   "when": "2026-11-05 09:45",
+   "secs": 268,
+   "outcome": "Connected",
+   "recorded": true,
+   "notes": "Mild headache after dose 3. Reassured; continue 3HP with food.",
+   "followUp": ""
+  },
+  {
+   "id": "CL-0035",
+   "ben": "BEN-0011",
+   "by": "Ritu Sharma",
+   "kind": "voice",
+   "reason": "Follow-up",
+   "when": "2026-11-04 17:15",
+   "secs": 96,
+   "outcome": "Call back requested",
+   "recorded": true,
+   "notes": "At work; asked to call after 6 pm.",
+   "followUp": "2026-11-09"
+  }
+ ],
+ "templates": [
+  {
+   "id": "voucher_issued",
+   "name": "E-voucher issued (one message per test, for a named lab)",
+   "category": "Utility",
+   "status": "Pending approval",
+   "lang": "English, Tamil, Hindi",
+   "body": "Dear {{name}}, your doctor at {{facility}} has advised a *{{test}}*. Please go to *{{lab}}* ({{lab_area}}, phone {{lab_phone}}) and show this QR code to get the test done. This voucher works only at this lab. Voucher: {{voucher_id}} · Valid till {{expiry}}.",
+   "buttons": []
+  },
+  {
+   "id": "voucher_lab_changed",
+   "name": "E-voucher moved to another lab",
+   "category": "Utility",
+   "status": "Pending approval",
+   "lang": "English, Tamil, Hindi",
+   "body": "Dear {{name}}, the lab for your *{{test}}* has changed. Please go to *{{lab}}* ({{lab_area}}, phone {{lab_phone}}) and show this QR code. Voucher: {{voucher_id}} · Valid till {{expiry}}.",
+   "buttons": []
+  },
+  {
+   "id": "result_shared",
+   "name": "Test done and results available (one message)",
+   "category": "Utility",
+   "status": "Pending approval",
+   "lang": "English, Tamil, Hindi",
+   "body": "Dear {{name}}, your *{{test}}* was done on {{test_date}} at {{lab}}. The results are now available (report attached). Please visit {{facility}} at the earliest. Your care coordinator {{coordinator}} will call you about the next steps.",
+   "buttons": [
+    "Download report"
+   ]
+  },
+  {
+   "id": "tpt_start",
+   "name": "TPT started",
+   "category": "Utility",
+   "status": "Pending approval",
+   "lang": "English, Tamil, Hindi",
+   "body": "Dear {{name}}, as advised by {{doctor}}, you have started TB preventive treatment ({{regimen}}, {{frequency}}) for {{duration}}. This medicine protects you from developing TB. We will remind you on every dose day at {{reminder_time}}, the time you chose. Please reply after taking your medicine.",
+   "buttons": [
+    "OK, understood"
+   ]
+  },
+  {
+   "id": "dose_reminder",
+   "name": "Dose reminder",
+   "category": "Utility",
+   "status": "Pending approval",
+   "lang": "English, Tamil, Hindi",
+   "body": "Hello {{name}}, today is your TPT dose day (Dose {{dose_no}} of {{total}}). Please take your medicine and tell us.",
+   "buttons": [
+    "✅ Taken",
+    "❌ Not taken"
+   ]
+  },
+  {
+   "id": "dose_side_effect",
+   "name": "Reply – side effects / feeling unwell",
+   "category": "Session reply",
+   "status": "Not needed",
+   "lang": "English, Tamil, Hindi",
+   "body": "Sorry to hear that. Please visit the clinic immediately.",
+   "buttons": []
+  },
+  {
+   "id": "dose_reminder_sms",
+   "name": "Dose reminder (SMS, no WhatsApp)",
+   "category": "SMS (DLT)",
+   "status": "DLT registration",
+   "lang": "English, Tamil, Hindi",
+   "body": "REACH-TPT: {{name}}, today is your TPT dose day ({{dose_no}}/{{total}}). Reply 1 if taken, 2 if not taken.",
+   "buttons": []
+  },
+  {
+   "id": "missed_dose",
+   "name": "Missed dose follow-up",
+   "category": "Utility",
+   "status": "Approved",
+   "lang": "English, Tamil, Hindi",
+   "body": "Dear {{name}}, we did not hear from you about yesterday's dose. Taking every dose protects you and your family from TB. Did you take it?",
+   "buttons": [
+    "✅ Taken",
+    "❌ Missed",
+    "📞 Call me"
+   ]
+  },
+  {
+   "id": "tpt_complete",
+   "name": "Treatment completed",
+   "category": "Utility",
+   "status": "Pending approval",
+   "lang": "English, Tamil, Hindi",
+   "body": "Congratulations {{name}} 🎉 You have completed your TB preventive treatment ({{taken}} of {{total}} doses). Thank you for protecting yourself and your family.",
+   "buttons": []
+  },
+  {
+   "id": "consult_doctor_times",
+   "name": "Teleconsult – ask doctor for times",
+   "category": "Utility",
+   "status": "Pending approval",
+   "lang": "English",
+   "body": "Dear {{doctor}}, a video consultation is requested for *{{name}}* ({{age_sex}}, {{ben_id}}). Reason: {{reason}}. Requested by {{coordinator}}. Please share up to 3 times when you are free for a 15-minute Google Meet call.",
+   "buttons": [
+    "Share my times",
+    "Not available this week"
+   ]
+  },
+  {
+   "id": "consult_choose_time",
+   "name": "Teleconsult – beneficiary picks a time",
+   "category": "Utility",
+   "status": "Pending approval",
+   "lang": "English, Tamil, Hindi",
+   "body": "Dear {{name}}, {{doctor}} would like to speak with you on a video call about {{reason}}. Please choose a time that suits you:",
+   "buttons": [
+    "{{time_1}}",
+    "{{time_2}}",
+    "{{time_3}}",
+    "None of these suit me"
+   ]
+  },
+  {
+   "id": "consult_link_patient",
+   "name": "Teleconsult – Meet link to beneficiary",
+   "category": "Utility",
+   "status": "Pending approval",
+   "lang": "English, Tamil, Hindi",
+   "body": "✅ Confirmed: video consultation with {{doctor}} on *{{date}}, {{time}}*. At that time tap this link to join: {{meet_link}}\nPlease be at home or in a quiet place where you can talk freely.",
+   "buttons": [
+    "Join video call",
+    "Reschedule"
+   ]
+  },
+  {
+   "id": "consult_link_doctor",
+   "name": "Teleconsult – Meet link to doctor",
+   "category": "Utility",
+   "status": "Pending approval",
+   "lang": "English",
+   "body": "✅ {{name}} confirmed *{{date}}, {{time}}*. Google Meet: {{meet_link}} (added to your Google Calendar).",
+   "buttons": [
+    "Open patient summary"
+   ]
+  },
+  {
+   "id": "result_to_coordinator",
+   "name": "New result – alert to TB care coordinator",
+   "category": "Utility",
+   "status": "Pending approval",
+   "lang": "English, Tamil, Hindi",
+   "body": "New result for *{{name}}* ({{ben_id}}): *{{test}} – {{result}}*, uploaded by {{lab}}. Please follow up as needed.",
+   "buttons": [
+    "Open profile"
+   ]
+  },
+  {
+   "id": "result_corrected",
+   "name": "Result corrected by lab",
+   "category": "Utility",
+   "status": "Pending approval",
+   "lang": "English, Tamil, Hindi",
+   "body": "Dear {{name}}, {{lab}} has corrected your *{{test}}* report (attached). Please ignore the earlier report and show this one to your doctor at {{facility}}.",
+   "buttons": [
+    "Download report"
+   ]
+  },
+  {
+   "id": "eprescription",
+   "name": "e-Prescription after teleconsultation",
+   "category": "Utility",
+   "status": "Pending approval",
+   "lang": "English, Tamil, Hindi",
+   "body": "Dear {{name}}, here is your prescription from {{doctor}} after today's consultation. Please follow the advice and reply if you have any questions.",
+   "buttons": [
+    "Download prescription"
+   ]
+  },
+  {
+   "id": "consult_reminder",
+   "name": "Teleconsult – reminder",
+   "category": "Utility",
+   "status": "Pending approval",
+   "lang": "English, Tamil, Hindi",
+   "body": "⏰ Your video consultation with {{other_party}} starts at {{time}} ({{starts_in}}). Tap to join: {{meet_link}}",
+   "buttons": [
+    "Join video call"
+   ]
+  }
+ ],
+ "settings": {
+  "voucherValidityDays": 15,
+  "oneTimeUse": true,
+  "oneActivePerTest": true,
+  "smsFallback": true,
+  "reminderTime": "08:00",
+  "followUpAfterHours": 24,
+  "escalateAfterMissed": 3,
+  "recordConsults": true,
+  "meetAccount": "teleconsult@reachindia.org.in (Google Workspace)",
+  "consultSlotMins": 15,
+  "consultTimesAsked": 3,
+  "consultDoctorNudgeHours": 4,
+  "consultEscalateHours": 8,
+  "whatsappNumber": "+91 9XXXX XXXXX (pending Meta verification)",
+  "displayName": "REACH Support"
+ },
+ "activity": [
+  {
+   "at": "2026-11-08 19:57:21",
+   "user": "Dr. Prabhu",
+   "role": "Program User",
+   "app": "Web MIS",
+   "ip": "49.204.239.217",
+   "action": "Logout",
+   "detail": "Signed out",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-08 19:44:52",
+   "user": "Ritu Sharma",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.70.210",
+   "action": "Logout",
+   "detail": "Signed out",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-08 19:05:25",
+   "user": "Dr. Sadhana",
+   "role": "Super Admin",
+   "app": "Web MIS",
+   "ip": "49.204.145.185",
+   "action": "Logout",
+   "detail": "Signed out",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-08 18:18:54",
+   "user": "Dr. Hashita",
+   "role": "Program User",
+   "app": "Web MIS",
+   "ip": "49.204.127.131",
+   "action": "Logout",
+   "detail": "Signed out",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-08 16:52:56",
+   "user": "Dr. Prabhu",
+   "role": "Program User",
+   "app": "Web MIS",
+   "ip": "49.204.239.217",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-08 15:13:29",
+   "user": "Dr. Hashita",
+   "role": "Program User",
+   "app": "Web MIS",
+   "ip": "49.204.127.131",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-08 12:26:58",
+   "user": "Ramesh (Lab Tech)",
+   "role": "Lab User",
+   "app": "Lab app",
+   "ip": "106.196.206.192",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP (Android)",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-08 10:05:00",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Call",
+   "detail": "Called Fathima A – Connected (recorded)",
+   "ref": "CL-0041"
+  },
+  {
+   "at": "2026-11-08 09:39:27",
+   "user": "Ritu Sharma",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.70.210",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-08 09:12:51",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Teleconsultation",
+   "detail": "TC-0018: Beneficiary agreed by phone – confirmed on her behalf",
+   "ref": "TC-0018"
+  },
+  {
+   "at": "2026-11-08 09:12:25",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "TC-0018: Meet link sent to Anitha R and Dr. Priya Raman",
+   "ref": "TC-0018"
+  },
+  {
+   "at": "2026-11-08 09:12:08",
+   "user": "System",
+   "role": "System",
+   "app": "System",
+   "ip": "10.10.0.5 (server)",
+   "action": "Teleconsultation",
+   "detail": "TC-0018: Google Meet link created and added to the doctor's calendar",
+   "ref": "TC-0018"
+  },
+  {
+   "at": "2026-11-08 09:10:34",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Teleconsultation",
+   "detail": "TC-0018: Doctor gave a time by phone – entered by coordinator: Sun 08 Nov, 3:00 PM",
+   "ref": "TC-0018"
+  },
+  {
+   "at": "2026-11-08 08:50:51",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "TC-0017: Time options sent to Revathi S on WhatsApp",
+   "ref": "TC-0017"
+  },
+  {
+   "at": "2026-11-08 08:50:34",
+   "user": "Dr. R. Karthik",
+   "role": "Doctor",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "TC-0017: Doctor shared 3 times on WhatsApp",
+   "ref": "TC-0017"
+  },
+  {
+   "at": "2026-11-08 08:20:17",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "TC-0016: WhatsApp sent to Dr. Priya Raman asking for available times",
+   "ref": "TC-0016"
+  },
+  {
+   "at": "2026-11-08 08:20:00",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Assignment",
+   "detail": "TC-0016: consultation for Selvi K assigned to Dr. Priya Raman",
+   "ref": "TC-0016"
+  },
+  {
+   "at": "2026-11-08 08:00:00",
+   "user": "Dr. Sadhana",
+   "role": "Super Admin",
+   "app": "Web MIS",
+   "ip": "49.204.145.185",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-07 19:44:52",
+   "user": "Ritu Sharma",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.70.210",
+   "action": "Logout",
+   "detail": "Signed out",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-07 19:31:23",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Logout",
+   "detail": "Signed out",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-07 19:05:25",
+   "user": "Dr. Sadhana",
+   "role": "Super Admin",
+   "app": "Web MIS",
+   "ip": "49.204.145.185",
+   "action": "Logout",
+   "detail": "Signed out",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-07 18:40:42",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "TC-0015: Meet link sent to Vikram Singh and Dr. Anjali Mehta",
+   "ref": "TC-0015"
+  },
+  {
+   "at": "2026-11-07 18:40:25",
+   "user": "System",
+   "role": "System",
+   "app": "System",
+   "ip": "10.10.0.5 (server)",
+   "action": "Teleconsultation",
+   "detail": "TC-0015: Google Meet link created and added to the doctor's calendar",
+   "ref": "TC-0015"
+  },
+  {
+   "at": "2026-11-07 18:40:08",
+   "user": "Vikram Singh",
+   "role": "Program User",
+   "app": "Web MIS",
+   "ip": "49.204.25.75",
+   "action": "Alert sent",
+   "detail": "TC-0015: Beneficiary chose Mon 09 Nov, 10:30 AM",
+   "ref": "TC-0015"
+  },
+  {
+   "at": "2026-11-07 17:51:03",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Registration",
+   "detail": "Registered Karthik N (BEN-0028)",
+   "ref": "BEN-0028"
+  },
+  {
+   "at": "2026-11-07 17:30:17",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "TC-0018: WhatsApp sent to Dr. Priya Raman asking for available times",
+   "ref": "TC-0018"
+  },
+  {
+   "at": "2026-11-07 17:30:00",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Assignment",
+   "detail": "TC-0018: consultation for Anitha R assigned to Dr. Priya Raman",
+   "ref": "TC-0018"
+  },
+  {
+   "at": "2026-11-07 17:21:33",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Karthik N (WhatsApp)",
+   "ref": "VCH-26-0156"
+  },
+  {
+   "at": "2026-11-07 17:10:16",
+   "user": "Dr. Neeraj Kapoor",
+   "role": "Doctor",
+   "app": "Web MIS",
+   "ip": "103.87.187.61",
+   "action": "Teleconsultation",
+   "detail": "TC-0019: Marked no-show (beneficiary did not join)",
+   "ref": "TC-0019"
+  },
+  {
+   "at": "2026-11-07 16:45:59",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "TC-0019: 15-minute reminder sent to both",
+   "ref": "TC-0019"
+  },
+  {
+   "at": "2026-11-07 16:40:11",
+   "user": "Ritu Sharma",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.70.210",
+   "action": "Call",
+   "detail": "Called Harish Malhotra – No answer",
+   "ref": "CL-0040"
+  },
+  {
+   "at": "2026-11-07 16:22:26",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Prakash R (WhatsApp)",
+   "ref": "VCH-26-0133"
+  },
+  {
+   "at": "2026-11-07 16:22:26",
+   "user": "Vignesh M",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.227.181",
+   "action": "Voucher",
+   "detail": "Issued TST voucher VCH-26-0134 to Prakash R",
+   "ref": "VCH-26-0134"
+  },
+  {
+   "at": "2026-11-07 16:12:36",
+   "user": "Deepa R",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.199.97",
+   "action": "Registration",
+   "detail": "Registered Hema L (BEN-0025)",
+   "ref": "BEN-0025"
+  },
+  {
+   "at": "2026-11-07 16:05:17",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "TC-0017: WhatsApp sent to Dr. R. Karthik asking for available times",
+   "ref": "TC-0017"
+  },
+  {
+   "at": "2026-11-07 16:05:00",
+   "user": "Vignesh M",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.227.181",
+   "action": "Assignment",
+   "detail": "TC-0017: consultation for Revathi S assigned to Dr. R. Karthik",
+   "ref": "TC-0017"
+  },
+  {
+   "at": "2026-11-07 15:53:49",
+   "user": "Divya (Lab Tech)",
+   "role": "Lab User",
+   "app": "Lab app",
+   "ip": "106.198.173.211",
+   "action": "Voucher",
+   "detail": "Scanned and used voucher VCH-26-0139 (Cy-TB)",
+   "ref": "VCH-26-0139"
+  },
+  {
+   "at": "2026-11-07 15:13:29",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Manoj B (WhatsApp)",
+   "ref": "VCH-26-0160"
+  },
+  {
+   "at": "2026-11-07 15:03:39",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Irfan M (WhatsApp)",
+   "ref": "VCH-26-0150"
+  },
+  {
+   "at": "2026-11-07 15:03:39",
+   "user": "Deepa R",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.199.97",
+   "action": "Voucher",
+   "detail": "Issued Cy-TB voucher VCH-26-0151 to Irfan M",
+   "ref": "VCH-26-0151"
+  },
+  {
+   "at": "2026-11-07 14:24:12",
+   "user": "Deepa R",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.199.97",
+   "action": "Voucher",
+   "detail": "Issued CXR voucher VCH-26-0148 to Hema L",
+   "ref": "VCH-26-0148"
+  },
+  {
+   "at": "2026-11-07 13:55:35",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Voucher",
+   "detail": "Issued CXR voucher VCH-26-0155 to Karthik N",
+   "ref": "VCH-26-0155"
+  },
+  {
+   "at": "2026-11-07 13:35:55",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Prakash R (WhatsApp)",
+   "ref": "VCH-26-0134"
+  },
+  {
+   "at": "2026-11-07 13:25:51",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "TC-0015: Time options sent to Vikram Singh on WhatsApp",
+   "ref": "TC-0015"
+  },
+  {
+   "at": "2026-11-07 13:25:34",
+   "user": "Dr. Anjali Mehta",
+   "role": "Doctor",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "TC-0015: Doctor shared 3 times on WhatsApp",
+   "ref": "TC-0015"
+  },
+  {
+   "at": "2026-11-07 13:25:05",
+   "user": "Deepa R",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.199.97",
+   "action": "Registration",
+   "detail": "Registered Irfan M (BEN-0026)",
+   "ref": "BEN-0026"
+  },
+  {
+   "at": "2026-11-07 13:15:15",
+   "user": "Pooja Rawat",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.193.79",
+   "action": "Registration",
+   "detail": "Registered Mohd. Salim (BEN-0016)",
+   "ref": "BEN-0016"
+  },
+  {
+   "at": "2026-11-07 12:26:58",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-07 12:26:58",
+   "user": "Dr. Prabhu",
+   "role": "Program User",
+   "app": "Web MIS",
+   "ip": "49.204.239.217",
+   "action": "Export",
+   "detail": "Exported beneficiary list (Tamil Nadu, 30 rows) to Excel",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-07 12:16:08",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Irfan M (WhatsApp)",
+   "ref": "VCH-26-0151"
+  },
+  {
+   "at": "2026-11-07 11:57:21",
+   "user": "Vignesh M",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.227.181",
+   "action": "Registration",
+   "detail": "Registered Prakash R (BEN-0010)",
+   "ref": "BEN-0010"
+  },
+  {
+   "at": "2026-11-07 11:47:31",
+   "user": "Deepa R",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.199.97",
+   "action": "Voucher",
+   "detail": "Issued CXR voucher VCH-26-0159 to Manoj B",
+   "ref": "VCH-26-0159"
+  },
+  {
+   "at": "2026-11-07 11:37:41",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Hema L (WhatsApp)",
+   "ref": "VCH-26-0148"
+  },
+  {
+   "at": "2026-11-07 11:37:41",
+   "user": "Deepa R",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.199.97",
+   "action": "Voucher",
+   "detail": "Issued TST voucher VCH-26-0149 to Hema L",
+   "ref": "VCH-26-0149"
+  },
+  {
+   "at": "2026-11-07 11:20:22",
+   "user": "Dr. Hashita",
+   "role": "Program User",
+   "app": "Web MIS",
+   "ip": "49.204.127.131",
+   "action": "Call",
+   "detail": "Called Selvi K – Connected (recorded)",
+   "ref": "CL-0039"
+  },
+  {
+   "at": "2026-11-07 11:17:01",
+   "user": "Deepa R",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.199.97",
+   "action": "Registration",
+   "detail": "Registered Manoj B (BEN-0030)",
+   "ref": "BEN-0030"
+  },
+  {
+   "at": "2026-11-07 11:10:17",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "TC-0015: WhatsApp sent to Dr. Anjali Mehta asking for available times",
+   "ref": "TC-0015"
+  },
+  {
+   "at": "2026-11-07 11:10:00",
+   "user": "Aman Verma",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.177.31",
+   "action": "Assignment",
+   "detail": "TC-0015: consultation for Vikram Singh assigned to Dr. Anjali Mehta",
+   "ref": "TC-0015"
+  },
+  {
+   "at": "2026-11-07 10:08:04",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Karthik N (WhatsApp)",
+   "ref": "VCH-26-0155"
+  },
+  {
+   "at": "2026-11-07 10:08:04",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Voucher",
+   "detail": "Issued IGRA voucher VCH-26-0156 to Karthik N",
+   "ref": "VCH-26-0156"
+  },
+  {
+   "at": "2026-11-07 09:39:27",
+   "user": "Ritu Sharma",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.70.210",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-07 09:39:27",
+   "user": "Divya (Lab Tech)",
+   "role": "Lab User",
+   "app": "Lab app",
+   "ip": "106.198.173.211",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP (Android)",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-07 09:39:27",
+   "user": "Sanjay (Lab Tech)",
+   "role": "Lab User",
+   "app": "Lab app",
+   "ip": "106.196.51.107",
+   "action": "Login failed",
+   "detail": "OTP expired – user still in \"Invited\" status",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-07 09:09:57",
+   "user": "Vignesh M",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.227.181",
+   "action": "Voucher",
+   "detail": "Issued CXR voucher VCH-26-0133 to Prakash R",
+   "ref": "VCH-26-0133"
+  },
+  {
+   "at": "2026-11-07 08:50:10",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Hema L (WhatsApp)",
+   "ref": "VCH-26-0149"
+  },
+  {
+   "at": "2026-11-07 08:50:10",
+   "user": "Deepa R",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.199.97",
+   "action": "Voucher",
+   "detail": "Issued CXR voucher VCH-26-0150 to Irfan M",
+   "ref": "VCH-26-0150"
+  },
+  {
+   "at": "2026-11-07 08:00:00",
+   "user": "Dr. Sadhana",
+   "role": "Super Admin",
+   "app": "Web MIS",
+   "ip": "49.204.145.185",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-07 08:00:00",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Manoj B (WhatsApp)",
+   "ref": "VCH-26-0159"
+  },
+  {
+   "at": "2026-11-07 08:00:00",
+   "user": "Deepa R",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.199.97",
+   "action": "Voucher",
+   "detail": "Issued IGRA voucher VCH-26-0160 to Manoj B",
+   "ref": "VCH-26-0160"
+  },
+  {
+   "at": "2026-11-06 20:10:42",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "TC-0019: Meet link sent to Sunita Yadav and Dr. Neeraj Kapoor",
+   "ref": "TC-0019"
+  },
+  {
+   "at": "2026-11-06 20:10:25",
+   "user": "System",
+   "role": "System",
+   "app": "System",
+   "ip": "10.10.0.5 (server)",
+   "action": "Teleconsultation",
+   "detail": "TC-0019: Google Meet link created and added to the doctor's calendar",
+   "ref": "TC-0019"
+  },
+  {
+   "at": "2026-11-06 20:10:08",
+   "user": "Sunita Yadav",
+   "role": "Program User",
+   "app": "Web MIS",
+   "ip": "49.204.152.206",
+   "action": "Alert sent",
+   "detail": "TC-0019: Beneficiary chose Sat 07 Nov, 5:00 PM",
+   "ref": "TC-0019"
+  },
+  {
+   "at": "2026-11-06 19:57:21",
+   "user": "Dr. Prabhu",
+   "role": "Program User",
+   "app": "Web MIS",
+   "ip": "49.204.239.217",
+   "action": "Logout",
+   "detail": "Signed out",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-06 19:31:23",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Logout",
+   "detail": "Signed out",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-06 18:18:54",
+   "user": "Dr. Hashita",
+   "role": "Program User",
+   "app": "Web MIS",
+   "ip": "49.204.127.131",
+   "action": "Logout",
+   "detail": "Signed out",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-06 17:11:43",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Ganesh T (WhatsApp)",
+   "ref": "VCH-26-0146"
+  },
+  {
+   "at": "2026-11-06 17:11:43",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Voucher",
+   "detail": "Issued TST voucher VCH-26-0147 to Ganesh T",
+   "ref": "VCH-26-0147"
+  },
+  {
+   "at": "2026-11-06 17:01:53",
+   "user": "Ramesh (Lab Tech)",
+   "role": "Lab User",
+   "app": "Lab app",
+   "ip": "106.196.206.192",
+   "action": "Voucher",
+   "detail": "Scanned and used voucher VCH-26-0135 (CXR)",
+   "ref": "VCH-26-0135"
+  },
+  {
+   "at": "2026-11-06 16:52:56",
+   "user": "Dr. Prabhu",
+   "role": "Program User",
+   "app": "Web MIS",
+   "ip": "49.204.239.217",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-06 16:52:56",
+   "user": "Unknown (9840099999)",
+   "role": "Program User",
+   "app": "Web MIS",
+   "ip": "49.204.52.156",
+   "action": "Login failed",
+   "detail": "Wrong OTP entered 3 times – number not registered",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-06 16:32:16",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Dinesh S (WhatsApp)",
+   "ref": "VCH-26-0143"
+  },
+  {
+   "at": "2026-11-06 16:12:36",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Kamla Devi (WhatsApp)",
+   "ref": "VCH-26-0123"
+  },
+  {
+   "at": "2026-11-06 16:12:36",
+   "user": "Ritu Sharma",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.70.210",
+   "action": "Voucher",
+   "detail": "Issued IGRA voucher VCH-26-0124 to Kamla Devi",
+   "ref": "VCH-26-0124"
+  },
+  {
+   "at": "2026-11-06 15:33:09",
+   "user": "Deepa R",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.199.97",
+   "action": "Registration",
+   "detail": "Registered Dinesh S (BEN-0022)",
+   "ref": "BEN-0022"
+  },
+  {
+   "at": "2026-11-06 15:13:29",
+   "user": "Dr. Hashita",
+   "role": "Program User",
+   "app": "Web MIS",
+   "ip": "49.204.127.131",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-06 15:10:44",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Call",
+   "detail": "Called Revathi S – Busy",
+   "ref": "CL-0037"
+  },
+  {
+   "at": "2026-11-06 14:24:12",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Ganesh T (WhatsApp)",
+   "ref": "VCH-26-0147"
+  },
+  {
+   "at": "2026-11-06 14:00:51",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "TC-0019: Time options sent to Sunita Yadav on WhatsApp",
+   "ref": "TC-0019"
+  },
+  {
+   "at": "2026-11-06 14:00:34",
+   "user": "Dr. Neeraj Kapoor",
+   "role": "Doctor",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "TC-0019: Doctor shared 2 times on WhatsApp",
+   "ref": "TC-0019"
+  },
+  {
+   "at": "2026-11-06 13:45:45",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Voucher",
+   "detail": "Issued CXR voucher VCH-26-0145 to Ganesh T",
+   "ref": "VCH-26-0145"
+  },
+  {
+   "at": "2026-11-06 13:25:05",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Kamla Devi (WhatsApp)",
+   "ref": "VCH-26-0124"
+  },
+  {
+   "at": "2026-11-06 12:40:17",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "TC-0019: WhatsApp sent to Dr. Neeraj Kapoor asking for available times",
+   "ref": "TC-0019"
+  },
+  {
+   "at": "2026-11-06 12:40:00",
+   "user": "Ritu Sharma",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.70.210",
+   "action": "Assignment",
+   "detail": "TC-0019: consultation for Sunita Yadav assigned to Dr. Neeraj Kapoor",
+   "ref": "TC-0019"
+  },
+  {
+   "at": "2026-11-06 12:36:48",
+   "user": "Ritu Sharma",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.70.210",
+   "action": "Registration",
+   "detail": "Registered Kamla Devi (BEN-0013)",
+   "ref": "BEN-0013"
+  },
+  {
+   "at": "2026-11-06 12:30:33",
+   "user": "Dr. Jothi",
+   "role": "Program User",
+   "app": "Web MIS",
+   "ip": "103.87.224.172",
+   "action": "Call",
+   "detail": "Called Vikram Singh – Connected (recorded)",
+   "ref": "CL-0038"
+  },
+  {
+   "at": "2026-11-06 12:30:25",
+   "user": "Dr. Neeraj Kapoor",
+   "role": "Doctor",
+   "app": "Web MIS",
+   "ip": "103.87.187.61",
+   "action": "Teleconsultation",
+   "detail": "TC-0014: Marked completed with summary",
+   "ref": "TC-0014"
+  },
+  {
+   "at": "2026-11-06 12:26:58",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-06 12:26:58",
+   "user": "Ramesh (Lab Tech)",
+   "role": "Lab User",
+   "app": "Lab app",
+   "ip": "106.196.206.192",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP (Android)",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-06 12:16:08",
+   "user": "System",
+   "role": "System",
+   "app": "System",
+   "ip": "10.10.0.5 (server)",
+   "action": "Teleconsultation",
+   "detail": "TC-0014: Both joined · call lasted 7 min",
+   "ref": "TC-0014"
+  },
+  {
+   "at": "2026-11-06 11:27:51",
+   "user": "Divya (Lab Tech)",
+   "role": "Lab User",
+   "app": "Lab app",
+   "ip": "106.198.173.211",
+   "action": "Voucher",
+   "detail": "Scanned and used voucher VCH-26-0137 (IGRA)",
+   "ref": "VCH-26-0137"
+  },
+  {
+   "at": "2026-11-06 11:27:51",
+   "user": "Deepa R",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.199.97",
+   "action": "Voucher",
+   "detail": "Issued Cy-TB voucher VCH-26-0139 to Dinesh S",
+   "ref": "VCH-26-0139"
+  },
+  {
+   "at": "2026-11-06 10:58:14",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Ganesh T (WhatsApp)",
+   "ref": "VCH-26-0145"
+  },
+  {
+   "at": "2026-11-06 10:58:14",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Voucher",
+   "detail": "Issued IGRA voucher VCH-26-0146 to Ganesh T",
+   "ref": "VCH-26-0146"
+  },
+  {
+   "at": "2026-11-06 10:18:54",
+   "user": "Divya (Lab Tech)",
+   "role": "Lab User",
+   "app": "Lab app",
+   "ip": "106.198.173.211",
+   "action": "Voucher",
+   "detail": "Scanned and used voucher VCH-26-0104 (IGRA)",
+   "ref": "VCH-26-0104"
+  },
+  {
+   "at": "2026-11-06 09:59:07",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Registration",
+   "detail": "Registered Ganesh T (BEN-0024)",
+   "ref": "BEN-0024"
+  },
+  {
+   "at": "2026-11-06 09:59:07",
+   "user": "Ritu Sharma",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.70.210",
+   "action": "Voucher",
+   "detail": "Issued CXR voucher VCH-26-0123 to Kamla Devi",
+   "ref": "VCH-26-0123"
+  },
+  {
+   "at": "2026-11-06 09:42:51",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "TC-0014: Meet link sent to Harish Malhotra and Dr. Neeraj Kapoor",
+   "ref": "TC-0014"
+  },
+  {
+   "at": "2026-11-06 09:42:34",
+   "user": "System",
+   "role": "System",
+   "app": "System",
+   "ip": "10.10.0.5 (server)",
+   "action": "Teleconsultation",
+   "detail": "TC-0014: Google Meet link created and added to the doctor's calendar",
+   "ref": "TC-0014"
+  },
+  {
+   "at": "2026-11-06 09:42:17",
+   "user": "Ritu Sharma",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.70.210",
+   "action": "Teleconsultation",
+   "detail": "TC-0014: Urgent: time fixed by coordinator after speaking to doctor and patient by phone – Fri 06 Nov, 12:15 PM",
+   "ref": "TC-0014"
+  },
+  {
+   "at": "2026-11-06 09:40:00",
+   "user": "Ritu Sharma",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.70.210",
+   "action": "Assignment",
+   "detail": "TC-0014: consultation for Harish Malhotra assigned to Dr. Neeraj Kapoor",
+   "ref": "TC-0014"
+  },
+  {
+   "at": "2026-11-06 09:19:47",
+   "user": "Deepa R",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.199.97",
+   "action": "Voucher",
+   "detail": "Issued CXR voucher VCH-26-0143 to Dinesh S",
+   "ref": "VCH-26-0143"
+  },
+  {
+   "at": "2026-11-06 08:40:20",
+   "user": "Divya (Lab Tech)",
+   "role": "Lab User",
+   "app": "Lab app",
+   "ip": "106.198.173.211",
+   "action": "Voucher",
+   "detail": "Scanned and used voucher VCH-26-0138 (TST)",
+   "ref": "VCH-26-0138"
+  },
+  {
+   "at": "2026-11-06 08:40:20",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Dinesh S (WhatsApp)",
+   "ref": "VCH-26-0139"
+  },
+  {
+   "at": "2026-11-05 19:57:21",
+   "user": "Dr. Prabhu",
+   "role": "Program User",
+   "app": "Web MIS",
+   "ip": "49.204.239.217",
+   "action": "Logout",
+   "detail": "Signed out",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-05 19:44:52",
+   "user": "Ritu Sharma",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.70.210",
+   "action": "Logout",
+   "detail": "Signed out",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-05 19:05:25",
+   "user": "Dr. Sadhana",
+   "role": "Super Admin",
+   "app": "Web MIS",
+   "ip": "49.204.145.185",
+   "action": "Logout",
+   "detail": "Signed out",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-05 18:18:54",
+   "user": "Dr. Hashita",
+   "role": "Program User",
+   "app": "Web MIS",
+   "ip": "49.204.127.131",
+   "action": "Logout",
+   "detail": "Signed out",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-05 17:31:23",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Result alert sent to coordinator Priya S and report to Arun M",
+   "ref": "VCH-26-0103"
+  },
+  {
+   "at": "2026-11-05 17:01:53",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Voucher",
+   "detail": "Issued IGRA voucher VCH-26-0137 to Anitha R",
+   "ref": "VCH-26-0137"
+  },
+  {
+   "at": "2026-11-05 16:52:56",
+   "user": "Dr. Prabhu",
+   "role": "Program User",
+   "app": "Web MIS",
+   "ip": "49.204.239.217",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-05 15:13:29",
+   "user": "Dr. Hashita",
+   "role": "Program User",
+   "app": "Web MIS",
+   "ip": "49.204.127.131",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-05 14:54:42",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Registration",
+   "detail": "Registered Anitha R (BEN-0019)",
+   "ref": "BEN-0019"
+  },
+  {
+   "at": "2026-11-05 14:14:22",
+   "user": "Ramesh (Lab Tech)",
+   "role": "Lab User",
+   "app": "Lab app",
+   "ip": "106.196.206.192",
+   "action": "Voucher",
+   "detail": "Scanned and used voucher VCH-26-0136 (CXR)",
+   "ref": "VCH-26-0136"
+  },
+  {
+   "at": "2026-11-05 14:14:22",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Anitha R (WhatsApp)",
+   "ref": "VCH-26-0137"
+  },
+  {
+   "at": "2026-11-05 14:14:22",
+   "user": "Deepa R",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.199.97",
+   "action": "Voucher",
+   "detail": "Issued TST voucher VCH-26-0138 to Chitra V",
+   "ref": "VCH-26-0138"
+  },
+  {
+   "at": "2026-11-05 13:35:55",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Voucher",
+   "detail": "Issued CXR voucher VCH-26-0135 to Anitha R",
+   "ref": "VCH-26-0135"
+  },
+  {
+   "at": "2026-11-05 13:05:25",
+   "user": "Ramesh (Lab Tech)",
+   "role": "Lab User",
+   "app": "Lab app",
+   "ip": "106.196.206.192",
+   "action": "Voucher",
+   "detail": "Scanned and used voucher VCH-26-0103 (CXR)",
+   "ref": "VCH-26-0103"
+  },
+  {
+   "at": "2026-11-05 12:06:18",
+   "user": "Deepa R",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.199.97",
+   "action": "Voucher",
+   "detail": "Issued CXR voucher VCH-26-0142 to Chitra V",
+   "ref": "VCH-26-0142"
+  },
+  {
+   "at": "2026-11-05 11:27:51",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Chitra V (WhatsApp)",
+   "ref": "VCH-26-0138"
+  },
+  {
+   "at": "2026-11-05 11:17:01",
+   "user": "Sanjay (Lab Tech)",
+   "role": "Lab User",
+   "app": "Lab app",
+   "ip": "106.196.51.107",
+   "action": "Voucher",
+   "detail": "Scanned and used voucher VCH-26-0127 (Cy-TB)",
+   "ref": "VCH-26-0127"
+  },
+  {
+   "at": "2026-11-05 10:48:24",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Anitha R (WhatsApp)",
+   "ref": "VCH-26-0135"
+  },
+  {
+   "at": "2026-11-05 10:18:54",
+   "user": "Ramesh (Lab Tech)",
+   "role": "Lab User",
+   "app": "Lab app",
+   "ip": "106.196.206.192",
+   "action": "Lab result",
+   "detail": "Submitted CXR result for Arun M",
+   "ref": "VCH-26-0103"
+  },
+  {
+   "at": "2026-11-05 09:45:55",
+   "user": "Dr. Hashita",
+   "role": "Program User",
+   "app": "Web MIS",
+   "ip": "49.204.127.131",
+   "action": "Call",
+   "detail": "Called Ramasamy P – Connected (recorded)",
+   "ref": "CL-0036"
+  },
+  {
+   "at": "2026-11-05 09:39:27",
+   "user": "Ritu Sharma",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.70.210",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-05 09:39:27",
+   "user": "Divya (Lab Tech)",
+   "role": "Lab User",
+   "app": "Lab app",
+   "ip": "106.198.173.211",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP (Android)",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-05 09:39:27",
+   "user": "Dr. Sadhana",
+   "role": "Super Admin",
+   "app": "Web MIS",
+   "ip": "49.204.145.185",
+   "action": "Assignment",
+   "detail": "Assigned Priya S as TB care coordinator for Anna Nagar Chest & Diabetes Clinic",
+   "ref": "F01"
+  },
+  {
+   "at": "2026-11-05 09:19:47",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Chitra V (WhatsApp)",
+   "ref": "VCH-26-0142"
+  },
+  {
+   "at": "2026-11-05 08:20:40",
+   "user": "Deepa R",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.199.97",
+   "action": "Registration",
+   "detail": "Registered Chitra V (BEN-0021)",
+   "ref": "BEN-0021"
+  },
+  {
+   "at": "2026-11-05 08:00:00",
+   "user": "Dr. Sadhana",
+   "role": "Super Admin",
+   "app": "Web MIS",
+   "ip": "49.204.145.185",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-04 19:44:52",
+   "user": "Ritu Sharma",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.70.210",
+   "action": "Logout",
+   "detail": "Signed out",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-04 19:31:23",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Logout",
+   "detail": "Signed out",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-04 19:05:25",
+   "user": "Dr. Sadhana",
+   "role": "Super Admin",
+   "app": "Web MIS",
+   "ip": "49.204.145.185",
+   "action": "Logout",
+   "detail": "Signed out",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-04 17:31:23",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Selvi K (WhatsApp)",
+   "ref": "VCH-26-0106"
+  },
+  {
+   "at": "2026-11-04 17:15:06",
+   "user": "Ritu Sharma",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.70.210",
+   "action": "Call",
+   "detail": "Called Sunita Yadav – Call back requested (recorded)",
+   "ref": "CL-0035"
+  },
+  {
+   "at": "2026-11-04 17:01:53",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Balu K (WhatsApp)",
+   "ref": "VCH-26-0136"
+  },
+  {
+   "at": "2026-11-04 16:52:56",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Arun M (WhatsApp)",
+   "ref": "VCH-26-0103"
+  },
+  {
+   "at": "2026-11-04 16:52:56",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Voucher",
+   "detail": "Issued IGRA voucher VCH-26-0104 to Arun M",
+   "ref": "VCH-26-0104"
+  },
+  {
+   "at": "2026-11-04 15:53:49",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Voucher",
+   "detail": "Issued IGRA voucher VCH-26-0141 to Balu K",
+   "ref": "VCH-26-0141"
+  },
+  {
+   "at": "2026-11-04 15:43:59",
+   "user": "Lab user",
+   "role": "Program User",
+   "app": "Lab app",
+   "ip": "106.197.107.249",
+   "action": "Lab result",
+   "detail": "Submitted CXR result for Neha Gupta",
+   "ref": "VCH-26-0128"
+  },
+  {
+   "at": "2026-11-04 15:13:29",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Registration",
+   "detail": "Registered Arun M (BEN-0002)",
+   "ref": "BEN-0002"
+  },
+  {
+   "at": "2026-11-04 13:05:25",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Arun M (WhatsApp)",
+   "ref": "VCH-26-0104"
+  },
+  {
+   "at": "2026-11-04 13:05:25",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Voucher",
+   "detail": "Issued CXR voucher VCH-26-0105 to Selvi K",
+   "ref": "VCH-26-0105"
+  },
+  {
+   "at": "2026-11-04 12:56:28",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Result alert sent to coordinator Aman Verma and report to Neha Gupta",
+   "ref": "VCH-26-0128"
+  },
+  {
+   "at": "2026-11-04 12:26:58",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-04 12:26:58",
+   "user": "Ramesh (Lab Tech)",
+   "role": "Lab User",
+   "app": "Lab app",
+   "ip": "106.196.206.192",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP (Android)",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-04 12:26:58",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Registration",
+   "detail": "Registered Selvi K (BEN-0003)",
+   "ref": "BEN-0003"
+  },
+  {
+   "at": "2026-11-04 12:06:18",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Balu K (WhatsApp)",
+   "ref": "VCH-26-0141"
+  },
+  {
+   "at": "2026-11-04 11:07:11",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Registration",
+   "detail": "Registered Balu K (BEN-0020)",
+   "ref": "BEN-0020"
+  },
+  {
+   "at": "2026-11-04 10:48:24",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Voucher",
+   "detail": "Issued CXR voucher VCH-26-0136 to Balu K",
+   "ref": "VCH-26-0136"
+  },
+  {
+   "at": "2026-11-04 10:18:54",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Selvi K (WhatsApp)",
+   "ref": "VCH-26-0105"
+  },
+  {
+   "at": "2026-11-04 10:18:54",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Voucher",
+   "detail": "Issued IGRA voucher VCH-26-0106 to Selvi K",
+   "ref": "VCH-26-0106"
+  },
+  {
+   "at": "2026-11-04 09:39:27",
+   "user": "Ritu Sharma",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.70.210",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-04 09:39:27",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Voucher",
+   "detail": "Issued CXR voucher VCH-26-0103 to Arun M",
+   "ref": "VCH-26-0103"
+  },
+  {
+   "at": "2026-11-04 08:30:30",
+   "user": "Lab user",
+   "role": "Program User",
+   "app": "Lab app",
+   "ip": "106.197.107.249",
+   "action": "Voucher",
+   "detail": "Scanned and used voucher VCH-26-0128 (CXR)",
+   "ref": "VCH-26-0128"
+  },
+  {
+   "at": "2026-11-04 08:00:00",
+   "user": "Dr. Sadhana",
+   "role": "Super Admin",
+   "app": "Web MIS",
+   "ip": "49.204.145.185",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-03 19:57:21",
+   "user": "Dr. Prabhu",
+   "role": "Program User",
+   "app": "Web MIS",
+   "ip": "49.204.239.217",
+   "action": "Logout",
+   "detail": "Signed out",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-03 19:31:23",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Logout",
+   "detail": "Signed out",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-03 18:18:54",
+   "user": "Dr. Hashita",
+   "role": "Program User",
+   "app": "Web MIS",
+   "ip": "49.204.127.131",
+   "action": "Logout",
+   "detail": "Signed out",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-03 17:51:03",
+   "user": "Aman Verma",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.177.31",
+   "action": "Voucher",
+   "detail": "Issued Cy-TB voucher VCH-26-0127 to Neha Gupta",
+   "ref": "VCH-26-0127"
+  },
+  {
+   "at": "2026-11-03 16:52:56",
+   "user": "Dr. Prabhu",
+   "role": "Program User",
+   "app": "Web MIS",
+   "ip": "49.204.239.217",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-03 16:42:06",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Jayalakshmi P (WhatsApp)",
+   "ref": "VCH-26-0153"
+  },
+  {
+   "at": "2026-11-03 16:42:06",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Voucher",
+   "detail": "Issued Cy-TB voucher VCH-26-0154 to Jayalakshmi P",
+   "ref": "VCH-26-0154"
+  },
+  {
+   "at": "2026-11-03 16:02:46",
+   "user": "Aman Verma",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.177.31",
+   "action": "Registration",
+   "detail": "Registered Neha Gupta (BEN-0015)",
+   "ref": "BEN-0015"
+  },
+  {
+   "at": "2026-11-03 15:13:29",
+   "user": "Dr. Hashita",
+   "role": "Program User",
+   "app": "Web MIS",
+   "ip": "49.204.127.131",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-03 14:54:42",
+   "user": "Vignesh M",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.227.181",
+   "action": "Voucher",
+   "detail": "Issued IGRA voucher VCH-26-0117 to Revathi S",
+   "ref": "VCH-26-0117"
+  },
+  {
+   "at": "2026-11-03 14:04:32",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Neha Gupta (WhatsApp)",
+   "ref": "VCH-26-0127"
+  },
+  {
+   "at": "2026-11-03 14:04:32",
+   "user": "Aman Verma",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.177.31",
+   "action": "Voucher",
+   "detail": "Issued CXR voucher VCH-26-0128 to Neha Gupta",
+   "ref": "VCH-26-0128"
+  },
+  {
+   "at": "2026-11-03 13:55:35",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Jayalakshmi P (WhatsApp)",
+   "ref": "VCH-26-0154"
+  },
+  {
+   "at": "2026-11-03 12:26:58",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-03 12:26:58",
+   "user": "REACH IT Admin",
+   "role": "Super Admin",
+   "app": "Web MIS",
+   "ip": "49.204.200.100",
+   "action": "Settings",
+   "detail": "Changed voucher validity from 10 to 15 days",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-03 12:16:08",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Voucher",
+   "detail": "Issued CXR voucher VCH-26-0152 to Jayalakshmi P",
+   "ref": "VCH-26-0152"
+  },
+  {
+   "at": "2026-11-03 12:06:18",
+   "user": "Divya (Lab Tech)",
+   "role": "Lab User",
+   "app": "Lab app",
+   "ip": "106.198.173.211",
+   "action": "Voucher",
+   "detail": "Scanned and used voucher VCH-26-0140 (IGRA)",
+   "ref": "VCH-26-0140"
+  },
+  {
+   "at": "2026-11-03 11:17:01",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Neha Gupta (WhatsApp)",
+   "ref": "VCH-26-0128"
+  },
+  {
+   "at": "2026-11-03 11:07:11",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Revathi S (WhatsApp)",
+   "ref": "VCH-26-0117"
+  },
+  {
+   "at": "2026-11-03 10:38:34",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Registration",
+   "detail": "Registered Jayalakshmi P (BEN-0027)",
+   "ref": "BEN-0027"
+  },
+  {
+   "at": "2026-11-03 09:39:27",
+   "user": "Divya (Lab Tech)",
+   "role": "Lab User",
+   "app": "Lab app",
+   "ip": "106.198.173.211",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP (Android)",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-03 09:29:37",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Jayalakshmi P (WhatsApp)",
+   "ref": "VCH-26-0152"
+  },
+  {
+   "at": "2026-11-03 09:29:37",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Voucher",
+   "detail": "Issued IGRA voucher VCH-26-0153 to Jayalakshmi P",
+   "ref": "VCH-26-0153"
+  },
+  {
+   "at": "2026-11-02 19:57:21",
+   "user": "Dr. Prabhu",
+   "role": "Program User",
+   "app": "Web MIS",
+   "ip": "49.204.239.217",
+   "action": "Logout",
+   "detail": "Signed out",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-02 19:44:52",
+   "user": "Ritu Sharma",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.70.210",
+   "action": "Logout",
+   "detail": "Signed out",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-02 19:05:25",
+   "user": "Dr. Sadhana",
+   "role": "Super Admin",
+   "app": "Web MIS",
+   "ip": "49.204.145.185",
+   "action": "Logout",
+   "detail": "Signed out",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-02 18:18:54",
+   "user": "Dr. Hashita",
+   "role": "Program User",
+   "app": "Web MIS",
+   "ip": "49.204.127.131",
+   "action": "Logout",
+   "detail": "Signed out",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-02 17:21:33",
+   "user": "Deepa R",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.199.97",
+   "action": "Voucher",
+   "detail": "Issued CXR voucher VCH-26-0157 to Latha D",
+   "ref": "VCH-26-0157"
+  },
+  {
+   "at": "2026-11-02 16:52:56",
+   "user": "Dr. Prabhu",
+   "role": "Program User",
+   "app": "Web MIS",
+   "ip": "49.204.239.217",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-02 15:43:59",
+   "user": "Lab user",
+   "role": "Program User",
+   "app": "Lab app",
+   "ip": "106.197.107.249",
+   "action": "Voucher",
+   "detail": "Scanned and used voucher VCH-26-0129 (CXR)",
+   "ref": "VCH-26-0129"
+  },
+  {
+   "at": "2026-11-02 15:13:29",
+   "user": "Dr. Hashita",
+   "role": "Program User",
+   "app": "Web MIS",
+   "ip": "49.204.127.131",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-02 15:13:29",
+   "user": "Dr. Sadhana",
+   "role": "Super Admin",
+   "app": "Web MIS",
+   "ip": "49.204.145.185",
+   "action": "User management",
+   "detail": "Invited Sanjay (Lab Tech) – South Delhi Path Labs",
+   "ref": "U11"
+  },
+  {
+   "at": "2026-11-02 14:34:02",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Latha D (WhatsApp)",
+   "ref": "VCH-26-0157"
+  },
+  {
+   "at": "2026-11-02 14:34:02",
+   "user": "Deepa R",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.199.97",
+   "action": "Voucher",
+   "detail": "Issued TST voucher VCH-26-0158 to Latha D",
+   "ref": "VCH-26-0158"
+  },
+  {
+   "at": "2026-11-02 14:04:32",
+   "user": "Deepa R",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.199.97",
+   "action": "Registration",
+   "detail": "Registered Latha D (BEN-0029)",
+   "ref": "BEN-0029"
+  },
+  {
+   "at": "2026-11-02 12:56:28",
+   "user": "Lab user",
+   "role": "Program User",
+   "app": "Lab app",
+   "ip": "106.197.107.249",
+   "action": "Lab result",
+   "detail": "Submitted CXR result for Pooja Sharma",
+   "ref": "VCH-26-0129"
+  },
+  {
+   "at": "2026-11-02 12:26:58",
+   "user": "Ramesh (Lab Tech)",
+   "role": "Lab User",
+   "app": "Lab app",
+   "ip": "106.196.206.192",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP (Android)",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-02 11:47:31",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Latha D (WhatsApp)",
+   "ref": "VCH-26-0158"
+  },
+  {
+   "at": "2026-11-02 09:39:27",
+   "user": "Ritu Sharma",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.70.210",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-02 09:09:57",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Result alert sent to coordinator Pooja Rawat and report to Pooja Sharma",
+   "ref": "VCH-26-0129"
+  },
+  {
+   "at": "2026-11-02 08:00:00",
+   "user": "Dr. Sadhana",
+   "role": "Super Admin",
+   "app": "Web MIS",
+   "ip": "49.204.145.185",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-01 19:44:52",
+   "user": "Ritu Sharma",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.70.210",
+   "action": "Logout",
+   "detail": "Signed out",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-01 19:31:23",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Logout",
+   "detail": "Signed out",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-01 19:05:25",
+   "user": "Dr. Sadhana",
+   "role": "Super Admin",
+   "app": "Web MIS",
+   "ip": "49.204.145.185",
+   "action": "Logout",
+   "detail": "Signed out",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-01 16:32:16",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Voucher",
+   "detail": "Issued CXR voucher VCH-26-0144 to Esther J",
+   "ref": "VCH-26-0144"
+  },
+  {
+   "at": "2026-11-01 15:53:49",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Esther J (WhatsApp)",
+   "ref": "VCH-26-0140"
+  },
+  {
+   "at": "2026-11-01 15:43:59",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Pooja Sharma (SMS)",
+   "ref": "VCH-26-0130"
+  },
+  {
+   "at": "2026-11-01 13:45:45",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Esther J (WhatsApp)",
+   "ref": "VCH-26-0144"
+  },
+  {
+   "at": "2026-11-01 12:46:38",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Registration",
+   "detail": "Registered Esther J (BEN-0023)",
+   "ref": "BEN-0023"
+  },
+  {
+   "at": "2026-11-01 12:26:58",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-01 11:17:01",
+   "user": "Pooja Rawat",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.193.79",
+   "action": "Voucher",
+   "detail": "Issued CXR voucher VCH-26-0129 to Pooja Sharma",
+   "ref": "VCH-26-0129"
+  },
+  {
+   "at": "2026-11-01 10:28:44",
+   "user": "Pooja Rawat",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.193.79",
+   "action": "Registration",
+   "detail": "Registered Pooja Sharma (BEN-0017)",
+   "ref": "BEN-0017"
+  },
+  {
+   "at": "2026-11-01 09:39:27",
+   "user": "Ritu Sharma",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.70.210",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-01 09:39:27",
+   "user": "Divya (Lab Tech)",
+   "role": "Lab User",
+   "app": "Lab app",
+   "ip": "106.198.173.211",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP (Android)",
+   "ref": ""
+  },
+  {
+   "at": "2026-11-01 08:40:20",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Voucher",
+   "detail": "Issued IGRA voucher VCH-26-0140 to Esther J",
+   "ref": "VCH-26-0140"
+  },
+  {
+   "at": "2026-11-01 08:30:30",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Pooja Sharma (SMS)",
+   "ref": "VCH-26-0129"
+  },
+  {
+   "at": "2026-11-01 08:30:30",
+   "user": "Pooja Rawat",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.193.79",
+   "action": "Voucher",
+   "detail": "Issued IGRA voucher VCH-26-0130 to Pooja Sharma",
+   "ref": "VCH-26-0130"
+  },
+  {
+   "at": "2026-11-01 08:00:00",
+   "user": "Dr. Sadhana",
+   "role": "Super Admin",
+   "app": "Web MIS",
+   "ip": "49.204.145.185",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP",
+   "ref": ""
+  },
+  {
+   "at": "2026-10-31 19:57:21",
+   "user": "Dr. Prabhu",
+   "role": "Program User",
+   "app": "Web MIS",
+   "ip": "49.204.239.217",
+   "action": "Logout",
+   "detail": "Signed out",
+   "ref": ""
+  },
+  {
+   "at": "2026-10-31 19:31:23",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Logout",
+   "detail": "Signed out",
+   "ref": ""
+  },
+  {
+   "at": "2026-10-31 18:18:54",
+   "user": "Dr. Hashita",
+   "role": "Program User",
+   "app": "Web MIS",
+   "ip": "49.204.127.131",
+   "action": "Logout",
+   "detail": "Signed out",
+   "ref": ""
+  },
+  {
+   "at": "2026-10-31 16:52:56",
+   "user": "Dr. Prabhu",
+   "role": "Program User",
+   "app": "Web MIS",
+   "ip": "49.204.239.217",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP",
+   "ref": ""
+  },
+  {
+   "at": "2026-10-31 15:13:29",
+   "user": "Dr. Hashita",
+   "role": "Program User",
+   "app": "Web MIS",
+   "ip": "49.204.127.131",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP",
+   "ref": ""
+  },
+  {
+   "at": "2026-10-31 13:35:55",
+   "user": "Sanjay (Lab Tech)",
+   "role": "Lab User",
+   "app": "Lab app",
+   "ip": "106.196.51.107",
+   "action": "Lab result",
+   "detail": "Submitted TST result for Vikram Singh",
+   "ref": "VCH-26-0132"
+  },
+  {
+   "at": "2026-10-31 12:26:58",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP",
+   "ref": ""
+  },
+  {
+   "at": "2026-10-31 12:26:58",
+   "user": "Ramesh (Lab Tech)",
+   "role": "Lab User",
+   "app": "Lab app",
+   "ip": "106.196.206.192",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP (Android)",
+   "ref": ""
+  },
+  {
+   "at": "2026-10-31 10:48:24",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Result alert sent to coordinator Aman Verma and report to Vikram Singh",
+   "ref": "VCH-26-0132"
+  },
+  {
+   "at": "2026-10-30 19:57:21",
+   "user": "Dr. Prabhu",
+   "role": "Program User",
+   "app": "Web MIS",
+   "ip": "49.204.239.217",
+   "action": "Logout",
+   "detail": "Signed out",
+   "ref": ""
+  },
+  {
+   "at": "2026-10-30 19:44:52",
+   "user": "Ritu Sharma",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.70.210",
+   "action": "Logout",
+   "detail": "Signed out",
+   "ref": ""
+  },
+  {
+   "at": "2026-10-30 19:05:25",
+   "user": "Dr. Sadhana",
+   "role": "Super Admin",
+   "app": "Web MIS",
+   "ip": "49.204.145.185",
+   "action": "Logout",
+   "detail": "Signed out",
+   "ref": ""
+  },
+  {
+   "at": "2026-10-30 18:18:54",
+   "user": "Dr. Hashita",
+   "role": "Program User",
+   "app": "Web MIS",
+   "ip": "49.204.127.131",
+   "action": "Logout",
+   "detail": "Signed out",
+   "ref": ""
+  },
+  {
+   "at": "2026-10-30 16:52:56",
+   "user": "Dr. Prabhu",
+   "role": "Program User",
+   "app": "Web MIS",
+   "ip": "49.204.239.217",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP",
+   "ref": ""
+  },
+  {
+   "at": "2026-10-30 15:13:29",
+   "user": "Dr. Hashita",
+   "role": "Program User",
+   "app": "Web MIS",
+   "ip": "49.204.127.131",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP",
+   "ref": ""
+  },
+  {
+   "at": "2026-10-30 09:39:27",
+   "user": "Ritu Sharma",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.70.210",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP",
+   "ref": ""
+  },
+  {
+   "at": "2026-10-30 09:39:27",
+   "user": "Divya (Lab Tech)",
+   "role": "Lab User",
+   "app": "Lab app",
+   "ip": "106.198.173.211",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP (Android)",
+   "ref": ""
+  },
+  {
+   "at": "2026-10-30 08:00:00",
+   "user": "Dr. Sadhana",
+   "role": "Super Admin",
+   "app": "Web MIS",
+   "ip": "49.204.145.185",
+   "action": "Login",
+   "detail": "Signed in with mobile OTP",
+   "ref": ""
+  },
+  {
+   "at": "2026-10-28 16:22:26",
+   "user": "Lab user",
+   "role": "Program User",
+   "app": "Lab app",
+   "ip": "106.197.107.249",
+   "action": "Lab result",
+   "detail": "Submitted CXR result for Vikram Singh",
+   "ref": "VCH-26-0131"
+  },
+  {
+   "at": "2026-10-28 16:22:26",
+   "user": "Sanjay (Lab Tech)",
+   "role": "Lab User",
+   "app": "Lab app",
+   "ip": "106.196.51.107",
+   "action": "Voucher",
+   "detail": "Scanned and used voucher VCH-26-0132 (TST)",
+   "ref": "VCH-26-0132"
+  },
+  {
+   "at": "2026-10-28 13:35:55",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Result alert sent to coordinator Aman Verma and report to Vikram Singh",
+   "ref": "VCH-26-0131"
+  },
+  {
+   "at": "2026-10-28 09:09:57",
+   "user": "Lab user",
+   "role": "Program User",
+   "app": "Lab app",
+   "ip": "106.197.107.249",
+   "action": "Voucher",
+   "detail": "Scanned and used voucher VCH-26-0131 (CXR)",
+   "ref": "VCH-26-0131"
+  },
+  {
+   "at": "2026-10-27 17:41:13",
+   "user": "Aman Verma",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.177.31",
+   "action": "Registration",
+   "detail": "Registered Vikram Singh (BEN-0018)",
+   "ref": "BEN-0018"
+  },
+  {
+   "at": "2026-10-27 15:43:59",
+   "user": "Aman Verma",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.177.31",
+   "action": "Voucher",
+   "detail": "Issued CXR voucher VCH-26-0131 to Vikram Singh",
+   "ref": "VCH-26-0131"
+  },
+  {
+   "at": "2026-10-27 12:56:28",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Vikram Singh (WhatsApp)",
+   "ref": "VCH-26-0131"
+  },
+  {
+   "at": "2026-10-27 12:56:28",
+   "user": "Aman Verma",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.177.31",
+   "action": "Voucher",
+   "detail": "Issued TST voucher VCH-26-0132 to Vikram Singh",
+   "ref": "VCH-26-0132"
+  },
+  {
+   "at": "2026-10-27 09:09:57",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Vikram Singh (WhatsApp)",
+   "ref": "VCH-26-0132"
+  },
+  {
+   "at": "2026-10-25 16:52:56",
+   "user": "Dr. Neeraj Kapoor",
+   "role": "Doctor",
+   "app": "Web MIS",
+   "ip": "103.87.187.61",
+   "action": "TPT",
+   "detail": "Started 3HP for Sunita Yadav",
+   "ref": "BEN-0011"
+  },
+  {
+   "at": "2026-10-25 13:05:25",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "TPT start message and dose reminders scheduled for Sunita Yadav",
+   "ref": "BEN-0011"
+  },
+  {
+   "at": "2026-10-22 16:12:36",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Result alert sent to coordinator Ritu Sharma and report to Sunita Yadav",
+   "ref": "VCH-26-0120"
+  },
+  {
+   "at": "2026-10-22 15:13:29",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "TPT start message and dose reminders scheduled for Kavitha M",
+   "ref": "BEN-0001"
+  },
+  {
+   "at": "2026-10-22 13:25:05",
+   "user": "Sanjay (Lab Tech)",
+   "role": "Lab User",
+   "app": "Lab app",
+   "ip": "106.196.51.107",
+   "action": "Lab result",
+   "detail": "Submitted IGRA result for Rohit Yadav",
+   "ref": "VCH-26-0122"
+  },
+  {
+   "at": "2026-10-22 10:38:34",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Result alert sent to coordinator Ritu Sharma and report to Rohit Yadav",
+   "ref": "VCH-26-0122"
+  },
+  {
+   "at": "2026-10-22 09:59:07",
+   "user": "Sanjay (Lab Tech)",
+   "role": "Lab User",
+   "app": "Lab app",
+   "ip": "106.196.51.107",
+   "action": "Lab result",
+   "detail": "Submitted IGRA result for Sunita Yadav",
+   "ref": "VCH-26-0120"
+  },
+  {
+   "at": "2026-10-22 08:00:00",
+   "user": "Dr. Priya Raman",
+   "role": "Doctor",
+   "app": "Web MIS",
+   "ip": "49.204.2.6",
+   "action": "TPT",
+   "detail": "Started 3HP for Kavitha M",
+   "ref": "BEN-0001"
+  },
+  {
+   "at": "2026-10-21 11:14:50",
+   "user": "Dr. Priya Raman",
+   "role": "Doctor",
+   "app": "Web MIS",
+   "ip": "49.204.2.6",
+   "action": "Teleconsultation",
+   "detail": "TC-0012: e-Prescription RX-0012 signed",
+   "ref": "TC-0012"
+  },
+  {
+   "at": "2026-10-21 11:14:07",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "TC-0012: e-Prescription PDF sent to Kavitha M on WhatsApp",
+   "ref": "TC-0012"
+  },
+  {
+   "at": "2026-10-21 11:12:33",
+   "user": "Dr. Priya Raman",
+   "role": "Doctor",
+   "app": "Web MIS",
+   "ip": "49.204.2.6",
+   "action": "Teleconsultation",
+   "detail": "TC-0012: Marked completed with summary",
+   "ref": "TC-0012"
+  },
+  {
+   "at": "2026-10-21 11:01:16",
+   "user": "System",
+   "role": "System",
+   "app": "System",
+   "ip": "10.10.0.5 (server)",
+   "action": "Teleconsultation",
+   "detail": "TC-0012: Both joined · call lasted 9 min",
+   "ref": "TC-0012"
+  },
+  {
+   "at": "2026-10-21 10:45:59",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "TC-0012: 15-minute reminder sent to both",
+   "ref": "TC-0012"
+  },
+  {
+   "at": "2026-10-20 17:41:13",
+   "user": "Lab user",
+   "role": "Program User",
+   "app": "Lab app",
+   "ip": "106.197.107.249",
+   "action": "Voucher",
+   "detail": "Scanned and used voucher VCH-26-0115 (CXR)",
+   "ref": "VCH-26-0115"
+  },
+  {
+   "at": "2026-10-20 16:12:36",
+   "user": "Lab user",
+   "role": "Program User",
+   "app": "Lab app",
+   "ip": "106.197.107.249",
+   "action": "Lab result",
+   "detail": "Submitted CXR result for Rohit Yadav",
+   "ref": "VCH-26-0121"
+  },
+  {
+   "at": "2026-10-20 16:12:36",
+   "user": "Sanjay (Lab Tech)",
+   "role": "Lab User",
+   "app": "Lab app",
+   "ip": "106.196.51.107",
+   "action": "Voucher",
+   "detail": "Scanned and used voucher VCH-26-0122 (IGRA)",
+   "ref": "VCH-26-0122"
+  },
+  {
+   "at": "2026-10-20 15:33:09",
+   "user": "Lab user",
+   "role": "Program User",
+   "app": "Lab app",
+   "ip": "106.197.107.249",
+   "action": "Voucher",
+   "detail": "Scanned and used voucher VCH-26-0119 (CXR)",
+   "ref": "VCH-26-0119"
+  },
+  {
+   "at": "2026-10-20 14:54:42",
+   "user": "Lab user",
+   "role": "Program User",
+   "app": "Lab app",
+   "ip": "106.197.107.249",
+   "action": "Lab result",
+   "detail": "Submitted CXR result for Senthil V",
+   "ref": "VCH-26-0115"
+  },
+  {
+   "at": "2026-10-20 13:25:05",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Result alert sent to coordinator Ritu Sharma and report to Rohit Yadav",
+   "ref": "VCH-26-0121"
+  },
+  {
+   "at": "2026-10-20 12:46:38",
+   "user": "Lab user",
+   "role": "Program User",
+   "app": "Lab app",
+   "ip": "106.197.107.249",
+   "action": "Lab result",
+   "detail": "Submitted CXR result for Sunita Yadav",
+   "ref": "VCH-26-0119"
+  },
+  {
+   "at": "2026-10-20 12:46:38",
+   "user": "Sanjay (Lab Tech)",
+   "role": "Lab User",
+   "app": "Lab app",
+   "ip": "106.196.51.107",
+   "action": "Voucher",
+   "detail": "Scanned and used voucher VCH-26-0120 (IGRA)",
+   "ref": "VCH-26-0120"
+  },
+  {
+   "at": "2026-10-20 12:15:42",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "TC-0012: Meet link sent to Kavitha M and Dr. Priya Raman",
+   "ref": "TC-0012"
+  },
+  {
+   "at": "2026-10-20 12:15:25",
+   "user": "System",
+   "role": "System",
+   "app": "System",
+   "ip": "10.10.0.5 (server)",
+   "action": "Teleconsultation",
+   "detail": "TC-0012: Google Meet link created and added to the doctor's calendar",
+   "ref": "TC-0012"
+  },
+  {
+   "at": "2026-10-20 12:15:08",
+   "user": "Kavitha M",
+   "role": "Program User",
+   "app": "Web MIS",
+   "ip": "49.204.204.112",
+   "action": "Alert sent",
+   "detail": "TC-0012: Beneficiary chose Wed 21 Oct, 11:00 AM",
+   "ref": "TC-0012"
+  },
+  {
+   "at": "2026-10-20 11:07:11",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Result alert sent to coordinator Muthu K and report to Senthil V",
+   "ref": "VCH-26-0115"
+  },
+  {
+   "at": "2026-10-20 10:40:51",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "TC-0012: Time options sent to Kavitha M on WhatsApp",
+   "ref": "TC-0012"
+  },
+  {
+   "at": "2026-10-20 10:40:34",
+   "user": "Dr. Priya Raman",
+   "role": "Doctor",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "TC-0012: Doctor shared 3 times on WhatsApp",
+   "ref": "TC-0012"
+  },
+  {
+   "at": "2026-10-20 10:05:17",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "TC-0012: WhatsApp sent to Dr. Priya Raman asking for available times",
+   "ref": "TC-0012"
+  },
+  {
+   "at": "2026-10-20 10:05:00",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Assignment",
+   "detail": "TC-0012: consultation for Kavitha M assigned to Dr. Priya Raman",
+   "ref": "TC-0012"
+  },
+  {
+   "at": "2026-10-20 09:59:07",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Result alert sent to coordinator Ritu Sharma and report to Sunita Yadav",
+   "ref": "VCH-26-0119"
+  },
+  {
+   "at": "2026-10-20 09:59:07",
+   "user": "Lab user",
+   "role": "Program User",
+   "app": "Lab app",
+   "ip": "106.197.107.249",
+   "action": "Voucher",
+   "detail": "Scanned and used voucher VCH-26-0121 (CXR)",
+   "ref": "VCH-26-0121"
+  },
+  {
+   "at": "2026-10-19 17:31:23",
+   "user": "Muthu K",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.195.85",
+   "action": "Registration",
+   "detail": "Registered Senthil V (BEN-0008)",
+   "ref": "BEN-0008"
+  },
+  {
+   "at": "2026-10-19 15:33:09",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Sunita Yadav (WhatsApp)",
+   "ref": "VCH-26-0120"
+  },
+  {
+   "at": "2026-10-19 15:33:09",
+   "user": "Ritu Sharma",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.70.210",
+   "action": "Voucher",
+   "detail": "Issued CXR voucher VCH-26-0121 to Rohit Yadav",
+   "ref": "VCH-26-0121"
+  },
+  {
+   "at": "2026-10-19 15:23:19",
+   "user": "Ritu Sharma",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.70.210",
+   "action": "Registration",
+   "detail": "Registered Rohit Yadav (BEN-0012)",
+   "ref": "BEN-0012"
+  },
+  {
+   "at": "2026-10-19 13:15:15",
+   "user": "Muthu K",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.195.85",
+   "action": "Voucher",
+   "detail": "Issued CXR voucher VCH-26-0115 to Senthil V",
+   "ref": "VCH-26-0115"
+  },
+  {
+   "at": "2026-10-19 12:46:38",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Rohit Yadav (WhatsApp)",
+   "ref": "VCH-26-0121"
+  },
+  {
+   "at": "2026-10-19 12:46:38",
+   "user": "Ritu Sharma",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.70.210",
+   "action": "Voucher",
+   "detail": "Issued IGRA voucher VCH-26-0122 to Rohit Yadav",
+   "ref": "VCH-26-0122"
+  },
+  {
+   "at": "2026-10-19 11:07:11",
+   "user": "Ritu Sharma",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.70.210",
+   "action": "Voucher",
+   "detail": "Issued CXR voucher VCH-26-0119 to Sunita Yadav",
+   "ref": "VCH-26-0119"
+  },
+  {
+   "at": "2026-10-19 10:28:44",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Senthil V (WhatsApp)",
+   "ref": "VCH-26-0115"
+  },
+  {
+   "at": "2026-10-19 09:59:07",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Rohit Yadav (WhatsApp)",
+   "ref": "VCH-26-0122"
+  },
+  {
+   "at": "2026-10-19 08:20:40",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Sunita Yadav (WhatsApp)",
+   "ref": "VCH-26-0119"
+  },
+  {
+   "at": "2026-10-19 08:20:40",
+   "user": "Ritu Sharma",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.70.210",
+   "action": "Voucher",
+   "detail": "Issued IGRA voucher VCH-26-0120 to Sunita Yadav",
+   "ref": "VCH-26-0120"
+  },
+  {
+   "at": "2026-10-19 08:10:50",
+   "user": "Ritu Sharma",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.70.210",
+   "action": "Registration",
+   "detail": "Registered Sunita Yadav (BEN-0011)",
+   "ref": "BEN-0011"
+  },
+  {
+   "at": "2026-10-17 13:05:25",
+   "user": "Divya (Lab Tech)",
+   "role": "Lab User",
+   "app": "Lab app",
+   "ip": "106.198.173.211",
+   "action": "Lab result",
+   "detail": "Submitted IGRA result for Kavitha M",
+   "ref": "VCH-26-0102"
+  },
+  {
+   "at": "2026-10-17 10:18:54",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Result alert sent to coordinator Priya S and report to Kavitha M",
+   "ref": "VCH-26-0102"
+  },
+  {
+   "at": "2026-10-16 15:33:09",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Result alert sent to coordinator Vignesh M and report to Revathi S",
+   "ref": "VCH-26-0118"
+  },
+  {
+   "at": "2026-10-16 11:07:11",
+   "user": "Lab user",
+   "role": "Program User",
+   "app": "Lab app",
+   "ip": "106.197.107.249",
+   "action": "Voucher",
+   "detail": "Scanned and used voucher VCH-26-0118 (CXR)",
+   "ref": "VCH-26-0118"
+  },
+  {
+   "at": "2026-10-16 08:20:40",
+   "user": "Lab user",
+   "role": "Program User",
+   "app": "Lab app",
+   "ip": "106.197.107.249",
+   "action": "Lab result",
+   "detail": "Submitted CXR result for Revathi S",
+   "ref": "VCH-26-0118"
+  },
+  {
+   "at": "2026-10-15 17:41:13",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Revathi S (WhatsApp)",
+   "ref": "VCH-26-0116"
+  },
+  {
+   "at": "2026-10-15 17:41:13",
+   "user": "Vignesh M",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.227.181",
+   "action": "Voucher",
+   "detail": "Issued CXR voucher VCH-26-0118 to Revathi S",
+   "ref": "VCH-26-0118"
+  },
+  {
+   "at": "2026-10-15 16:52:56",
+   "user": "Ramesh (Lab Tech)",
+   "role": "Lab User",
+   "app": "Lab app",
+   "ip": "106.196.206.192",
+   "action": "Lab result",
+   "detail": "Submitted CXR result for Kavitha M",
+   "ref": "VCH-26-0101"
+  },
+  {
+   "at": "2026-10-15 16:52:56",
+   "user": "Divya (Lab Tech)",
+   "role": "Lab User",
+   "app": "Lab app",
+   "ip": "106.198.173.211",
+   "action": "Voucher",
+   "detail": "Scanned and used voucher VCH-26-0102 (IGRA)",
+   "ref": "VCH-26-0102"
+  },
+  {
+   "at": "2026-10-15 14:54:42",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Revathi S (WhatsApp)",
+   "ref": "VCH-26-0118"
+  },
+  {
+   "at": "2026-10-15 14:44:52",
+   "user": "Vignesh M",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.227.181",
+   "action": "Registration",
+   "detail": "Registered Revathi S (BEN-0009)",
+   "ref": "BEN-0009"
+  },
+  {
+   "at": "2026-10-15 13:05:25",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Result alert sent to coordinator Priya S and report to Kavitha M",
+   "ref": "VCH-26-0101"
+  },
+  {
+   "at": "2026-10-15 12:26:58",
+   "user": "Dr. A. Meenakshi",
+   "role": "Doctor",
+   "app": "Web MIS",
+   "ip": "49.204.199.97",
+   "action": "TPT",
+   "detail": "Started 3HP for Ramasamy P",
+   "ref": "BEN-0006"
+  },
+  {
+   "at": "2026-10-15 10:28:44",
+   "user": "Vignesh M",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.227.181",
+   "action": "Voucher",
+   "detail": "Issued IGRA voucher VCH-26-0116 to Revathi S",
+   "ref": "VCH-26-0116"
+  },
+  {
+   "at": "2026-10-15 09:39:27",
+   "user": "Ramesh (Lab Tech)",
+   "role": "Lab User",
+   "app": "Lab app",
+   "ip": "106.196.206.192",
+   "action": "Voucher",
+   "detail": "Scanned and used voucher VCH-26-0101 (CXR)",
+   "ref": "VCH-26-0101"
+  },
+  {
+   "at": "2026-10-15 09:39:27",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "TPT start message and dose reminders scheduled for Ramasamy P",
+   "ref": "BEN-0006"
+  },
+  {
+   "at": "2026-10-14 16:45:16",
+   "user": "Dr. A. Meenakshi",
+   "role": "Doctor",
+   "app": "Web MIS",
+   "ip": "49.204.199.97",
+   "action": "Teleconsultation",
+   "detail": "TC-0013: Marked completed with summary",
+   "ref": "TC-0013"
+  },
+  {
+   "at": "2026-10-14 16:31:59",
+   "user": "System",
+   "role": "System",
+   "app": "System",
+   "ip": "10.10.0.5 (server)",
+   "action": "Teleconsultation",
+   "detail": "TC-0013: Both joined · call lasted 12 min",
+   "ref": "TC-0013"
+  },
+  {
+   "at": "2026-10-14 15:13:29",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Voucher",
+   "detail": "Issued CXR voucher VCH-26-0101 to Kavitha M",
+   "ref": "VCH-26-0101"
+  },
+  {
+   "at": "2026-10-14 12:26:58",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Kavitha M (WhatsApp)",
+   "ref": "VCH-26-0101"
+  },
+  {
+   "at": "2026-10-14 12:26:58",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Voucher",
+   "detail": "Issued IGRA voucher VCH-26-0102 to Kavitha M",
+   "ref": "VCH-26-0102"
+  },
+  {
+   "at": "2026-10-14 09:39:27",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Kavitha M (WhatsApp)",
+   "ref": "VCH-26-0102"
+  },
+  {
+   "at": "2026-10-14 08:00:00",
+   "user": "Priya S",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.69.207",
+   "action": "Registration",
+   "detail": "Registered Kavitha M (BEN-0001)",
+   "ref": "BEN-0001"
+  },
+  {
+   "at": "2026-10-13 19:30:42",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "TC-0013: Meet link sent to Ramasamy P and Dr. A. Meenakshi",
+   "ref": "TC-0013"
+  },
+  {
+   "at": "2026-10-13 19:30:25",
+   "user": "System",
+   "role": "System",
+   "app": "System",
+   "ip": "10.10.0.5 (server)",
+   "action": "Teleconsultation",
+   "detail": "TC-0013: Google Meet link created and added to the doctor's calendar",
+   "ref": "TC-0013"
+  },
+  {
+   "at": "2026-10-13 19:30:08",
+   "user": "Ramasamy P",
+   "role": "Program User",
+   "app": "Web MIS",
+   "ip": "49.204.32.96",
+   "action": "Alert sent",
+   "detail": "TC-0013: Beneficiary chose Wed 14 Oct, 4:30 PM",
+   "ref": "TC-0013"
+  },
+  {
+   "at": "2026-10-13 18:05:51",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "TC-0013: Time options sent to Ramasamy P on WhatsApp",
+   "ref": "TC-0013"
+  },
+  {
+   "at": "2026-10-13 18:05:34",
+   "user": "Dr. A. Meenakshi",
+   "role": "Doctor",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "TC-0013: Doctor shared 2 times on WhatsApp",
+   "ref": "TC-0013"
+  },
+  {
+   "at": "2026-10-13 15:20:17",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "TC-0013: WhatsApp sent to Dr. A. Meenakshi asking for available times",
+   "ref": "TC-0013"
+  },
+  {
+   "at": "2026-10-13 15:20:00",
+   "user": "Saranya P",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.107.71",
+   "action": "Assignment",
+   "detail": "TC-0013: consultation for Ramasamy P assigned to Dr. A. Meenakshi",
+   "ref": "TC-0013"
+  },
+  {
+   "at": "2026-10-10 16:02:46",
+   "user": "Lab user",
+   "role": "Program User",
+   "app": "Lab app",
+   "ip": "106.197.107.249",
+   "action": "Lab result",
+   "detail": "Submitted IGRA result for Ramasamy P",
+   "ref": "VCH-26-0111"
+  },
+  {
+   "at": "2026-10-10 15:13:29",
+   "user": "Dr. K. Balaji",
+   "role": "Doctor",
+   "app": "Web MIS",
+   "ip": "49.204.164.242",
+   "action": "TPT",
+   "detail": "Started 6H for Fathima A",
+   "ref": "BEN-0004"
+  },
+  {
+   "at": "2026-10-10 13:15:15",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Result alert sent to coordinator Saranya P and report to Ramasamy P",
+   "ref": "VCH-26-0111"
+  },
+  {
+   "at": "2026-10-10 12:26:58",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "TPT start message and dose reminders scheduled for Fathima A",
+   "ref": "BEN-0004"
+  },
+  {
+   "at": "2026-10-09 17:41:13",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Result alert sent to coordinator Muthu K and report to Lakshmi N",
+   "ref": "VCH-26-0113"
+  },
+  {
+   "at": "2026-10-09 10:28:44",
+   "user": "Lab user",
+   "role": "Program User",
+   "app": "Lab app",
+   "ip": "106.197.107.249",
+   "action": "Lab result",
+   "detail": "Submitted Cy-TB result for Lakshmi N",
+   "ref": "VCH-26-0113"
+  },
+  {
+   "at": "2026-10-08 16:02:46",
+   "user": "Lab user",
+   "role": "Program User",
+   "app": "Lab app",
+   "ip": "106.197.107.249",
+   "action": "Voucher",
+   "detail": "Scanned and used voucher VCH-26-0112 (CXR)",
+   "ref": "VCH-26-0112"
+  },
+  {
+   "at": "2026-10-08 13:15:15",
+   "user": "Lab user",
+   "role": "Program User",
+   "app": "Lab app",
+   "ip": "106.197.107.249",
+   "action": "Lab result",
+   "detail": "Submitted CXR result for Ramasamy P",
+   "ref": "VCH-26-0112"
+  },
+  {
+   "at": "2026-10-08 10:28:44",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Result alert sent to coordinator Saranya P and report to Ramasamy P",
+   "ref": "VCH-26-0112"
+  },
+  {
+   "at": "2026-10-08 09:49:17",
+   "user": "Lab user",
+   "role": "Program User",
+   "app": "Lab app",
+   "ip": "106.197.107.249",
+   "action": "Voucher",
+   "detail": "Scanned and used voucher VCH-26-0111 (IGRA)",
+   "ref": "VCH-26-0111"
+  },
+  {
+   "at": "2026-10-07 15:23:19",
+   "user": "Divya (Lab Tech)",
+   "role": "Lab User",
+   "app": "Lab app",
+   "ip": "106.198.173.211",
+   "action": "Lab result",
+   "detail": "Submitted TST result for Fathima A",
+   "ref": "VCH-26-0108"
+  },
+  {
+   "at": "2026-10-07 15:23:19",
+   "user": "Saranya P",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.107.71",
+   "action": "Voucher",
+   "detail": "Issued IGRA voucher VCH-26-0111 to Ramasamy P",
+   "ref": "VCH-26-0111"
+  },
+  {
+   "at": "2026-10-07 13:05:25",
+   "user": "Saranya P",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.107.71",
+   "action": "Registration",
+   "detail": "Registered Ramasamy P (BEN-0006)",
+   "ref": "BEN-0006"
+  },
+  {
+   "at": "2026-10-07 12:36:48",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Result alert sent to coordinator Deepa R and report to Fathima A",
+   "ref": "VCH-26-0108"
+  },
+  {
+   "at": "2026-10-07 12:36:48",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Ramasamy P (WhatsApp)",
+   "ref": "VCH-26-0111"
+  },
+  {
+   "at": "2026-10-07 12:36:48",
+   "user": "Saranya P",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.107.71",
+   "action": "Voucher",
+   "detail": "Issued CXR voucher VCH-26-0112 to Ramasamy P",
+   "ref": "VCH-26-0112"
+  },
+  {
+   "at": "2026-10-07 09:49:17",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Ramasamy P (WhatsApp)",
+   "ref": "VCH-26-0112"
+  },
+  {
+   "at": "2026-10-06 17:41:13",
+   "user": "Lab user",
+   "role": "Program User",
+   "app": "Lab app",
+   "ip": "106.197.107.249",
+   "action": "Lab result",
+   "detail": "Submitted CXR result for Lakshmi N",
+   "ref": "VCH-26-0114"
+  },
+  {
+   "at": "2026-10-06 16:02:46",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Result alert sent to coordinator Deepa R and report to Imran A",
+   "ref": "VCH-26-0110"
+  },
+  {
+   "at": "2026-10-06 14:54:42",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Result alert sent to coordinator Muthu K and report to Lakshmi N",
+   "ref": "VCH-26-0114"
+  },
+  {
+   "at": "2026-10-06 13:15:15",
+   "user": "Lab user",
+   "role": "Program User",
+   "app": "Lab app",
+   "ip": "106.197.107.249",
+   "action": "Voucher",
+   "detail": "Scanned and used voucher VCH-26-0113 (Cy-TB)",
+   "ref": "VCH-26-0113"
+  },
+  {
+   "at": "2026-10-06 10:28:44",
+   "user": "Lab user",
+   "role": "Program User",
+   "app": "Lab app",
+   "ip": "106.197.107.249",
+   "action": "Voucher",
+   "detail": "Scanned and used voucher VCH-26-0114 (CXR)",
+   "ref": "VCH-26-0114"
+  },
+  {
+   "at": "2026-10-06 09:49:17",
+   "user": "Divya (Lab Tech)",
+   "role": "Lab User",
+   "app": "Lab app",
+   "ip": "106.198.173.211",
+   "action": "Lab result",
+   "detail": "Submitted IGRA result for Imran A",
+   "ref": "VCH-26-0110"
+  },
+  {
+   "at": "2026-10-05 16:02:46",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Lakshmi N (WhatsApp)",
+   "ref": "VCH-26-0113"
+  },
+  {
+   "at": "2026-10-05 16:02:46",
+   "user": "Muthu K",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.195.85",
+   "action": "Voucher",
+   "detail": "Issued CXR voucher VCH-26-0114 to Lakshmi N",
+   "ref": "VCH-26-0114"
+  },
+  {
+   "at": "2026-10-05 13:15:15",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Lakshmi N (WhatsApp)",
+   "ref": "VCH-26-0114"
+  },
+  {
+   "at": "2026-10-05 10:18:54",
+   "user": "Muthu K",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.195.85",
+   "action": "Registration",
+   "detail": "Registered Lakshmi N (BEN-0007)",
+   "ref": "BEN-0007"
+  },
+  {
+   "at": "2026-10-05 09:49:17",
+   "user": "Muthu K",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.195.85",
+   "action": "Voucher",
+   "detail": "Issued Cy-TB voucher VCH-26-0113 to Lakshmi N",
+   "ref": "VCH-26-0113"
+  },
+  {
+   "at": "2026-10-04 12:36:48",
+   "user": "Divya (Lab Tech)",
+   "role": "Lab User",
+   "app": "Lab app",
+   "ip": "106.198.173.211",
+   "action": "Voucher",
+   "detail": "Scanned and used voucher VCH-26-0110 (IGRA)",
+   "ref": "VCH-26-0110"
+  },
+  {
+   "at": "2026-10-04 08:10:50",
+   "user": "Divya (Lab Tech)",
+   "role": "Lab User",
+   "app": "Lab app",
+   "ip": "106.198.173.211",
+   "action": "Voucher",
+   "detail": "Scanned and used voucher VCH-26-0108 (TST)",
+   "ref": "VCH-26-0108"
+  },
+  {
+   "at": "2026-10-03 15:23:19",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Result alert sent to coordinator Deepa R and report to Fathima A",
+   "ref": "VCH-26-0107"
+  },
+  {
+   "at": "2026-10-03 15:23:19",
+   "user": "Lab user",
+   "role": "Program User",
+   "app": "Lab app",
+   "ip": "106.197.107.249",
+   "action": "Voucher",
+   "detail": "Scanned and used voucher VCH-26-0109 (CXR)",
+   "ref": "VCH-26-0109"
+  },
+  {
+   "at": "2026-10-03 12:36:48",
+   "user": "Lab user",
+   "role": "Program User",
+   "app": "Lab app",
+   "ip": "106.197.107.249",
+   "action": "Lab result",
+   "detail": "Submitted CXR result for Imran A",
+   "ref": "VCH-26-0109"
+  },
+  {
+   "at": "2026-10-03 11:57:21",
+   "user": "Lab user",
+   "role": "Program User",
+   "app": "Lab app",
+   "ip": "106.197.107.249",
+   "action": "Voucher",
+   "detail": "Scanned and used voucher VCH-26-0107 (CXR)",
+   "ref": "VCH-26-0107"
+  },
+  {
+   "at": "2026-10-03 09:49:17",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Result alert sent to coordinator Deepa R and report to Imran A",
+   "ref": "VCH-26-0109"
+  },
+  {
+   "at": "2026-10-03 08:10:50",
+   "user": "Lab user",
+   "role": "Program User",
+   "app": "Lab app",
+   "ip": "106.197.107.249",
+   "action": "Lab result",
+   "detail": "Submitted CXR result for Fathima A",
+   "ref": "VCH-26-0107"
+  },
+  {
+   "at": "2026-10-02 17:31:23",
+   "user": "Deepa R",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.199.97",
+   "action": "Voucher",
+   "detail": "Issued CXR voucher VCH-26-0107 to Fathima A",
+   "ref": "VCH-26-0107"
+  },
+  {
+   "at": "2026-10-02 16:52:56",
+   "user": "Deepa R",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.199.97",
+   "action": "Registration",
+   "detail": "Registered Imran A (BEN-0005)",
+   "ref": "BEN-0005"
+  },
+  {
+   "at": "2026-10-02 15:23:19",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Imran A (SMS)",
+   "ref": "VCH-26-0110"
+  },
+  {
+   "at": "2026-10-02 14:44:52",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Fathima A (WhatsApp)",
+   "ref": "VCH-26-0107"
+  },
+  {
+   "at": "2026-10-02 14:44:52",
+   "user": "Deepa R",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.199.97",
+   "action": "Voucher",
+   "detail": "Issued TST voucher VCH-26-0108 to Fathima A",
+   "ref": "VCH-26-0108"
+  },
+  {
+   "at": "2026-10-02 11:57:21",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Fathima A (WhatsApp)",
+   "ref": "VCH-26-0108"
+  },
+  {
+   "at": "2026-10-02 11:57:21",
+   "user": "Deepa R",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.199.97",
+   "action": "Voucher",
+   "detail": "Issued CXR voucher VCH-26-0109 to Imran A",
+   "ref": "VCH-26-0109"
+  },
+  {
+   "at": "2026-10-02 09:39:27",
+   "user": "Deepa R",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.199.97",
+   "action": "Registration",
+   "detail": "Registered Fathima A (BEN-0004)",
+   "ref": "BEN-0004"
+  },
+  {
+   "at": "2026-10-02 08:10:50",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Imran A (SMS)",
+   "ref": "VCH-26-0109"
+  },
+  {
+   "at": "2026-10-02 08:10:50",
+   "user": "Deepa R",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "49.204.199.97",
+   "action": "Voucher",
+   "detail": "Issued IGRA voucher VCH-26-0110 to Imran A",
+   "ref": "VCH-26-0110"
+  },
+  {
+   "at": "2026-09-20 13:05:25",
+   "user": "Dr. Neeraj Kapoor",
+   "role": "Doctor",
+   "app": "Web MIS",
+   "ip": "103.87.187.61",
+   "action": "TPT",
+   "detail": "Started 6H for Harish Malhotra",
+   "ref": "BEN-0014"
+  },
+  {
+   "at": "2026-09-20 10:18:54",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "TPT start message and dose reminders scheduled for Harish Malhotra",
+   "ref": "BEN-0014"
+  },
+  {
+   "at": "2026-09-17 14:04:32",
+   "user": "Sanjay (Lab Tech)",
+   "role": "Lab User",
+   "app": "Lab app",
+   "ip": "106.196.51.107",
+   "action": "Lab result",
+   "detail": "Submitted IGRA result for Harish Malhotra",
+   "ref": "VCH-26-0125"
+  },
+  {
+   "at": "2026-09-17 11:17:01",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Result alert sent to coordinator Ritu Sharma and report to Harish Malhotra",
+   "ref": "VCH-26-0125"
+  },
+  {
+   "at": "2026-09-15 17:51:03",
+   "user": "Sanjay (Lab Tech)",
+   "role": "Lab User",
+   "app": "Lab app",
+   "ip": "106.196.51.107",
+   "action": "Voucher",
+   "detail": "Scanned and used voucher VCH-26-0125 (IGRA)",
+   "ref": "VCH-26-0125"
+  },
+  {
+   "at": "2026-09-15 14:04:32",
+   "user": "Lab user",
+   "role": "Program User",
+   "app": "Lab app",
+   "ip": "106.197.107.249",
+   "action": "Voucher",
+   "detail": "Scanned and used voucher VCH-26-0126 (CXR)",
+   "ref": "VCH-26-0126"
+  },
+  {
+   "at": "2026-09-15 11:17:01",
+   "user": "Lab user",
+   "role": "Program User",
+   "app": "Lab app",
+   "ip": "106.197.107.249",
+   "action": "Lab result",
+   "detail": "Submitted CXR result for Harish Malhotra",
+   "ref": "VCH-26-0126"
+  },
+  {
+   "at": "2026-09-15 08:30:30",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Result alert sent to coordinator Ritu Sharma and report to Harish Malhotra",
+   "ref": "VCH-26-0126"
+  },
+  {
+   "at": "2026-09-14 17:51:03",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Harish Malhotra (WhatsApp)",
+   "ref": "VCH-26-0126"
+  },
+  {
+   "at": "2026-09-14 13:25:05",
+   "user": "Ritu Sharma",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.70.210",
+   "action": "Voucher",
+   "detail": "Issued IGRA voucher VCH-26-0125 to Harish Malhotra",
+   "ref": "VCH-26-0125"
+  },
+  {
+   "at": "2026-09-14 10:38:34",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "Voucher message sent to Harish Malhotra (WhatsApp)",
+   "ref": "VCH-26-0125"
+  },
+  {
+   "at": "2026-09-14 10:38:34",
+   "user": "Ritu Sharma",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.70.210",
+   "action": "Voucher",
+   "detail": "Issued CXR voucher VCH-26-0126 to Harish Malhotra",
+   "ref": "VCH-26-0126"
+  },
+  {
+   "at": "2026-09-14 09:49:17",
+   "user": "Ritu Sharma",
+   "role": "TB Care Coordinator",
+   "app": "Web MIS",
+   "ip": "103.87.70.210",
+   "action": "Registration",
+   "detail": "Registered Harish Malhotra (BEN-0014)",
+   "ref": "BEN-0014"
+  },
+  {
+   "at": "2026-08-01 16:52:56",
+   "user": "System",
+   "role": "System",
+   "app": "WhatsApp",
+   "ip": "10.10.0.5 (server)",
+   "action": "Alert sent",
+   "detail": "TPT start message and dose reminders scheduled for Lakshmi N",
+   "ref": "BEN-0007"
+  },
+  {
+   "at": "2026-08-01 09:39:27",
+   "user": "Dr. S. Venkatesh",
+   "role": "Doctor",
+   "app": "Web MIS",
+   "ip": "49.204.1.3",
+   "action": "TPT",
+   "detail": "Started 3HP for Lakshmi N",
+   "ref": "BEN-0007"
+  }
+ ]
+}

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Call Centre · TB Shield MIS</title>
+<link rel="stylesheet" href="assets/tailwind.css?v=2">
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased" data-page="calls" data-title="Teleconsultation & Calls" data-wired="1" data-needs="beneficiaries,vouchers,tpt,consults,calls">
+<a href="#content" class="sr-only-focusable fixed left-2 top-2 z-50 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-brand shadow">Skip to content</a>
+<div class="flex min-h-screen">
+  <aside id="sidebar"></aside>
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header id="topbar"></header>
+    <main id="content" class="flex-1 space-y-4 p-4 lg:p-6">
+      <div id="subnav"></div>
+      <div id="kpis" class="grid grid-cols-2 gap-3 lg:grid-cols-4"></div>
+
+      <div class="grid gap-4 xl:grid-cols-3">
+        <div class="space-y-4">
+          <!-- Quick call -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <h2 class="text-sm font-bold text-tifa-800">Call a beneficiary</h2>
+            <p class="mt-0.5 text-xs text-slate-500">Search by name, ID or mobile, then note the call's outcome.</p>
+            <div class="relative mt-3">
+              <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400" id="qIcon"></span>
+              <input id="q" placeholder="e.g. Selvi, BEN-0003 or 98401…" class="block w-full rounded-lg border border-slate-300 py-2 pl-9 pr-3 text-sm">
+            </div>
+            <ul id="qResults" class="mt-2 divide-y divide-slate-100"></ul>
+          </div>
+
+          <!-- Worklist -->
+          <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+              <h2 class="text-sm font-bold text-tifa-800">Suggested calls today</h2>
+              <span id="wlCount" class="rounded-full bg-accent-50 px-2 py-0.5 text-xs font-semibold text-accent-700"></span>
+            </div>
+            <ul id="worklist" class="divide-y divide-slate-100"></ul>
+          </div>
+        </div>
+
+        <!-- Call log -->
+        <div class="space-y-3 xl:col-span-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-tifa-800">Call log &amp; recordings <span id="logCount" class="font-normal text-slate-500"></span></h2>
+            <div class="flex flex-wrap gap-2">
+              <input id="logQ" placeholder="Search log" class="w-40 rounded-lg border border-slate-300 px-3 py-1.5 text-sm">
+              <select id="logOutcome" aria-label="Outcome of the call" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"></select>
+              <select id="logBy" aria-label="Called by" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm"></select>
+              <button onclick="exportCalls(LOG)" class="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50" id="expBtn">Export CSV</button>
+            </div>
+          </div>
+          <div id="log" class="space-y-3"></div>
+        </div>
+      </div>
+    </main>
+    <footer id="footer"></footer>
+  </div>
+</div>
+<script src="assets/brand.js?v=1"></script>
+<script src="assets/api.js?v=1"></script>
+<script src="assets/app.js?v=3"></script>
+<script src="assets/calls.js?v=1"></script>
+<script type="text/plain" id="page-code">
+  document.addEventListener('click', e => { const b = e.target.closest('button.call-btn'); if (b) openCallDialog(b.dataset.call, { reason: CALL_REASONS.includes(b.dataset.reason) ? b.dataset.reason : 'Follow-up', onDone: render }); });
+  teleSubnav('calls');
+  let LOG = [];
+  CALL_DONE = render;
+  document.getElementById('qIcon').innerHTML = icon('search', 'h-4 w-4');
+  const callBtn = (id, reason = 'Follow-up') => `<button data-call="${esc(id)}" data-reason="${esc(reason)}" class="call-btn inline-flex shrink-0 items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700">${icon('phone', 'h-3.5 w-3.5')} Call</button>`;
+
+  function worklist() {
+    const items = [], seen = new Set();
+    // anyone already reached today drops off the list
+    DATA.calls.filter(c => c.when.startsWith(TODAY) && c.outcome === 'Connected').forEach(c => seen.add(c.ben));
+    const add = (b, reason, detail, tone) => { if (b && inScope(b.facility) && !seen.has(b.id)) { seen.add(b.id); items.push({ b, reason, detail, tone }); } };
+    // 1. follow-ups due from earlier calls
+    const latest = {};
+    DATA.calls.forEach(c => { if (!latest[c.ben] || c.when > latest[c.ben].when) latest[c.ben] = c; });
+    Object.values(latest).filter(c => c.followUp && c.followUp <= TODAY).forEach(c => add(ben(c.ben), c.reason, `Follow-up due · last call: ${c.outcome.toLowerCase()}`, 'rose'));
+    // 2. missed doses on TPT
+    DATA.tpt.filter(t => t.status === 'On treatment').forEach(t => { const a = adherence(t); if (a.open) add(ben(t.ben), 'Dose reminder', `${a.open} past dose${a.open > 1 ? 's' : ''} not confirmed`, 'amber'); if (a.missed) add(ben(t.ben), 'Missed doses', `${a.missed} missed dose${a.missed > 1 ? 's' : ''} · adherence ${pctText(a)}`, a.missed >= DATA.settings.escalateAfterMissed ? 'rose' : 'amber'); });
+    // 3. TBI positive, TPT not started
+    DATA.vouchers.filter(v => v.test !== 'CXR' && /Positive/.test(v.result) && !tptOf(v.ben)).forEach(v => add(ben(v.ben), 'Pre-TPT counselling', `${test(v.test).short} positive · TPT not started`, 'accent'));
+    // 4. vouchers about to expire
+    DATA.vouchers.filter(v => v.status === 'Issued').forEach(v => { const left = Math.round((toDate(expiryOf(v)) - toDate(TODAY)) / 864e5); if (left <= 7) add(ben(v.ben), 'Voucher reminder', `${test(v.test).short} voucher expires in ${left} day${left === 1 ? '' : 's'}`, 'brand'); });
+    return items;
+  }
+
+  function render() {
+    const calls = scopedCalls();
+    const week = calls.filter(c => c.when.slice(0, 10) >= addDays(TODAY, -6));
+    const wl = worklist();
+    const k = (l, v, sub, c) => `<div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><div class="text-xs font-semibold text-slate-500">${l}</div><div class="mt-1 text-2xl font-bold ${c}">${v}</div><div class="text-[11px] text-slate-400">${sub}</div></div>`;
+    const conn = week.filter(c => c.outcome === 'Connected').length;
+    document.getElementById('kpis').innerHTML =
+      k('Calls today', calls.filter(c => c.when.startsWith(TODAY)).length, 'placed from the MIS', 'text-tifa-800') +
+      k('Connected (7 days)', week.length ? Math.round(conn / week.length * 100) + '%' : '—', `${conn} of ${week.length} calls`, 'text-emerald-700') +
+      k('Recordings', calls.filter(c => c.recorded).length, `${Math.round(calls.reduce((s, c) => s + (c.recorded ? c.secs : 0), 0) / 60)} min recorded`, 'text-brand') +
+      k('To call today', wl.length, 'suggested from programme data', 'text-accent-700');
+
+    const tone = { rose: 'bg-rose-500', amber: 'bg-amber-500', accent: 'bg-accent', brand: 'bg-brand' };
+    document.getElementById('wlCount').textContent = wl.length;
+    document.getElementById('worklist').innerHTML = wl.map(({ b, reason, detail, tone: t }) => `
+      <li class="flex items-center gap-3 px-4 py-3">
+        <span class="h-2 w-2 shrink-0 rounded-full ${tone[t]}"></span>
+        <div class="min-w-0 flex-1"><a href="${L('beneficiary.html?id=' + b.id + '#calls')}" class="text-sm font-semibold text-slate-800 hover:text-brand">${esc(b.name)}</a><div class="truncate text-xs text-slate-500">${esc(reason)} · ${esc(detail)}</div></div>
+        ${callBtn(b.id, reason)}
+      </li>`).join('') || '<li class="p-6 text-center text-sm text-slate-500">Nothing pending. 🎉</li>';
+
+    const fo = document.getElementById('logOutcome'), fb = document.getElementById('logBy');
+    if (!fo.options.length) {
+      fo.innerHTML = `<option value="">All outcomes</option>` + CALL_OUTCOMES.map(o => `<option>${o}</option>`).join('');
+      fb.innerHTML = `<option value="">All callers</option>` + [...new Set(calls.map(c => c.by).concat(ROLE.name))].map(o => `<option>${esc(o)}</option>`).join('');
+    }
+    const term = document.getElementById('logQ').value.trim().toLowerCase();
+    const list = calls.filter(c => (!fo.value || c.outcome === fo.value) && (!fb.value || c.by === fb.value) &&
+      (!term || [ben(c.ben).name, c.ben, c.id, c.reason, c.notes].some(x => x && x.toLowerCase().includes(term))));
+    LOG = list; document.getElementById('logCount').textContent = `(${list.length} of ${calls.length})`;
+    document.getElementById('log').innerHTML = list.map(c => callCard(c, { showBen: true })).join('') || card('<div class="p-10 text-center text-sm text-slate-500">No calls match the filters.</div>');
+    searchBens();
+  }
+
+  function searchBens() {
+    const term = document.getElementById('q').value.trim().toLowerCase();
+    const res = term ? scopedBens().filter(b => [b.name, b.id, b.mobile].some(x => x.toLowerCase().includes(term))).slice(0, 6) : [];
+    document.getElementById('qResults').innerHTML = res.map(b => `
+      <li class="flex items-center gap-3 py-2.5">
+        <div class="min-w-0 flex-1"><div class="text-sm font-semibold text-slate-800">${esc(b.name)}</div><div class="text-xs text-slate-500">${b.id} · ${maskNo(b.mobile)} · ${esc(facility(b.facility).name)}</div></div>
+        ${callBtn(b.id)}
+      </li>`).join('') || (term ? '<li class="py-3 text-center text-xs text-slate-500">No beneficiary found in your access.</li>' : '');
+  }
+
+  document.getElementById('q').addEventListener('input', searchBens);
+  ['logQ', 'logOutcome', 'logBy'].forEach(id => document.getElementById(id).addEventListener('input', render));
+  render();
+  addResetFilters(['logQ', 'logOutcome', 'logBy']);
+</script>
+</body>
+</html>

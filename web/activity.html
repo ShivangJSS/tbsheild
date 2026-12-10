@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Activity Log · TB Shield MIS</title>
+<link rel="stylesheet" href="assets/tailwind.css?v=2">
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased" data-page="activity" data-title="Activity Log" data-wired="1" data-needs="activity">
+<a href="#content" class="sr-only-focusable fixed left-2 top-2 z-50 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-brand shadow">Skip to content</a>
+<div class="flex min-h-screen">
+  <aside id="sidebar"></aside>
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header id="topbar"></header>
+    <main id="content" class="flex-1 space-y-4 p-4 lg:p-6">
+      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+          <div class="lg:col-span-1"><label class="mb-1 block text-xs font-semibold text-slate-600">From</label><input id="from" type="datetime-local" class="block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
+          <div class="lg:col-span-1"><label class="mb-1 block text-xs font-semibold text-slate-600">To</label><input id="to" type="datetime-local" class="block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
+          <div><label class="mb-1 block text-xs font-semibold text-slate-600">Application</label><select id="app" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"></select></div>
+          <div><label class="mb-1 block text-xs font-semibold text-slate-600">User</label><select id="user" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"></select></div>
+          <div><label class="mb-1 block text-xs font-semibold text-slate-600">Action</label><select id="action" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"></select></div>
+          <div><label class="mb-1 block text-xs font-semibold text-slate-600">Search</label><input id="q" placeholder="Name, ID, IP…" class="block w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"></div>
+        </div>
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-1.5" id="quick"></div>
+          <div class="flex gap-2"><button id="clear" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Clear filters</button><button id="exp" class="rounded-lg bg-brand px-3 py-1.5 text-sm font-semibold text-white hover:bg-brand-700">Export CSV</button></div>
+        </div>
+      </div>
+
+      <div id="kpis" class="grid grid-cols-2 gap-3 md:grid-cols-5"></div>
+
+      <div id="list" class="scroll-mt-20 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div class="flex items-center justify-between border-b border-slate-100 px-5 py-3"><h2 class="text-sm font-bold text-tifa-800">Activity <span id="count" class="font-normal text-slate-500"></span></h2><span class="text-xs text-slate-500">Newest first · click a user to see only their activity</span></div>
+        <div class="overflow-x-auto">
+          <table class="min-w-full text-sm">
+            <thead class="bg-slate-50 text-left text-xs font-semibold text-slate-500"><tr><th class="px-5 py-2.5">Date &amp; time</th><th class="px-3 py-2.5">User</th><th class="px-3 py-2.5">Application</th><th class="px-3 py-2.5">IP address</th><th class="px-3 py-2.5">Action</th><th class="px-5 py-2.5">Details</th></tr></thead>
+            <tbody id="rows" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+        <div id="more" class="border-t border-slate-100 p-3 text-center"></div>
+      </div>
+      <p class="text-xs text-slate-500">Visible to Super Admin only. Every entry is written by the server, with the caller's IP address, and cannot be edited or deleted. The latest 2,000 entries are shown; times are in UTC.</p>
+    </main>
+    <footer id="footer"></footer>
+  </div>
+</div>
+<script src="assets/brand.js?v=1"></script>
+<script src="assets/api.js?v=1"></script>
+<script src="assets/app.js?v=3"></script>
+<script type="text/plain" id="page-code">
+  document.addEventListener('click', e => { const b = e.target.closest('button.by-user'); if (b) { F('user').value = b.dataset.user; render(); } });
+  if (adminOnly()) {
+    const ACTION_STYLE = {
+      'Login': 'bg-emerald-50 text-emerald-700 ring-emerald-200', 'Logout': 'bg-slate-100 text-slate-600 ring-slate-200', 'Login failed': 'bg-rose-50 text-rose-700 ring-rose-200',
+      'Alert sent': 'bg-[#E7F8EE] text-[#128C4B] ring-[#B9EBCD]', 'Assignment': 'bg-violet-50 text-violet-700 ring-violet-200', 'Registration': 'bg-brand-50 text-brand-700 ring-brand-200',
+      'Voucher': 'bg-brand-50 text-brand-700 ring-brand-200', 'Lab result': 'bg-amber-50 text-amber-800 ring-amber-200', 'TPT': 'bg-tifa-50 text-tifa-700 ring-tifa-200',
+      'Teleconsultation': 'bg-sky-50 text-sky-700 ring-sky-200', 'Call': 'bg-sky-50 text-sky-700 ring-sky-200', 'Settings': 'bg-orange-50 text-orange-700 ring-orange-200',
+      'User management': 'bg-orange-50 text-orange-700 ring-orange-200', 'Export': 'bg-slate-100 text-slate-700 ring-slate-200',
+    };
+    const APP_ICON = { 'Web MIS': '🖥️', 'Lab app': '📱', 'WhatsApp': '💬', 'System': '⚙️' };
+    const all = () => (DATA.activity || []).slice().sort((a, b) => b.at.localeCompare(a.at));
+    const opts = (id, label, vals) => { document.getElementById(id).innerHTML = `<option value="">${label}</option>` + vals.map(v => `<option>${esc(v)}</option>`).join(''); };
+    const uniq = k => [...new Set(all().map(a => a[k]))].sort();
+    opts('app', 'All applications', uniq('app'));
+    opts('user', 'All users', uniq('user'));
+    opts('action', 'All actions', uniq('action'));
+
+    var F = id => document.getElementById(id);
+    const setRange = days => {
+      if (days === null) { F('from').value = ''; F('to').value = ''; }
+      else { F('from').value = `${addDays(TODAY, -days)}T00:00`; F('to').value = `${TODAY}T23:59`; }
+      render();
+    };
+    F('quick').innerHTML = [['Today', 0], ['Last 7 days', 6], ['Last 30 days', 29], ['All time', null]].map(([l, d]) => `<button data-d="${d}" class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-200">${l}</button>`).join('');
+    F('quick').querySelectorAll('button').forEach(b => b.onclick = () => setRange(b.dataset.d === 'null' ? null : Number(b.dataset.d)));
+
+    var LIST = [], SHOW = 100;
+    var pickAction, showUsers;
+    function filtered(ignoreAction) {
+      const from = F('from').value.replace('T', ' '), to = F('to').value.replace('T', ' '), term = F('q').value.trim().toLowerCase();
+      return all().filter(a => (!from || a.at >= from) && (!to || a.at <= to + ':59') && (!F('app').value || a.app === F('app').value)
+        && (!F('user').value || a.user === F('user').value) && (ignoreAction || !F('action').value || a.action === F('action').value)
+        && (!term || [a.user, a.detail, a.ip, a.ref, a.role].some(x => String(x || '').toLowerCase().includes(term))));
+    }
+    // Count cards are shortcuts: clicking one filters the list below to that action.
+    pickAction = function (v) { F('action').value = v; SHOW = 100; render(); document.getElementById('list').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    showUsers = function () {
+      const by = {};
+      filtered(true).filter(a => a.user !== 'System').forEach(a => { (by[a.user] = by[a.user] || { n: 0, role: a.role, last: a.at }).n++; });
+      const rows = Object.entries(by).sort((x, y) => y[1].n - x[1].n);
+      openModal(`Users active in this period (${rows.length})`, `<p class="mb-2 text-xs text-slate-500">Click a user to see only their activity.</p><ul class="divide-y divide-slate-100">${rows.map(([u, d]) => `<li><button data-u="${esc(u)}" class="pickUser flex w-full items-center justify-between gap-3 py-2.5 text-left hover:bg-slate-50"><span><span class="block text-sm font-semibold text-slate-800">${esc(u)}</span><span class="text-xs text-slate-500">${esc(d.role)} · last active ${fmtShort(d.last)} ${d.last.slice(11, 16)}</span></span><span class="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand">${d.n} activit${d.n === 1 ? 'y' : 'ies'}</span></button></li>`).join('')}</ul>`);
+      document.querySelectorAll('.pickUser').forEach(b => b.onclick = () => { F('user').value = b.dataset.u; closeModal(); pickAction(''); });
+    };
+    function render() {
+      LIST = filtered();
+      const BASE = filtered(true), cur = F('action').value;   // counts ignore the action filter so the cards stay comparable
+      const k = (l, v, c, fn, on, hint) => `<button onclick="${fn}" title="${hint}" class="rounded-2xl border bg-white p-4 text-left shadow-sm transition hover:border-tifa hover:shadow ${on ? 'border-tifa ring-2 ring-tifa-100' : 'border-slate-200'}"><span class="flex items-center justify-between text-xs font-semibold text-slate-500"><span>${l}</span><span class="whitespace-nowrap ${on ? 'text-tifa' : 'text-slate-300'}">${on ? '● shown' : '→'}</span></span><span class="block mt-1 text-2xl font-bold ${c}">${v}</span></button>`;
+      const n = act => BASE.filter(a => a.action === act).length;
+      F('kpis').innerHTML = k('Activities', BASE.length, 'text-tifa-800', "pickAction('')", !cur, 'Show all activities')
+        + k('Sign-ins', n('Login'), 'text-emerald-700', "pickAction('Login')", cur === 'Login', 'Show sign-ins only')
+        + k('Failed sign-ins', n('Login failed'), 'text-rose-700', "pickAction('Login failed')", cur === 'Login failed', 'Show failed sign-ins only')
+        + k('Alerts sent', n('Alert sent'), 'text-[#128C4B]', "pickAction('Alert sent')", cur === 'Alert sent', 'Show alerts sent only')
+        + k('Users active', new Set(BASE.filter(a => a.user !== 'System').map(a => a.user)).size, 'text-brand', 'showUsers()', false, 'List the users and pick one');
+      F('count').textContent = `(${LIST.length})`;
+      F('rows').innerHTML = LIST.slice(0, SHOW).map(a => `<tr class="hover:bg-slate-50">
+        <td class="whitespace-nowrap px-5 py-2.5 font-mono text-xs text-slate-600">${fmtShort(a.at)} ${a.at.slice(0, 4)}<br><span class="text-slate-400">${a.at.slice(11)}</span></td>
+        <td class="px-3 py-2.5"><button data-user="${esc(a.user)}" class="by-user text-left font-semibold text-slate-800 hover:text-brand">${esc(a.user)}</button><div class="text-[11px] text-slate-400">${esc(a.role)}</div></td>
+        <td class="whitespace-nowrap px-3 py-2.5 text-xs text-slate-600">${APP_ICON[a.app] || ''} ${esc(a.app)}</td>
+        <td class="whitespace-nowrap px-3 py-2.5 font-mono text-xs text-slate-500">${esc(a.ip)}</td>
+        <td class="whitespace-nowrap px-3 py-2.5"><span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${ACTION_STYLE[a.action] || 'bg-slate-100 text-slate-700 ring-slate-200'}">${esc(a.action)}</span></td>
+        <td class="px-5 py-2.5 text-xs text-slate-700">${esc(a.detail)}</td></tr>`).join('') || emptyRow(6, 'No activity matches the filters.');
+      F('more').innerHTML = LIST.length > SHOW ? `<button onclick="SHOW+=100;render()" class="text-sm font-semibold text-brand hover:underline">Show 100 more (${LIST.length - SHOW} left)</button>` : '';
+    }
+    ['from', 'to', 'app', 'user', 'action', 'q'].forEach(id => F(id).addEventListener('input', () => { SHOW = 100; render(); }));
+    F('clear').onclick = () => { ['app', 'user', 'action', 'q'].forEach(id => F(id).value = ''); setRange(6); };
+    F('exp').onclick = () => {
+      const rows = [['Date & time', 'User', 'Role', 'Application', 'IP address', 'Action', 'Details', 'Reference']].concat(LIST.map(a => [a.at, a.user, a.role, a.app, a.ip, a.action, a.detail, a.ref]));
+      const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      api('POST', '/web/exported', { what: 'activity log', rows: LIST.length }).catch(() => {});
+      const el = document.createElement('a'); el.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); el.download = `activity-log-${TODAY}.csv`; el.click();
+      render();
+    };
+    if (param('user')) F('user').value = param('user');
+    setRange(6);
+  }
+</script>
+</body>
+</html>

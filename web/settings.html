@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings · TB Shield MIS</title>
+<link rel="stylesheet" href="assets/tailwind.css?v=2">
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased" data-page="settings" data-title="Settings" data-wired="1" data-needs="templates">
+<a href="#content" class="sr-only-focusable fixed left-2 top-2 z-50 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-brand shadow">Skip to content</a>
+<div class="flex min-h-screen">
+  <aside id="sidebar"></aside>
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header id="topbar"></header>
+    <main id="content" class="flex-1 p-4 lg:p-6"></main>
+    <footer id="footer"></footer>
+  </div>
+</div>
+<script src="assets/brand.js?v=1"></script>
+<script src="assets/api.js?v=1"></script>
+<script src="assets/app.js?v=3"></script>
+<script type="text/plain" id="page-code">
+  let S = DATA.settings;
+  const toggle = (label, desc, on, key) => `<div class="flex items-start justify-between gap-4 py-3"><div><div class="text-sm font-semibold text-slate-800">${label}</div><div class="text-xs text-slate-500">${desc}</div></div><label class="relative mt-1 inline-flex shrink-0 cursor-pointer"><input type="checkbox" ${on ? 'checked' : ''} ${key ? `data-key="${key}"` : 'disabled'} class="peer sr-only" aria-label="${label}"><span class="h-6 w-11 rounded-full bg-slate-300 peer-checked:bg-tifa"></span><span class="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition peer-checked:translate-x-5"></span></label></div>`;
+  const num = (label, desc, val, unit, type = 'number', key = '') => `<div class="flex items-start justify-between gap-4 py-3"><div><div class="text-sm font-semibold text-slate-800">${label}</div><div class="text-xs text-slate-500">${desc}</div></div><div class="flex shrink-0 items-center gap-2"><input type="${type}" value="${val}" data-key="${key}" aria-label="${label}" class="w-28 rounded-lg border border-slate-300 px-3 py-1.5 text-sm"><span class="text-xs text-slate-500">${unit}</span></div></div>`;
+  const section = (title, body) => `<section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"><h2 class="mb-1 text-sm font-bold text-tifa-800">${title}</h2><div class="divide-y divide-slate-100">${body}</div></section>`;
+  // Only what changed is sent. Switches without a setting behind them are fixed rules of the system and cannot be changed here.
+  async function saveSettings() {
+    const values = {};
+    document.querySelectorAll('[data-key]').forEach(el => { const v = el.type === 'checkbox' ? el.checked : el.type === 'number' ? Number(el.value) : el.value.trim(); const was = el.type === 'checkbox' ? !!S[el.dataset.key] : S[el.dataset.key]; if (String(v) !== String(was)) values[el.dataset.key] = v; });
+    if (!Object.keys(values).length) { toast('Nothing was changed'); return; }
+    try { await api('PUT', '/settings', { values }); await loadData(PAGE_NEEDS); S = DATA.settings; toast('Settings saved'); } catch (e) { apiFailed(e); }
+  }
+  if (adminOnly()) {
+    document.getElementById('content').innerHTML = `<div class="mx-auto max-w-3xl space-y-4">
+      ${section('WhatsApp Business', `
+        <div class="flex items-center justify-between gap-4 py-3"><div><div class="text-sm font-semibold text-slate-800">Business number</div><div class="text-xs text-slate-500">${esc(S.whatsappNumber)}</div></div><span class="text-xs font-semibold text-slate-600">${{ off: 'Sending is off', test: 'Test mode', live: 'Live' }[DATA.whatsapp.mode]}</span></div>
+        <div class="flex items-center justify-between gap-4 py-3"><div><div class="text-sm font-semibold text-slate-800">Display name</div><div class="text-xs text-slate-500">For reference here. The name and picture people see are set in the WhatsApp business profile, and the name needs Meta's approval</div></div><input value="${esc(S.displayName)}" data-key="displayName" aria-label="Display name" class="w-48 rounded-lg border border-slate-300 px-3 py-1.5 text-sm"></div>
+        ${toggle('Send to everyone registered from now on', S.whatsappOpenFrom ? 'On since ' + esc(String(S.whatsappOpenFrom).replace('T', ' ')) + ' UTC. Every person registered after that gets WhatsApp messages. People registered earlier (sample records) do not' : 'Off: only the test numbers get messages. When switched on, every person registered from that moment gets WhatsApp messages', !!S.whatsappOpenFrom, 'whatsappOpenFrom')}
+        <div class="py-3"><label for="testNumbers" class="text-sm font-semibold text-slate-800">Extra test numbers</label><p class="mb-2 text-xs text-slate-500">In test mode, WhatsApp messages go only to the numbers set on the server and the numbers listed here. Enter 10-digit numbers separated by commas (15 at most), and only numbers whose owners have agreed to get test messages. A change works at once for new messages; a message already held must be sent again.</p><input id="testNumbers" value="${esc(S.whatsappTestNumbers ?? '')}" data-key="whatsappTestNumbers" maxlength="200" inputmode="numeric" autocomplete="off" class="${inputCls}"></div>
+        <p class="py-3 text-xs text-slate-600">${waNote()} Sending can be turned on only on the server. SMS is not available: people without WhatsApp are shown to staff, who call them.</p>`)}
+      ${section('E-vouchers', `
+        ${num('Validity period', 'Days a voucher can be redeemed after issue', S.voucherValidityDays, 'days', 'number', 'voucherValidityDays')}
+        ${toggle('One-time use', 'A QR code is marked used as soon as a lab confirms the test', S.oneTimeUse, 'oneTimeUse')}
+        ${toggle('One active voucher per test', 'Prevent duplicate vouchers for the same test while one is still active', S.oneActivePerTest, 'oneActivePerTest')}
+        ${toggle('Each voucher is for one named lab', 'The coordinator picks the lab for every test; the voucher works only there. Labs switch tests on or off in the Lab app', true)}`)}
+      ${section('TPT adherence reminders', `
+        ${num('Reminder time', 'Used when the person has not chosen a time', S.reminderTime, 'IST', 'time', 'reminderTime')}
+        ${num('Second reminder the same day', 'Hours after the first reminder was sent, or after "Not taken" (0 = off; never after 21:00)', S.repeatReminderHours, 'hours', 'number', 'repeatReminderHours')}
+        ${num('Health check-in', 'Every so many days of treatment, at 11:00 (0 = off)', S.checkInDays, 'days', 'number', 'checkInDays')}
+        ${num('Escalate to coordinator', 'After consecutive missed doses', S.escalateAfterMissed, 'doses', 'number', 'escalateAfterMissed')}
+        <p class="py-3 text-xs text-slate-600">With no reply, a dose counts as missed only if its reminder reached the phone. Otherwise it stays "not confirmed" and the coordinator gets a task to call.</p>`)}
+      ${section('Teleconsultation', `
+        <div class="flex items-center justify-between gap-4 py-3"><div><div class="text-sm font-semibold text-slate-800">Google account for Meet links</div><div class="text-xs text-slate-500">${esc(S.meetAccount)}</div></div><span class="text-xs font-semibold text-slate-600">${meetOn() ? 'Connected' : 'Not connected'}</span></div>
+        ${num('Consultation length', 'Length of each video slot', S.consultSlotMins, 'min', 'number', 'consultSlotMins')}
+        ${num('Times asked from the doctor', 'How many free times to ask the doctor for', S.consultTimesAsked, 'times', 'number', 'consultTimesAsked')}
+        ${num('Alert if the doctor has not shared times', 'Shown in alerts after', S.consultDoctorNudgeHours, 'hours', 'number', 'consultDoctorNudgeHours')}
+        ${num('Alert coordinator if still no reply', 'Shown under "Needs attention" after', S.consultEscalateHours, 'hours', 'number', 'consultEscalateHours')}
+        <p class="py-3 text-xs text-slate-600">Reminders to both, 1 day and 15 minutes before, are sent only after Google Meet is connected. Until then they are held, because there is no real link.</p>
+        ${toggle('Coordinator can step in', 'Enter times, confirm on the beneficiary\'s behalf, reschedule or cancel at any stage', true)}`)}
+      <div class="flex justify-end"><button onclick="saveSettings()" class="${btnPrimary}">Save settings</button></div>
+    </div>`;
+  }
+</script>
+</body>
+</html>

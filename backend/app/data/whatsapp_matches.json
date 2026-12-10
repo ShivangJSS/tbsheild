@@ -1,0 +1,20 @@
+{
+ "welcome": ["welcome", ["name", "facility"], {}],
+ "tpt_start": ["started", ["name", "doctor", "regimen", "frequency", "duration", "reminder_time"], {"Ok": "ok", "Understood": "ok"}],
+ "dose_reminder": ["doestakennottaken", ["name", "dose_no", "total"], {"Taken": "taken", "Not Taken": "not_taken"}],
+ "dose_repeat": ["tptdose", ["name", "dose_no", "total"], {}],
+ "dose_taken_reply": ["dosetake", ["name", "dose_no", "total", "next_date"], {}],
+ "dose_not_taken_reply": ["dosenottaken", [], {"Forgot": "forgot", "Medicine Finished": "medicine_finished", "Side Effects": "side_effect"}],
+ "forgot_reply": ["forgetreminder", ["time"], {}],
+ "refill_reply": ["informforfinisheddose", ["coordinator"], {}],
+ "missed_dose": ["misseddosefollowup", ["name"], {"Taken": "taken", "Missed": "not_taken", "Call me": "call_me"}],
+ "followup_taken_reply": ["takenreply", [], {}],
+ "followup_not_taken_reply": ["misseddose", [], {}],
+ "dose_side_effect": ["dosesideeffect", [], {}],
+ "call_me_reply": ["callme", [], {}],
+ "health_checkin": ["doses", ["name"], {}],
+ "checkin_well_reply": ["well", ["name"], {}],
+ "tpt_complete": ["completinon", ["name", "taken", "total"], {}],
+ "test_done": ["done", ["name", "test", "test_date"], {}],
+ "visit_confirmed": ["visit", ["name", "facility", "date"], {}]
+}

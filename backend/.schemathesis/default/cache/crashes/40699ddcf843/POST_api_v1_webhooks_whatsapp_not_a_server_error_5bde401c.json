@@ -1,0 +1,93 @@
+{
+  "operation": "POST /api/v1/webhooks/whatsapp",
+  "method": "POST",
+  "path_template": "/api/v1/webhooks/whatsapp",
+  "fingerprint": "5bde401c",
+  "case_id": "YFtQv2",
+  "code_sample": "curl -X POST -H 'Cookie: tbs_access=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0YnNoaWVsZCIsImF1ZCI6IndlYiIsInN1YiI6IjEiLCJyb2xlIjoiU3VwZXIgQWRtaW4iLCJzaWQiOiIyZThlMWYwMS04YjE3LTQ0OTMtODIxNS1hZGNkYzBiNjYyMzYiLCJjc3JmIjoia3VPM1EyQXFXd0ZLVjNyb25lakx1dGpaYUVYRlZBSzMiLCJwd2QiOmZhbHNlLCJpYXQiOjE3OTU1MzM5MjIsImV4cCI6MTc5NTUzNDgyMn0.Kyt3UD1kKGJn_54HvhipdtuPHTKMJx_fIATPVJqeat8; tbs_csrf=kuO3Q2AqWwFKV3ronejLutjZaEXFVAK3' -H 'X-CSRF-Token: [Filtered]' http://127.0.0.1:8001/api/v1/webhooks/whatsapp",
+  "sequence": [
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:8001/api/v1/webhooks/whatsapp",
+      "url_template": "http://127.0.0.1:8001/api/v1/webhooks/whatsapp",
+      "headers": {
+        "User-Agent": "schemathesis/4.34.2",
+        "Accept-Encoding": "gzip, deflate",
+        "Accept": "*/*",
+        "Connection": "keep-alive",
+        "Cookie": "tbs_access=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0YnNoaWVsZCIsImF1ZCI6IndlYiIsInN1YiI6IjEiLCJyb2xlIjoiU3VwZXIgQWRtaW4iLCJzaWQiOiIyZThlMWYwMS04YjE3LTQ0OTMtODIxNS1hZGNkYzBiNjYyMzYiLCJjc3JmIjoia3VPM1EyQXFXd0ZLVjNyb25lakx1dGpaYUVYRlZBSzMiLCJwd2QiOmZhbHNlLCJpYXQiOjE3OTU1MzM5MjIsImV4cCI6MTc5NTUzNDgyMn0.Kyt3UD1kKGJn_54HvhipdtuPHTKMJx_fIATPVJqeat8; tbs_csrf=kuO3Q2AqWwFKV3ronejLutjZaEXFVAK3",
+        "X-CSRF-Token": "[Filtered]",
+        "X-Schemathesis-TestCaseId": "YFtQv2",
+        "Content-Length": "0"
+      },
+      "response": {
+        "status_code": 503,
+        "headers": {
+          "date": "Tue, 24 Nov 2026 15:25:23 GMT",
+          "server": "uvicorn",
+          "content-length": "152",
+          "content-type": "application/problem+json",
+          "vary": "Origin",
+          "x-content-type-options": "nosniff",
+          "x-frame-options": "DENY",
+          "referrer-policy": "no-referrer",
+          "cache-control": "no-store",
+          "permissions-policy": "camera=(), microphone=(), geolocation=()",
+          "cross-origin-resource-policy": "same-site",
+          "content-security-policy": "default-src 'none'; frame-ancestors 'none'"
+        },
+        "body": "{\"type\":\"https://tbshield/errors/not_configured\",\"title\":\"Error\",\"status\":503,\"detail\":\"The WhatsApp connection is not set up.\",\"code\":\"not_configured\"}"
+      },
+      "link": null,
+      "checks": [
+        {
+          "name": "not_a_server_error",
+          "status": "failure",
+          "message": "Server error"
+        }
+      ],
+      "meta": {
+        "generation": {
+          "time": 3.167020622640848e-06,
+          "mode": "positive"
+        },
+        "components": {},
+        "phase": {
+          "name": "coverage",
+          "data": {
+            "type": "CoveragePhaseData",
+            "description": "Default positive test case",
+            "location": null,
+            "parameter": null,
+            "parameter_location": null,
+            "scenario": "default_positive_test"
+          }
+        },
+        "pool_draws": [],
+        "pool_misses": [],
+        "semantic_draws": [],
+        "dictionary_draws": [],
+        "constants_draws": [],
+        "raw_containers": {}
+      },
+      "path": "/api/v1/webhooks/whatsapp",
+      "path_parameters": {},
+      "query": {},
+      "case_headers": {
+        "Cookie": "tbs_access=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0YnNoaWVsZCIsImF1ZCI6IndlYiIsInN1YiI6IjEiLCJyb2xlIjoiU3VwZXIgQWRtaW4iLCJzaWQiOiIyZThlMWYwMS04YjE3LTQ0OTMtODIxNS1hZGNkYzBiNjYyMzYiLCJjc3JmIjoia3VPM1EyQXFXd0ZLVjNyb25lakx1dGpaYUVYRlZBSzMiLCJwd2QiOmZhbHNlLCJpYXQiOjE3OTU1MzM5MjIsImV4cCI6MTc5NTUzNDgyMn0.Kyt3UD1kKGJn_54HvhipdtuPHTKMJx_fIATPVJqeat8; tbs_csrf=kuO3Q2AqWwFKV3ronejLutjZaEXFVAK3",
+        "X-CSRF-Token": "[Filtered]"
+      },
+      "cookies": {},
+      "case_body": {
+        "encoding": "none"
+      },
+      "media_type": null,
+      "parent_index": null,
+      "auth_identity": null,
+      "operation": "POST /api/v1/webhooks/whatsapp"
+    }
+  ],
+  "aliases": [
+    "bPmam3"
+  ]
+}
