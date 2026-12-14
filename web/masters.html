@@ -76,31 +76,59 @@
     panel.style.minHeight = panel.offsetHeight + 'px';          // no jump while the new tab is drawn
     requestAnimationFrame(() => { panel.style.minHeight = ''; });
     panel.innerHTML = `<div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3"><div><h2 class="text-sm font-bold text-tifa-800">${m.label}</h2><p class="text-xs text-slate-500">${rows.length} records · ${tab === 'doctors' ? 'offered in "Advised by" on a voucher, for TPT and for consultations' : list ? 'used across vouchers, the lab app and dashboards' : 'fixed list, set up with the system'}</p></div>
-      ${list ? `<button onclick="addRecord()" class="${btnPrimary} !py-1.5">+ Add</button>` : ''}</div>
-      <div class="overflow-x-auto"><table class="min-w-full text-sm"><thead class="bg-slate-50 text-left text-xs font-semibold text-slate-500"><tr>${m.cols.map(c => `<th scope="col" class="px-5 py-3">${c}</th>`).join('')}${list ? '<th scope="col" class="px-5 py-3 text-right">Active</th>' : ''}</tr></thead>
-      <tbody class="divide-y divide-slate-100">${rows.map((r, i) => `<tr class="hover:bg-slate-50 ${list && !list[i].active ? 'opacity-60' : ''}">${r.map(c => `<td class="px-5 py-3 text-slate-700">${c}</td>`).join('')}${list ? `<td class="px-5 py-3 text-right"><label class="inline-flex cursor-pointer items-center gap-2 text-xs text-slate-600"><input type="checkbox" ${list[i].active ? 'checked' : ''} onchange="setActive('${list[i].id}', this.checked)" class="h-4 w-4 accent-[#2C5457]" aria-label="${esc(list[i].name)} is active"> ${list[i].active ? 'Yes' : 'No'}</label></td>` : ''}</tr>`).join('')}</tbody></table></div></div>`;
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3"><div><h2 class="text-sm font-bold text-tifa-800">${m.label}</h2><p class="text-xs text-slate-500">${rows.length} records · ${tab === 'doctors' ? 'offered in "Advised by" on a voucher, for TPT and for consultations' : (list || tab === 'geo') ? 'used across vouchers, the lab app and dashboards' : 'fixed list, set up with the system'}</p></div>
+      ${list ? `<button onclick="addRecord()" class="${btnPrimary} !py-1.5">+ Add</button>` : tab === 'geo' ? `<button onclick="addRecord()" class="${btnPrimary} !py-1.5">+ Add district</button>` : ''}</div>
+      <div class="overflow-x-auto"><table class="min-w-full text-sm"><thead class="bg-slate-50 text-left text-xs font-semibold text-slate-500"><tr>${m.cols.map(c => `<th scope="col" class="px-5 py-3">${c}</th>`).join('')}${list ? '<th scope="col" class="px-5 py-3 text-right">Active</th>' : ''}${tab === 'facilities' ? '<th scope="col" class="px-5 py-3 text-right">Actions</th>' : ''}</tr></thead>
+      <tbody class="divide-y divide-slate-100">${rows.map((r, i) => `<tr class="hover:bg-slate-50 ${list && !list[i].active ? 'opacity-60' : ''}">${r.map(c => `<td class="px-5 py-3 text-slate-700">${c}</td>`).join('')}${list ? `<td class="px-5 py-3 text-right"><label class="inline-flex cursor-pointer items-center gap-2 text-xs text-slate-600"><input type="checkbox" ${list[i].active ? 'checked' : ''} onchange="setActive('${list[i].id}', this.checked)" class="h-4 w-4 accent-[#2C5457]" aria-label="${esc(list[i].name)} is active"> ${list[i].active ? 'Yes' : 'No'}</label></td>` : ''}${tab === 'facilities' ? `<td class="px-5 py-3 text-right whitespace-nowrap"><div class="inline-flex items-center gap-2"><button onclick="editFacility('${list[i].id}')" class="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100">Edit</button><button onclick="setActive('${list[i].id}', ${!list[i].active})" class="rounded-md border px-2.5 py-1 text-xs font-semibold ${list[i].active ? 'border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100' : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'}">${list[i].active ? 'Make Inactive' : 'Make Active'}</button></div></td>` : ''}</tr>`).join('')}</tbody></table></div></div>`;
   }
   async function setActive(id, on) {
     try { await api('PATCH', `/${tab}/${id}`, { is_active: on }); toast(on ? 'Switched on' : 'Switched off', on ? 'ok' : 'warn'); await refresh(); } catch (e) { apiFailed(e); await refresh(); }
   }
+  function editFacility(id) {
+    const f = facility(id);
+    const districts = DATA.districts.map(d => [d.id, `${d.name}, ${byId(DATA.states, d.state).name}`]);
+    const form = txt('eName', 'Facility name', `maxlength="120" value="${esc(f.name)}"`)
+      + sel('eType', 'Type', [['Apex', 'Apex'], ['Satellite', 'Satellite']])
+      + sel('eDistrict', 'District', districts)
+      + txt('eCoord', 'TB care coordinator (name)', `maxlength="100" value="${esc(f.coordinator || '')}"`)
+      + txt('eCode', "Client's clinic code (optional)", `maxlength="30" value="${esc(f.clientCode || '')}"`);
+    openModal(`Edit facility · ${f.id}`, `<div class="grid gap-3">${form}</div>`, { footer: `<button onclick="closeModal()" class="${btnGhost}">Back</button><button onclick="saveEditFacility('${id}')" class="${btnPrimary}">Save</button>` });
+    document.getElementById('eType').value = f.type;
+    document.getElementById('eDistrict').value = f.district;
+  }
+  async function saveEditFacility(id) {
+    const v = el => document.getElementById(el).value.trim();
+    const body = { name: v('eName'), facility_type: v('eType'), district_id: v('eDistrict'), coordinator_name: v('eCoord') || null, client_code: v('eCode') };
+    if (body.name.length < 2) { toast('Enter the facility name', 'warn'); return; }
+    try { const r = await api('PATCH', `/facilities/${id}`, body); closeModal(); toast(`${esc(r.name)} updated`); await refresh(); } catch (e) { apiFailed(e); }
+  }
   const sel = (id, label, opts) => `<div><label class="${labelCls}" for="${id}">${label}</label><select id="${id}" class="${inputCls}">${opts.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('')}</select></div>`;
   const txt = (id, label, extra = '') => `<div><label class="${labelCls}" for="${id}">${label}</label><input id="${id}" class="${inputCls}" ${extra}></div>`;
   function addRecord() {
+    const states = DATA.states.map(s => [s.id, s.name]);
     const districts = DATA.districts.map(d => [d.id, `${d.name}, ${byId(DATA.states, d.state).name}`]);
     // A doctor always belongs to a facility that is already in the list: it is chosen, never typed.
     const facs = DATA.facilities.filter(f => f.active !== false).map(f => [f.id, `${f.name} · ${district(f.district).name} (${f.id})`]);
     if (tab === 'doctors' && !facs.length) { toast('Add a facility first', 'warn'); return; }
-    const form = tab === 'doctors'
+    const form = tab === 'geo'
+      ? sel('mState', 'State', states) + txt('mName', 'District name', 'maxlength="60" placeholder="e.g. Salem"') + txt('mCode', 'District code (optional, 2–6 chars)', 'maxlength="6" placeholder="e.g. SLM"')
+      : tab === 'doctors'
       ? sel('mFac', 'Facility', [['', 'Select the facility']].concat(facs)) + txt('mName', 'Doctor\'s name', 'maxlength="100" placeholder="Dr. "') + txt('mSpec', 'Specialty (optional)', 'maxlength="60"') + txt('mPhone', 'Mobile (optional, 10 digits)', 'inputmode="numeric" maxlength="10"') + txt('mReg', 'Registration number (optional)', 'maxlength="30"')
       : tab === 'facilities'
       ? txt('mName', 'Facility name', 'maxlength="120"') + sel('mType', 'Type', [['Apex', 'Apex'], ['Satellite', 'Satellite']]) + sel('mDistrict', 'District', districts) + txt('mCoord', 'TB care coordinator (name)', 'maxlength="100"') + txt('mNewCode', "Client's clinic code (optional)", 'maxlength="30"')
       : txt('mName', 'Lab name', 'maxlength="120"') + sel('mKind', 'Kind', [['Standalone', 'Standalone'], ['In-house', 'In-house']]) + sel('mDistrict', 'District', districts) + txt('mPhone', 'Registered phone (10 digits)', 'inputmode="numeric" maxlength="10"')
         + `<fieldset><legend class="${labelCls}">Tests the lab is registered for</legend><div class="flex flex-wrap gap-3">${DATA.tests.map(t => `<label class="flex items-center gap-1.5 text-sm"><input type="checkbox" name="mTest" value="${t.id}" class="h-4 w-4 accent-[#1A47A0]"> ${t.short}</label>`).join('')}</div></fieldset>`;
-    openModal(`Add – ${MASTERS[tab].label}`, `<div class="grid gap-3">${form}</div>`, { footer: `<button onclick="closeModal()" class="${btnGhost}">Back</button><button onclick="saveRecord()" class="${btnPrimary}">Save</button>` });
+    openModal(tab === 'geo' ? 'Add district' : `Add – ${MASTERS[tab].label}`, `<div class="grid gap-3">${form}</div>`, { footer: `<button onclick="closeModal()" class="${btnGhost}">Back</button><button onclick="saveRecord()" class="${btnPrimary}">Save</button>` });
   }
   async function saveRecord() {
     const v = id => document.getElementById(id).value.trim();
+    if (tab === 'geo') {
+      const body = { state_id: v('mState'), name: v('mName'), district_id: v('mCode') || null };
+      if (!body.state_id) { toast('Select a state', 'warn'); return; }
+      if (body.name.length < 2) { toast('Enter the district name', 'warn'); return; }
+      try { const r = await api('POST', '/districts', body); closeModal(); toast(`${esc(r.name)} added (${r.district_id})`); await refresh(); } catch (e) { apiFailed(e); }
+      return;
+    }
     const body = tab === 'doctors' ? { facility_id: v('mFac'), name: v('mName'), specialty: v('mSpec') || null, mobile: v('mPhone') || null, registration_no: v('mReg') || null }
       : tab === 'facilities' ? { name: v('mName'), facility_type: v('mType'), district_id: v('mDistrict'), coordinator_name: v('mCoord') || null, client_code: v('mNewCode') || null }
       : { name: v('mName'), lab_kind: v('mKind'), district_id: v('mDistrict'), phone: v('mPhone') || null, tests: [...document.querySelectorAll('input[name=mTest]:checked')].map(i => i.value) };

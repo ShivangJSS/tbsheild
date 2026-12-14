@@ -17,6 +17,7 @@ from ..errors import Problem
 from ..security import to_local, to_utc, utcnow
 from ..services import pdfs
 from ..services.common import audit, get_setting, has_real_link, make_message, meet_url, next_id, paged, pasted_meet_link, queue_message
+from ..services.google_meet import create_open_meet_space, is_google_meet_configured
 from ..services.lab import report_pdf
 from .beneficiaries import get_ben
 from .vouchers import get_result
@@ -72,12 +73,20 @@ def _room() -> str:
 
 
 def set_room(c: m.Teleconsult, pasted: str | None) -> bool:
-    """Gives the consultation its link: the one the coordinator pasted, else what it already has, else a placeholder code. True if a pasted link was stored."""
+    """Gives the consultation its link: pasted link, else existing real link, else live OPEN Google Meet space, else placeholder."""
     if (pasted or "").strip():
         link = pasted_meet_link(pasted)
         if not link: raise Problem(422, "This is not a Google Meet link. Paste the whole link, like https://meet.google.com/abc-defg-hij.", "invalid_meet_link")
         c.meet_link = link
         return True
+    if has_real_link(c):
+        return False
+    if is_google_meet_configured():
+        try:
+            c.meet_link = create_open_meet_space()
+            return False
+        except Exception as exc:
+            raise Problem(502, f"Could not create Google Meet link: {exc}", "meet_api_error")
     c.meet_link = c.meet_link or _room()
     return False
 

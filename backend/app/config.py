@@ -42,6 +42,9 @@ class Settings(BaseSettings):
                                           # Weaker than a header (an address is shown in the gateway's settings and in web server logs). Empty: that address does not exist
     whatsapp_verify_token: str = ""       # for the provider's one-time address check (GET). Not the same value as the secret: it travels in the address
     meet_connected: bool = False          # False: the Meet links are placeholders, so no message with a link is sent
+    google_client_id: str = ""
+    google_client_secret: SecretStr = SecretStr("")
+    google_refresh_token: SecretStr = SecretStr("")
     public_base_url: str = ""             # public address of the API, e.g. https://example.org/tbshield/api/v1 (for QR pictures)
 
     @property

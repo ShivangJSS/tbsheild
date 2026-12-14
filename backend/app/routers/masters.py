@@ -31,6 +31,35 @@ def districts(state: str | None = None, _: Caller = Depends(signed_in), db: Sess
     return [cols(d, "district_id", "state_id", "name") for d in db.scalars(q)]
 
 
+class DistrictIn(BaseModel):
+    state_id: str = Field(min_length=2, max_length=4)
+    name: str = Field(min_length=2, max_length=60)
+    district_id: str | None = Field(None, max_length=6, description="Optional short code, e.g. VNS")
+
+
+@router.post("/districts", status_code=201, summary="Add a district")
+def add_district(body: DistrictIn, caller: Caller = Depends(super_admin), db: Session = Depends(get_db)):
+    state = _exists(db, m.State, body.state_id, "State")
+    name = body.name.strip()
+    if len(name) < 2:
+        raise Problem(422, "District name must be at least 2 characters.", "invalid_input")
+    if db.scalar(select(m.District.district_id).where(m.District.state_id == state.state_id, func.lower(m.District.name) == name.lower())):
+        raise Problem(409, f"{name} already exists in {state.name}.", "duplicate_district")
+    code = (body.district_id or "").strip().upper()
+    if code:
+        if not code.isalnum() or len(code) < 2 or len(code) > 6:
+            raise Problem(422, "District code must be 2–6 letters or digits.", "invalid_input")
+        if db.get(m.District, code):
+            raise Problem(409, f"District code {code} is already used.", "duplicate_code")
+    else:
+        code = next_id(db, m.District.district_id, "D-", 3)
+    row = m.District(district_id=code, state_id=state.state_id, name=name)
+    db.add(row)
+    audit(db, caller, "Master tables", f"Added district {name} ({code}) in {state.name}", "district", code)
+    db.commit()
+    return cols(row, "district_id", "state_id", "name")
+
+
 @router.get("/tests", summary="Tests with their allowed results")
 def tests(_: Caller = Depends(signed_in), db: Session = Depends(get_db)):
     options = {}
@@ -61,6 +90,7 @@ class FacilityIn(BaseModel):
 
 
 class FacilityPatch(BaseModel):
+    district_id: str | None = None
     name: str | None = Field(None, min_length=2, max_length=120)
     facility_type: str | None = Field(None, pattern="^(Apex|Satellite)$")
     coordinator_name: str | None = Field(None, max_length=100)
@@ -111,11 +141,28 @@ def add_facility(body: FacilityIn, caller: Caller = Depends(super_admin), db: Se
 def change_facility(facility_id: str, body: FacilityPatch, caller: Caller = Depends(super_admin), db: Session = Depends(get_db)):
     f = _exists(db, m.Facility, facility_id, "Facility")
     data = body.model_dump(exclude_unset=True, exclude_none=True)
+    if data.get("district_id"): _exists(db, m.District, data["district_id"], "District")
     if data.get("coordinator_user_id"): _exists(db, m.AppUser, data["coordinator_user_id"], "User")
     if "client_code" in data: data["client_code"] = _check_client_code(db, data["client_code"], facility_id)
     for k, v in data.items(): setattr(f, k, v)
     audit(db, caller, "Master tables", f"Changed facility {f.name}", "facility", f.facility_id); db.commit()
     return facility_out(f)
+
+
+@router.delete("/facilities/{facility_id}", summary="Delete a facility")
+def delete_facility(facility_id: str, caller: Caller = Depends(super_admin), db: Session = Depends(get_db)):
+    f = _exists(db, m.Facility, facility_id, "Facility")
+    if (
+        db.scalar(select(m.Doctor.doctor_id).where(m.Doctor.facility_id == facility_id).limit(1))
+        or db.scalar(select(m.Beneficiary.beneficiary_id).where(m.Beneficiary.facility_id == facility_id).limit(1))
+        or db.scalar(select(m.AppUser.user_id).where(m.AppUser.facility_id == facility_id).limit(1))
+    ):
+        raise Problem(409, f"Cannot delete {f.name} because doctors, beneficiaries, or users are linked to it. Switch Active off instead.", "facility_in_use")
+    name = f.name
+    db.delete(f)
+    audit(db, caller, "Master tables", f"Deleted facility {name}", "facility", facility_id)
+    db.commit()
+    return {"deleted": True, "facility_id": facility_id}
 
 
 # ---------------------------------------------------------------- doctors
