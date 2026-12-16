@@ -435,5 +435,139 @@
   "status": "APPROVED",
   "body": "Dear {{1}}, your tests were done on {{2}}: {{3}}.\n\nThe results are now available (reports attached). Please visit {{4}} at the earliest.\n\nYour care coordinator {{5}} will call you about the next steps.",
   "buttons": []
+ },
+ {
+  "name": "videocall",
+  "id": "1883476985978198",
+  "values": 3,
+  "header": "none",
+  "language": "en",
+  "category": "UTILITY",
+  "status": "APPROVED",
+  "body": "✅ Confirmed: video consultation with {{1}} on {{2}}. At that time tap this link to join:{{3}} Please be at home or in a quiet place where you can talk freely.",
+  "buttons": [
+   "Join video call",
+   "Reschedule"
+  ]
+ },
+ {
+  "name": "linkformeeting",
+  "id": "1467741632155082",
+  "values": 6,
+  "header": "none",
+  "language": "en",
+  "category": "MARKETING",
+  "status": "APPROVED",
+  "body": "✅ {{1}} confirmed {{2}},\n{{3}}–{{4}}.\n\nGoogle Meet:\n{{5}}\nAdded to your Google Calendar. Please admit {{6}} from the waiting room.",
+  "buttons": []
+ },
+ {
+  "name": "sharingtime",
+  "id": "1821039339197899",
+  "values": 5,
+  "header": "none",
+  "language": "en",
+  "category": "UTILITY",
+  "status": "APPROVED",
+  "body": "Dear {{1}}, a video consultation is requested for {{2}} ({{3}}, {{4}}). Reason: {{5}}. Requested by coordinator. Please share up to 3 times when you are free for a 15-minute Google Meet call.",
+  "buttons": [
+   "Share my times",
+   "Not available"
+  ]
+ },
+ {
+  "name": "consult_doc_unavailable_u",
+  "id": "1732493331901958",
+  "values": 1,
+  "header": "none",
+  "language": "en",
+  "category": "UTILITY",
+  "status": "APPROVED",
+  "body": "Noted. Coordinator {{1}} has been informed and will arrange another doctor or time.",
+  "buttons": []
+ },
+ {
+  "name": "consult_outcome_ask_u",
+  "id": "2621354304981141",
+  "values": 1,
+  "header": "none",
+  "language": "en",
+  "category": "UTILITY",
+  "status": "APPROVED",
+  "body": "How did the consultation with {{1}} go?",
+  "buttons": [
+   "Completed",
+   "No-show"
+  ]
+ },
+ {
+  "name": "consult_outcome_completed_u",
+  "id": "1627212409086096",
+  "values": 0,
+  "header": "none",
+  "language": "en",
+  "category": "UTILITY",
+  "status": "APPROVED",
+  "body": "Thank you, Doctor. Saved in the MIS - please add your notes there when convenient. 👍",
+  "buttons": []
+ },
+ {
+  "name": "consult_outcome_noshow_u",
+  "id": "1471496431177508",
+  "values": 2,
+  "header": "none",
+  "language": "en",
+  "category": "UTILITY",
+  "status": "APPROVED",
+  "body": "Noted. Coordinator {{1}} will call {{2}} and reschedule.",
+  "buttons": []
+ },
+ {
+  "name": "consult_ben_thanks_u",
+  "id": "2381280962673827",
+  "values": 2,
+  "header": "none",
+  "language": "en",
+  "category": "UTILITY",
+  "status": "APPROVED",
+  "body": "Thank you for speaking with Dr. {{1}} today. The doctor's notes are saved in your record. Your coordinator {{2}} will contact you about the next steps.",
+  "buttons": []
+ },
+ {
+  "name": "eprescription",
+  "id": "2114808299221559",
+  "values": 2,
+  "header": "none",
+  "language": "en",
+  "category": "UTILITY",
+  "status": "APPROVED",
+  "body": "Dear {{1}}, here is your prescription from {{2}} after today's consultation. Please follow the advice and reply if you have any questions.",
+  "buttons": [
+   "Download"
+  ]
+ },
+ {
+  "name": "doctimingtoben",
+  "id": "4090402471101586",
+  "values": 3,
+  "header": "none",
+  "language": "en",
+  "category": "MARKETING",
+  "status": "APPROVED",
+  "body": "Dear {{1}}, {{2}} would like to speak with you on a video call about your {{3}} result. Please choose a time that suits you:",
+  "buttons": [
+   "View Slots"
+  ]
+ },
+ {
+  "name": "consult_ben_noslot_u",
+  "id": "2251624725414822",
+  "values": 1,
+  "header": "none",
+  "language": "en",
+  "category": "UTILITY",
+  "status": "APPROVED",
+  "body": "No problem. Your coordinator {{1}} will call you to find a time that suits you.",
+  "buttons": []
  }
 ]

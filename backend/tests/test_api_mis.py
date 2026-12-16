@@ -245,7 +245,7 @@ def test_page_data_is_shaped_and_scoped(web):
     a = web("sadhana")
     d = a.get("/web/data?parts=beneficiaries,vouchers,tpt,consults,calls,templates,users,activity,tasks").json()
     assert d["me"]["key"] == "superadmin" and d["me"]["username"] == "sadhana" and d["me"]["scope"] is None
-    assert len(d["beneficiaries"]) == 30 and len(d["vouchers"]) == 60 and len(d["users"]) == 11 and len(d["templates"]) == 50 and d["activity"]
+    assert len(d["beneficiaries"]) == 30 and len(d["vouchers"]) == 60 and len(d["users"]) == 11 and len(d["templates"]) == 57 and d["activity"]
     assert all(isinstance(t["buttons"], list) for t in d["templates"])
     v = next(x for x in d["vouchers"] if x["id"] == "VCH-26-0110")
     assert v["corrected"] == {"from": "Indeterminate", "reason": "Typing mistake", "on": "2026-10-06"} and v["result"] == "Negative" and v["qr"].startswith("TBS:")

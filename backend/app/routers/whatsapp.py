@@ -35,7 +35,8 @@ log = logging.getLogger("tbshield.webhook")          # never put numbers, messag
 RECEIVED = {"success": True, "message": "Webhook received successfully"}
 LANGUAGES = ("English", "Tamil", "Hindi")
 # Without these, a dose could not be answered. The second reminder may have none: the buttons of the first one still work.
-BUTTONS_FOR = {"dose_reminder": {"taken", "not_taken"}, "missed_dose": {"taken", "not_taken"}}
+BUTTONS_FOR = {"dose_reminder": {"taken", "not_taken"}, "missed_dose": {"taken", "not_taken"},
+               "consult_doctor_times": {"doctor_unavailable"}, "consult_choose_time": {"view_slots"}, "consult_outcome_ask": {"consult_done", "consult_no_show"}}
 DOSE_ASKS = ("dose_reminder", "missed_dose", "dose_repeat")
 
 
@@ -201,8 +202,9 @@ def save_match(template_id: str, language: str, body: MatchIn, caller: Caller = 
         if template_id not in DOSE_ASKS and {"taken", "not_taken"} & set(body.buttons.values()): wrong.append("Only dose messages can have Taken and Not taken buttons.")
         if template_id != "dose_not_taken_reply" and {"forgot", "medicine_finished"} & set(body.buttons.values()): wrong.append("Only the answer to Not taken can have buttons for the reason.")
         if template_id != "health_checkin" and "well" in body.buttons.values(): wrong.append("Only the health check-in can have a button for feeling well.")
+        if elsewhere := sorted({a for a in body.buttons.values() if wa.CONSULT_ACTIONS.get(a, template_id) != template_id}):
+            wrong.append(f"These button meanings belong to another teleconsultation message: {', '.join(x.replace('_', ' ') for x in elsewhere)}.")
         if "result" in names_in(t.body): wrong.append("This message contains a test result. Change its text first: results are not sent on WhatsApp.")
-        if "meet_link" in names_in(t.body) and not settings.meet_connected: wrong.append("Google Meet is not connected, so this message's link would not be real.")
         if p["header"] == "document" and template_id not in sender.REPORTS: wrong.append("A template with a document can be used only for lab reports.")
         if p["header"] == "image" and template_id not in sender.WITH_QR: wrong.append("The picture template can be used only for voucher messages.")
         if p["language"] != {"English": "en", "Tamil": "ta", "Hindi": "hi"}[language]: wrong.append(f"This provider template is not in {language}.")

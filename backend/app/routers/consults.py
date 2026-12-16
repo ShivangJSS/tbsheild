@@ -1,5 +1,7 @@
 """Teleconsultation (video call), e-prescription, and the PDF documents."""
 import json
+import logging
+import re
 import secrets
 from datetime import datetime, timedelta
 from decimal import Decimal
@@ -17,11 +19,13 @@ from ..errors import Problem
 from ..security import to_local, to_utc, utcnow
 from ..services import pdfs
 from ..services.common import audit, get_setting, has_real_link, make_message, meet_url, next_id, paged, pasted_meet_link, queue_message
-from ..services.google_meet import create_open_meet_space, is_google_meet_configured
+from ..services.google_meet import MeetError, create_open_meet_space, is_google_meet_configured
 from ..services.lab import report_pdf
 from .beneficiaries import get_ben
 from .vouchers import get_result
 
+log = logging.getLogger("tbshield.consults")
+CONSULT_MINUTES = 15      # the doctor is asked for 15-minute calls; the end time in the doctor's message is the start plus this
 router = APIRouter(tags=["Teleconsultation"])
 OPEN = ("Awaiting doctor", "Awaiting patient", "Scheduled")
 
@@ -73,20 +77,21 @@ def _room() -> str:
 
 
 def set_room(c: m.Teleconsult, pasted: str | None) -> bool:
-    """Gives the consultation its link: pasted link, else existing real link, else live OPEN Google Meet space, else placeholder."""
+    """Gives the consultation its link: the one the coordinator pasted, else the real link it already has,
+    else a new Google Meet room (when Meet is connected), else a placeholder code. True if a pasted link was stored.
+    If Google fails, the consultation still goes ahead with a placeholder: the coordinator can paste a link, and a placeholder is never sent."""
     if (pasted or "").strip():
         link = pasted_meet_link(pasted)
         if not link: raise Problem(422, "This is not a Google Meet link. Paste the whole link, like https://meet.google.com/abc-defg-hij.", "invalid_meet_link")
         c.meet_link = link
         return True
-    if has_real_link(c):
-        return False
+    if has_real_link(c): return False
     if is_google_meet_configured():
         try:
             c.meet_link = create_open_meet_space()
             return False
-        except Exception as exc:
-            raise Problem(502, f"Could not create Google Meet link: {exc}", "meet_api_error")
+        except MeetError as exc:
+            log.warning("Google Meet room not made for %s: %s", c.consult_id, exc)
     c.meet_link = c.meet_link or _room()
     return False
 
@@ -102,7 +107,9 @@ def to_doctor(db, template_id, doctor: m.Doctor, ben: m.Beneficiary, values: dic
 
 def link_values(c: m.Teleconsult, b: m.Beneficiary, d: m.Doctor) -> dict:
     """_at is not shown: the sender uses it to see whether the time has changed since."""
-    return {"name": b.name, "doctor": d.name, "date": f"{local(c.scheduled_at):%d %b %Y}", "time": f"{local(c.scheduled_at):%H:%M}",
+    start = local(c.scheduled_at)
+    return {"name": b.name, "doctor": d.name, "date": f"{start:%d %b %Y}", "time": f"{start:%H:%M}",
+            "date_time": f"{start:%d %b %Y, %H:%M}", "end_time": f"{start + timedelta(minutes=CONSULT_MINUTES):%H:%M}",
             "meet_link": meet_url(c), "_at": c.scheduled_at.isoformat()}
 
 
@@ -111,6 +118,53 @@ def send_links(db: Session, c: m.Teleconsult, b: m.Beneficiary, d: m.Doctor) -> 
     values = link_values(c, b, d)
     queue_message(db, "consult_link_patient", b, values, "consult", c.consult_id, expires_at=c.scheduled_at)
     to_doctor(db, "consult_link_doctor", d, b, values, c.consult_id, expires_at=c.scheduled_at)
+
+
+def last_test(db: Session, b: m.Beneficiary) -> str:
+    """The short name of the person's latest reported test (e.g. "IGRA"), for the approved wording "about your {{3}} result".
+    Never the result itself. Empty if no test has been reported: the message is then held and the coordinator calls."""
+    return db.scalar(select(m.TestType.short_name).join(m.Voucher, m.Voucher.test_id == m.TestType.test_id).join(m.LabResult, m.LabResult.voucher_id == m.Voucher.voucher_id)
+                     .where(m.Voucher.beneficiary_id == b.beneficiary_id, m.LabResult.status.in_(("Complete", "Edited")))
+                     .order_by(m.LabResult.reported_on.desc(), m.LabResult.result_id.desc()).limit(1)) or ""
+
+
+def choose_values(db: Session, b: m.Beneficiary, d: m.Doctor, reason: str) -> dict:
+    return {"name": b.name, "doctor": d.name, "reason": reason, "test": last_test(db, b)}
+
+
+def slot_label(at: datetime) -> str:
+    """A time as shown in the WhatsApp list: at most 24 letters, e.g. "Tue 16 Dec, 11:00 AM"."""
+    return f"{local(at):%a %d %b, %I:%M %p}".replace(" 0", " ")
+
+
+def pick_slot(db: Session, c: m.Teleconsult, slot: m.ConsultSlot, b: m.Beneficiary, d: m.Doctor) -> bool:
+    """The person picked one of the doctor's times on WhatsApp. Booked as when the coordinator confirms it; False if the doctor is busy then."""
+    clash = db.scalar(select(m.Teleconsult.consult_id).where(m.Teleconsult.doctor_id == c.doctor_id, m.Teleconsult.status == "Scheduled", m.Teleconsult.consult_id != c.consult_id,
+                                                              m.Teleconsult.scheduled_at > slot.proposed_at - timedelta(minutes=c.slot_minutes),
+                                                              m.Teleconsult.scheduled_at < slot.proposed_at + timedelta(minutes=c.slot_minutes)))
+    if clash: return False
+    for s_ in db.scalars(select(m.ConsultSlot).where(m.ConsultSlot.consult_id == c.consult_id)): s_.is_chosen = s_ is slot
+    c.status, c.scheduled_at = "Scheduled", slot.proposed_at
+    set_room(c, None)
+    send_links(db, c, b, d)
+    event(db, c.consult_id, b.name, "wa", f"Time chosen on WhatsApp: {local(slot.proposed_at):%d %b %Y, %H:%M}; messages saved for both")
+    return True
+
+
+def plain_doctor(name: str) -> str:
+    """The approved thank-you says "Dr. {{1}}", so a name saved as "Dr. Priya Raman" is given without its "Dr."."""
+    return re.sub(r"^\s*dr\.?\s+", "", name or "", flags=re.I).strip() or name
+
+
+def send_thanks(db: Session, c: m.Teleconsult, b: m.Beneficiary, d: m.Doctor) -> None:
+    """Once, when the consultation is completed: in the screens or by the doctor's tap on WhatsApp."""
+    fac = db.get(m.Facility, b.facility_id)
+    who = db.get(m.AppUser, fac.coordinator_user_id) if fac and fac.coordinator_user_id else None
+    key = f"consult_thanks:{c.consult_id}"
+    if db.scalar(select(m.MessageLog.message_id).where(m.MessageLog.auto_key == key)): return
+    queue_message(db, "consult_thanks", b, {"doctor_plain": plain_doctor(d.name), "coordinator": who.name if who else c.coordinator_name or "your coordinator"},
+                  "consult", c.consult_id, auto_key=key, expires_at=utcnow() + timedelta(hours=24))
+    db.flush()
 
 
 def consult_out(db: Session, c: m.Teleconsult, full: bool = False) -> dict:
@@ -184,7 +238,7 @@ def request_consult(body: ConsultIn, caller: Caller = Depends(mis_user), db: Ses
         if pasted: event(db, c.consult_id, caller.user.name, "meet", "Google Meet link added by the coordinator")
     elif body.slots:
         _set_slots(db, c, body.slots); c.status = "Awaiting patient"
-        queue_message(db, "consult_choose_time", b, {"name": b.name, "doctor": d.name, "reason": body.reason}, "consult", c.consult_id)
+        queue_message(db, "consult_choose_time", b, choose_values(db, b, d, body.reason), "consult", c.consult_id)
         event(db, c.consult_id, "System", "wa", f"Message saved for {b.name}: time options")
     else:
         to_doctor(db, "consult_doctor_times", d, b, {"doctor": d.name, "name": b.name, "age_sex": f"{b.age}{b.gender}", "ben_id": b.beneficiary_id, "reason": body.reason, "coordinator": caller.user.name}, c.consult_id)
@@ -207,7 +261,7 @@ def move_consult(consult_id: str, body: ConsultPatch, caller: Caller = Depends(m
     if body.action == "doctor_times":
         if not body.slots: raise Problem(422, "Give at least one time.", "invalid_input")
         _set_slots(db, c, body.slots); c.status = "Awaiting patient"
-        queue_message(db, "consult_choose_time", b, {"name": b.name, "doctor": d.name, "reason": c.reason}, "consult", consult_id)
+        queue_message(db, "consult_choose_time", b, choose_values(db, b, d, c.reason), "consult", consult_id)
         event(db, consult_id, who, "manual" if body.manual else "sys", (f"{note} – " if note else "") + f"{len(body.slots)} time(s) from {d.name}; message with the time options saved")
     elif body.action == "confirm":
         if not body.slot: raise Problem(422, "Give the chosen time.", "invalid_input")
@@ -241,6 +295,7 @@ def move_consult(consult_id: str, body: ConsultPatch, caller: Caller = Depends(m
         if c.status != "Scheduled": raise Problem(409, "Only a scheduled consultation can be completed.", "not_scheduled")
         c.status, c.duration_min, c.summary = "Completed", body.duration_min, (body.summary or "").strip() or None
         event(db, consult_id, who, "sys", "Consultation completed" + (f" ({body.duration_min} min)" if body.duration_min else ""))
+        send_thanks(db, c, b, d)
     elif body.action in ("ask_again", "change_doctor", "reschedule"):
         # back to the start: earlier times are dropped and the doctor is asked for new ones (or a new time is set directly)
         if body.action == "change_doctor":
@@ -270,7 +325,7 @@ def move_consult(consult_id: str, body: ConsultPatch, caller: Caller = Depends(m
             to_doctor(db, "consult_doctor_times", d, b, {"doctor": d.name, "name": b.name, "age_sex": f"{b.age}{b.gender}", "ben_id": b.beneficiary_id, "reason": c.reason, "coordinator": who}, consult_id)
             event(db, consult_id, who, "wa", f"Message saved again for {d.name}: asking for available times")
         elif c.status == "Awaiting patient":
-            queue_message(db, "consult_choose_time", b, {"name": b.name, "doctor": d.name, "reason": c.reason}, "consult", consult_id)
+            queue_message(db, "consult_choose_time", b, choose_values(db, b, d, c.reason), "consult", consult_id)
             event(db, consult_id, who, "wa", f"Message saved again for {b.name}: time options")
         else:
             send_links(db, c, b, d)

@@ -70,6 +70,22 @@ def send_consult_reminders(db: Session, now: datetime | None = None) -> int:
     return n
 
 
+OUTCOME_ASK_AFTER = timedelta(minutes=15)       # after the planned end of the call
+
+
+def send_consult_outcome_asks(db: Session, now: datetime | None = None) -> int:
+    """After the call, the doctor is asked how it went (Completed / No-show), unless someone has already recorded it.
+    Only for calls of the last day: a consultation left open for longer is for the coordinator to close."""
+    now, n = now or utcnow(), 0
+    for c in db.scalars(select(m.Teleconsult).where(m.Teleconsult.status == "Scheduled", m.Teleconsult.scheduled_at > now - timedelta(hours=24), m.Teleconsult.scheduled_at <= now)):
+        if c.scheduled_at + timedelta(minutes=c.slot_minutes or 15) + OUTCOME_ASK_AFTER > now: continue
+        ben, doctor = db.get(m.Beneficiary, c.beneficiary_id), db.get(m.Doctor, c.doctor_id)
+        if not doctor or not doctor.mobile or not ben or ben.is_deleted: continue
+        n += _once(db, f"consult_outcome:{c.consult_id}:{c.scheduled_at:%Y%m%d%H%M}:{c.doctor_id}", lambda key: make_message(db, "consult_outcome_ask", ben, doctor.mobile,  # noqa: B023
+                   {"name": ben.name, "_at": c.scheduled_at.isoformat()}, "consult", c.consult_id, recipient="doctor", auto_key=key, expires_at=c.scheduled_at + timedelta(hours=24)))  # noqa: B023
+    return n
+
+
 def send_dose_repeats(db: Session, now: datetime | None = None) -> int:
     """One more reminder the same day, some hours after the first one was handed over with no answer, or after "Not taken". Never after 21:00."""
     now, n = now or utcnow(), 0
@@ -131,7 +147,7 @@ def send_voucher_reminders(db: Session, now: datetime | None = None) -> int:
 
 def make_reminders(db: Session, now: datetime | None = None) -> dict:
     """Every minute. The messages are only saved here; the sender decides whether they may go out."""
-    out = {"dose": send_dose_reminders(db, now), "consult": send_consult_reminders(db, now), "repeat": send_dose_repeats(db, now),
+    out = {"dose": send_dose_reminders(db, now), "consult": send_consult_reminders(db, now), "consult_outcome": send_consult_outcome_asks(db, now), "repeat": send_dose_repeats(db, now),
            "check_in": send_check_ins(db, now), "appointment": send_appointment_reminders(db, now), "voucher": send_voucher_reminders(db, now)}
     db.commit()
     return out

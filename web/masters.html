@@ -24,7 +24,7 @@
 <script src="assets/app.js?v=3"></script>
 <script type="text/plain" id="page-code">
   const MASTERS = {
-    geo: { label: 'States & Districts', cols: ['District', 'State', 'Facilities', 'Labs'], rows: () => DATA.districts.map(d => [esc(d.name), esc(byId(DATA.states, d.state).name), DATA.facilities.filter(f => f.district === d.id).length, DATA.labs.filter(l => l.district === d.id).length]), fields: [['State', 'select:states'], ['District name', 'text'], ['District code', 'text']] },
+    geo: { label: 'States & Districts', cols: ['District', 'State', 'Facilities', 'Labs'], rows: () => DATA.districts.map(d => [`<b>${esc(d.name)}</b><div class="text-xs text-slate-400">${esc(d.id)}</div>`, esc(byId(DATA.states, d.state).name), DATA.facilities.filter(f => f.district === d.id).length, DATA.labs.filter(l => l.district === d.id).length]), fields: [['State', 'select:states'], ['District name', 'text'], ['District code', 'text']] },
     facilities: { label: 'Facilities (TPT clinics)', cols: ['Facility', 'Client code', 'Type', 'District', 'Lead doctor', 'TB care coordinator'], rows: () => DATA.facilities.map(f => [`<b>${esc(f.name)}</b><div class="text-xs text-slate-400">${f.id}</div>`, `<button onclick="editCode('${f.id}')" class="font-semibold text-brand hover:underline" aria-label="${f.clientCode ? esc(f.clientCode) : '+ Add'}: client code of ${esc(f.name)}. Change">${f.clientCode ? `<span class="font-mono">${esc(f.clientCode)}</span>` : '+ Add'}</button>`, `<span class="rounded-md ${f.type === 'Apex' ? 'bg-brand-50 text-brand-700' : 'bg-tifa-50 text-tifa-700'} px-2 py-0.5 text-xs font-semibold">${f.type}</span>`, esc(district(f.district).name), esc(f.doctor), esc(f.coordinator)]), fields: [['Facility name', 'text'], ['Type', 'select:Apex,Satellite'], ['District', 'select:districts'], ['Lead doctor', 'text'], ['TB care coordinator', 'text'], ['Address', 'text']] },
     doctors: { label: 'Doctors', cols: ['Doctor', 'Facility', 'Specialty', 'Mobile'], rows: () => DATA.doctors.map(d => [`<b>${esc(d.name)}</b><div class="text-xs text-slate-400">${d.id}</div>`, `${esc(facility(d.facility).name)}<div class="text-xs text-slate-400">${d.facility}</div>`, esc(d.specialty) || '<span class="text-slate-400">–</span>', esc(d.mobile) || '<span class="text-slate-400">–</span>']) },
     labs: { label: 'Labs (X-ray / TBI)', cols: ['Lab', 'Kind', 'District', 'Registered for', 'Doing now (set by the lab)', 'Home visits (set by the lab)', 'Registered phone'], rows: () => DATA.labs.map(l => [`<b>${esc(l.name)}</b><div class="text-xs text-slate-400">${l.id}</div>`, l.kind, esc(district(l.district).name), `<div class="flex flex-wrap gap-1">${l.tests.map(testChip).join('')}</div>`, `<div class="flex flex-wrap gap-1.5">${l.tests.map(t => `<button onclick="toggleLabTest('${l.id}','${t}')" title="Tap to switch ${labOffers(l, t) ? 'off' : 'on'} (same as the lab doing it in the Lab app)" class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${labOffers(l, t) ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-slate-100 text-slate-400 ring-slate-200 line-through'}">${labOffers(l, t) ? '●' : '○'} ${test(t).short}</button>`).join('')}</div>`, `<div class="flex flex-wrap gap-1.5">${l.tests.map(t => `<button onclick="toggleLabHome('${l.id}','${t}')" aria-pressed="${labHomeFor(l, t)}" title="Tap to switch home visits ${labHomeFor(l, t) ? 'off' : 'on'} for this test" class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${labHomeFor(l, t) ? 'bg-brand-50 text-brand-700 ring-brand-100' : 'bg-slate-100 text-slate-500 ring-slate-200'}">${labHomeFor(l, t) ? '●' : '○'} ${test(t).short}</button>`).join('')}</div>`, `<span class="font-mono text-xs">${l.phone}</span>`]), fields: [['Lab name', 'text'], ['Kind', 'select:Standalone,In-house'], ['District', 'select:districts'], ['Tests offered', 'checks:tests'], ['MOU valid till', 'date'], ['Contact phone', 'text']] },
@@ -76,56 +76,39 @@
     panel.style.minHeight = panel.offsetHeight + 'px';          // no jump while the new tab is drawn
     requestAnimationFrame(() => { panel.style.minHeight = ''; });
     panel.innerHTML = `<div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3"><div><h2 class="text-sm font-bold text-tifa-800">${m.label}</h2><p class="text-xs text-slate-500">${rows.length} records · ${tab === 'doctors' ? 'offered in "Advised by" on a voucher, for TPT and for consultations' : (list || tab === 'geo') ? 'used across vouchers, the lab app and dashboards' : 'fixed list, set up with the system'}</p></div>
-      ${list ? `<button onclick="addRecord()" class="${btnPrimary} !py-1.5">+ Add</button>` : tab === 'geo' ? `<button onclick="addRecord()" class="${btnPrimary} !py-1.5">+ Add district</button>` : ''}</div>
-      <div class="overflow-x-auto"><table class="min-w-full text-sm"><thead class="bg-slate-50 text-left text-xs font-semibold text-slate-500"><tr>${m.cols.map(c => `<th scope="col" class="px-5 py-3">${c}</th>`).join('')}${list ? '<th scope="col" class="px-5 py-3 text-right">Active</th>' : ''}${tab === 'facilities' ? '<th scope="col" class="px-5 py-3 text-right">Actions</th>' : ''}</tr></thead>
-      <tbody class="divide-y divide-slate-100">${rows.map((r, i) => `<tr class="hover:bg-slate-50 ${list && !list[i].active ? 'opacity-60' : ''}">${r.map(c => `<td class="px-5 py-3 text-slate-700">${c}</td>`).join('')}${list ? `<td class="px-5 py-3 text-right"><label class="inline-flex cursor-pointer items-center gap-2 text-xs text-slate-600"><input type="checkbox" ${list[i].active ? 'checked' : ''} onchange="setActive('${list[i].id}', this.checked)" class="h-4 w-4 accent-[#2C5457]" aria-label="${esc(list[i].name)} is active"> ${list[i].active ? 'Yes' : 'No'}</label></td>` : ''}${tab === 'facilities' ? `<td class="px-5 py-3 text-right whitespace-nowrap"><div class="inline-flex items-center gap-2"><button onclick="editFacility('${list[i].id}')" class="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100">Edit</button><button onclick="setActive('${list[i].id}', ${!list[i].active})" class="rounded-md border px-2.5 py-1 text-xs font-semibold ${list[i].active ? 'border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100' : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'}">${list[i].active ? 'Make Inactive' : 'Make Active'}</button></div></td>` : ''}</tr>`).join('')}</tbody></table></div></div>`;
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3"><div><h2 class="text-sm font-bold text-tifa-800">${m.label}</h2><p class="text-xs text-slate-500">${rows.length} records · ${tab === 'doctors' ? 'offered in "Advised by" on a voucher, for TPT and for consultations' : list ? 'used across vouchers, the lab app and dashboards' : tab === 'geo' ? 'states are fixed; a Super Admin can add a district' : 'fixed list, set up with the system'}</p></div>
+      ${list || tab === 'geo' ? `<button onclick="addRecord()" class="${btnPrimary} !py-1.5">${tab === 'geo' ? '+ Add district' : '+ Add'}</button>` : ''}</div>
+      <div class="overflow-x-auto"><table class="min-w-full text-sm"><thead class="bg-slate-50 text-left text-xs font-semibold text-slate-500"><tr>${m.cols.map(c => `<th scope="col" class="px-5 py-3">${c}</th>`).join('')}${tab === 'facilities' ? '<th scope="col" class="px-5 py-3"><span class="sr-only">Change</span></th>' : ''}${list ? '<th scope="col" class="px-5 py-3 text-right">Active</th>' : ''}</tr></thead>
+      <tbody class="divide-y divide-slate-100">${rows.map((r, i) => `<tr class="hover:bg-slate-50 ${list && !list[i].active ? 'opacity-60' : ''}">${r.map(c => `<td class="px-5 py-3 text-slate-700">${c}</td>`).join('')}${tab === 'facilities' ? `<td class="px-5 py-3"><button onclick="editFacility('${list[i].id}')" class="text-xs font-semibold text-brand hover:underline" aria-label="Edit ${esc(list[i].name)}">Edit</button></td>` : ''}${list ? `<td class="px-5 py-3 text-right"><label class="inline-flex cursor-pointer items-center gap-2 text-xs text-slate-600"><input type="checkbox" ${list[i].active ? 'checked' : ''} onchange="setActive('${list[i].id}', this.checked)" class="h-4 w-4 accent-[#2C5457]" aria-label="${esc(list[i].name)} is active"> ${list[i].active ? 'Yes' : 'No'}</label></td>` : ''}</tr>`).join('')}</tbody></table></div></div>`;
   }
   async function setActive(id, on) {
     try { await api('PATCH', `/${tab}/${id}`, { is_active: on }); toast(on ? 'Switched on' : 'Switched off', on ? 'ok' : 'warn'); await refresh(); } catch (e) { apiFailed(e); await refresh(); }
   }
-  function editFacility(id) {
-    const f = facility(id);
-    const districts = DATA.districts.map(d => [d.id, `${d.name}, ${byId(DATA.states, d.state).name}`]);
-    const form = txt('eName', 'Facility name', `maxlength="120" value="${esc(f.name)}"`)
-      + sel('eType', 'Type', [['Apex', 'Apex'], ['Satellite', 'Satellite']])
-      + sel('eDistrict', 'District', districts)
-      + txt('eCoord', 'TB care coordinator (name)', `maxlength="100" value="${esc(f.coordinator || '')}"`)
-      + txt('eCode', "Client's clinic code (optional)", `maxlength="30" value="${esc(f.clientCode || '')}"`);
-    openModal(`Edit facility · ${f.id}`, `<div class="grid gap-3">${form}</div>`, { footer: `<button onclick="closeModal()" class="${btnGhost}">Back</button><button onclick="saveEditFacility('${id}')" class="${btnPrimary}">Save</button>` });
-    document.getElementById('eType').value = f.type;
-    document.getElementById('eDistrict').value = f.district;
-  }
-  async function saveEditFacility(id) {
-    const v = el => document.getElementById(el).value.trim();
-    const body = { name: v('eName'), facility_type: v('eType'), district_id: v('eDistrict'), coordinator_name: v('eCoord') || null, client_code: v('eCode') };
-    if (body.name.length < 2) { toast('Enter the facility name', 'warn'); return; }
-    try { const r = await api('PATCH', `/facilities/${id}`, body); closeModal(); toast(`${esc(r.name)} updated`); await refresh(); } catch (e) { apiFailed(e); }
-  }
   const sel = (id, label, opts) => `<div><label class="${labelCls}" for="${id}">${label}</label><select id="${id}" class="${inputCls}">${opts.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('')}</select></div>`;
   const txt = (id, label, extra = '') => `<div><label class="${labelCls}" for="${id}">${label}</label><input id="${id}" class="${inputCls}" ${extra}></div>`;
   function addRecord() {
-    const states = DATA.states.map(s => [s.id, s.name]);
     const districts = DATA.districts.map(d => [d.id, `${d.name}, ${byId(DATA.states, d.state).name}`]);
     // A doctor always belongs to a facility that is already in the list: it is chosen, never typed.
     const facs = DATA.facilities.filter(f => f.active !== false).map(f => [f.id, `${f.name} · ${district(f.district).name} (${f.id})`]);
     if (tab === 'doctors' && !facs.length) { toast('Add a facility first', 'warn'); return; }
     const form = tab === 'geo'
-      ? sel('mState', 'State', states) + txt('mName', 'District name', 'maxlength="60" placeholder="e.g. Salem"') + txt('mCode', 'District code (optional, 2–6 chars)', 'maxlength="6" placeholder="e.g. SLM"')
+      ? sel('mState', 'State', [['', 'Select the state']].concat(DATA.states.map(x => [x.id, x.name]))) + txt('mName', 'District name', 'maxlength="60"')
+        + txt('mDCode', 'District code (optional)', 'maxlength="3" autocapitalize="characters" aria-describedby="mDCodeHelp" placeholder="e.g. TRY"') + `<p id="mDCodeHelp" class="-mt-2 text-xs text-slate-500">Three letters, like CHN for Chennai. Leave it empty and the system makes one from the name.</p>`
       : tab === 'doctors'
       ? sel('mFac', 'Facility', [['', 'Select the facility']].concat(facs)) + txt('mName', 'Doctor\'s name', 'maxlength="100" placeholder="Dr. "') + txt('mSpec', 'Specialty (optional)', 'maxlength="60"') + txt('mPhone', 'Mobile (optional, 10 digits)', 'inputmode="numeric" maxlength="10"') + txt('mReg', 'Registration number (optional)', 'maxlength="30"')
       : tab === 'facilities'
       ? txt('mName', 'Facility name', 'maxlength="120"') + sel('mType', 'Type', [['Apex', 'Apex'], ['Satellite', 'Satellite']]) + sel('mDistrict', 'District', districts) + txt('mCoord', 'TB care coordinator (name)', 'maxlength="100"') + txt('mNewCode', "Client's clinic code (optional)", 'maxlength="30"')
       : txt('mName', 'Lab name', 'maxlength="120"') + sel('mKind', 'Kind', [['Standalone', 'Standalone'], ['In-house', 'In-house']]) + sel('mDistrict', 'District', districts) + txt('mPhone', 'Registered phone (10 digits)', 'inputmode="numeric" maxlength="10"')
         + `<fieldset><legend class="${labelCls}">Tests the lab is registered for</legend><div class="flex flex-wrap gap-3">${DATA.tests.map(t => `<label class="flex items-center gap-1.5 text-sm"><input type="checkbox" name="mTest" value="${t.id}" class="h-4 w-4 accent-[#1A47A0]"> ${t.short}</label>`).join('')}</div></fieldset>`;
-    openModal(tab === 'geo' ? 'Add district' : `Add – ${MASTERS[tab].label}`, `<div class="grid gap-3">${form}</div>`, { footer: `<button onclick="closeModal()" class="${btnGhost}">Back</button><button onclick="saveRecord()" class="${btnPrimary}">Save</button>` });
+    openModal(tab === 'geo' ? 'Add a district' : `Add – ${MASTERS[tab].label}`, `<div class="grid gap-3">${form}</div>`, { footer: `<button onclick="closeModal()" class="${btnGhost}">Back</button><button onclick="saveRecord()" class="${btnPrimary}">Save</button>` });
   }
   async function saveRecord() {
     const v = id => document.getElementById(id).value.trim();
     if (tab === 'geo') {
-      const body = { state_id: v('mState'), name: v('mName'), district_id: v('mCode') || null };
-      if (!body.state_id) { toast('Select a state', 'warn'); return; }
+      const body = { state_id: v('mState'), name: v('mName'), district_id: v('mDCode').toUpperCase() || null };
+      if (!body.state_id) { toast('Select the state', 'warn'); return; }
       if (body.name.length < 2) { toast('Enter the district name', 'warn'); return; }
+      if (body.district_id && !/^[A-Z]{3}$/.test(body.district_id)) { toast('The district code is three letters, like CHN', 'warn'); return; }
       try { const r = await api('POST', '/districts', body); closeModal(); toast(`${esc(r.name)} added (${r.district_id})`); await refresh(); } catch (e) { apiFailed(e); }
       return;
     }
@@ -137,6 +120,21 @@
     if (tab === 'doctors' && body.mobile && !/^[6-9]\d{9}$/.test(body.mobile)) { toast('Enter a 10-digit mobile number, or leave it empty', 'warn'); return; }
     if (tab === 'labs' && !body.tests.length) { toast('Tick at least one test', 'warn'); return; }
     try { const r = await api('POST', `/${tab}`, body); closeModal(); toast(`${esc(r.name)} added (${r.doctor_id || r.lab_id || r.facility_id})`); await refresh(); } catch (e) { apiFailed(e); }
+  }
+  // Change a clinic. Its district can only be one of the same state: users see one state, so a move across states would move its people too.
+  function editFacility(id) {
+    const f = facility(id), st = district(f.district).state;
+    const districts = DATA.districts.filter(d => d.state === st).map(d => [d.id, d.name]);
+    openModal('Edit clinic', `<p class="mb-3 text-sm text-slate-600">${esc(f.name)} · ${f.id}</p><div class="grid gap-3">${txt('mName', 'Facility name', 'maxlength="120"')}${sel('mType', 'Type', [['Apex', 'Apex'], ['Satellite', 'Satellite']])}${sel('mDistrict', `District (${esc(byId(DATA.states, st).name)})`, districts)}${txt('mCoord', 'TB care coordinator (name)', 'maxlength="100"')}${txt('mCode', "Client's clinic code (optional)", 'maxlength="30"')}</div>`,
+      { footer: `<button onclick="closeModal()" class="${btnGhost}">Back</button><button onclick="saveFacility('${id}')" class="${btnPrimary}">Save</button>` });
+    const set = (k, val) => { document.getElementById(k).value = val || ''; };
+    set('mName', f.name); set('mType', f.type); set('mDistrict', f.district); set('mCoord', f.coordinator); set('mCode', f.clientCode);
+  }
+  async function saveFacility(id) {
+    const v = k => document.getElementById(k).value.trim();
+    const body = { name: v('mName'), facility_type: v('mType'), district_id: v('mDistrict'), coordinator_name: v('mCoord'), client_code: v('mCode') };
+    if (body.name.length < 2) { toast('Enter the name', 'warn'); return; }
+    try { await api('PATCH', `/facilities/${id}`, body); closeModal(); toast('Clinic saved'); await refresh(); } catch (e) { apiFailed(e); }
   }
   window.addEventListener('hashchange', () => { tab = location.hash.slice(1); render(); });
   if (adminOnly()) render();

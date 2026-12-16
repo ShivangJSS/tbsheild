@@ -16,5 +16,16 @@
  "checkin_well_reply": ["well", ["name"], {}],
  "tpt_complete": ["completinon", ["name", "taken", "total"], {}],
  "test_done": ["done", ["name", "test", "test_date"], {}],
- "visit_confirmed": ["visit", ["name", "facility", "date"], {}]
+ "visit_confirmed": ["visit", ["name", "facility", "date"], {}],
+ "consult_doctor_times": ["sharingtime", ["doctor", "name", "age_sex", "ben_id", "reason"], {"Share my times": "share_times", "Not available": "doctor_unavailable"}],
+ "consult_choose_time": ["doctimingtoben", ["name", "doctor", "test"], {"View Slots": "view_slots"}],
+ "consult_noslot_reply": ["consult_ben_noslot_u", ["coordinator"], {}],
+ "consult_link_patient": ["videocall", ["doctor", "date_time", "meet_link"], {"Join video call": "ok", "Reschedule": "reschedule"}],
+ "consult_link_doctor": ["linkformeeting", ["name", "date", "time", "end_time", "meet_link", "name"], {}],
+ "consult_outcome_ask": ["consult_outcome_ask_u", ["name"], {"Completed": "consult_done", "No-show": "consult_no_show"}],
+ "consult_unavailable_reply": ["consult_doc_unavailable_u", ["coordinator"], {}],
+ "consult_completed_reply": ["consult_outcome_completed_u", [], {}],
+ "consult_no_show_reply": ["consult_outcome_noshow_u", ["coordinator", "name"], {}],
+ "consult_thanks": ["consult_ben_thanks_u", ["doctor_plain", "coordinator"], {}],
+ "eprescription": ["eprescription", ["name", "doctor"], {"Download": "prescription"}]
 }

@@ -21,7 +21,13 @@ from ..security import utcnow
 
 log = logging.getLogger("tbshield.provider")         # never a phone number, a message ID or the words of a message
 
-ACTIONS = ("taken", "not_taken", "side_effect", "call_me", "well", "ok", "forgot", "medicine_finished")      # what a button can mean
+ACTIONS = ("taken", "not_taken", "side_effect", "call_me", "well", "ok", "forgot", "medicine_finished",      # what a button can mean
+           "reschedule", "prescription", "share_times", "doctor_unavailable", "consult_done", "consult_no_show",      # teleconsultation (15 Dec 2026)
+           "view_slots", "pick_slot", "no_slot")
+# Which message each teleconsultation meaning belongs to. A tap with it under any other message changes nothing.
+CONSULT_ACTIONS = {"reschedule": "consult_link_patient", "prescription": "eprescription", "share_times": "consult_doctor_times",
+                   "doctor_unavailable": "consult_doctor_times", "consult_done": "consult_outcome_ask", "consult_no_show": "consult_outcome_ask",
+                   "view_slots": "consult_choose_time", "pick_slot": "consult_slot_list", "no_slot": "consult_slot_list"}
 STATUSES = ("Sent", "Delivered", "Read", "Failed")
 REPORT_FILE = "Lab-report.pdf"          # no name or test in the file name: phones are shared
 
@@ -37,6 +43,8 @@ class Outgoing:
     document_url: str | None = None
     text: str | None = None                        # set: an ordinary message, allowed for 24 hours after the number wrote to us. No template is used
     buttons: tuple[tuple[str, str], ...] = ()      # ordinary messages only, up to 3: (ID, words on the button)
+    rows: tuple[tuple[str, str, str], ...] = ()    # ordinary list message only, up to 10: (ID, title up to 24 letters, description up to 72)
+    list_button: str = ""                          # with rows: the words on the button that opens the list
 
 
 class SendError(Exception):
@@ -103,6 +111,11 @@ class DirectApiProvider:
         base = {"messaging_product": "whatsapp", "recipient_type": "individual", "to": "91" + out.to}
         if out.image_url: return base | {"type": "image", "image": {"caption": out.text, "link": out.image_url}}
         if out.document_url: return base | {"type": "document", "document": {"caption": out.text, "link": out.document_url, "filename": REPORT_FILE}}
+        if out.rows:
+            if media or out.buttons or not 0 < len(out.rows) <= 10 or not 0 < len(out.list_button) <= 20 or len({i for i, _, _ in out.rows}) != len(out.rows) \
+                    or any(not 0 < len(i) <= 200 or not 0 < len(title) <= 24 or len(about) > 72 for i, title, about in out.rows): raise Refused("list_not_allowed")
+            return base | {"type": "interactive", "interactive": {"type": "list", "body": {"text": out.text}, "action": {"button": out.list_button, "sections": [
+                {"title": "Times", "rows": [{"id": i, "title": title} | ({"description": about} if about else {}) for i, title, about in out.rows]}]}}}
         if out.buttons:
             return base | {"type": "interactive", "interactive": {"type": "button", "body": {"text": out.text},
                            "action": {"buttons": [{"type": "reply", "reply": {"id": i, "title": words}} for i, words in out.buttons]}}}

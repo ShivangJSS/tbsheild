@@ -15,7 +15,7 @@ from ..config import settings
 from ..security import local_today, to_local, utcnow
 from .common import make_message, number_setting
 from .sender import apply_status, said_not_taken
-from .whatsapp import ACTIONS, Event
+from .whatsapp import ACTIONS, CONSULT_ACTIONS, Event
 from .whatsapp_auto import answer, topic
 
 DOSE_MESSAGES = ("dose_reminder", "missed_dose", "dose_repeat")
@@ -45,7 +45,7 @@ def handle(db: Session, events: list[Event]) -> dict:
 def _known(db: Session, e: Event) -> m.MessageLog | None:
     """Our message, if this tap has a meaning we set for it. Such a tap gets its own answer, or none if it was tapped twice."""
     msg = _message(db, e.provider_message_id)
-    ok = msg and msg.recipient == "beneficiary" and msg.recipient_mobile == e.mobile and e.kind == "button"
+    ok = msg and msg.recipient in ("beneficiary", "doctor") and msg.recipient_mobile == e.mobile and e.kind == "button"
     return msg if ok and json.loads(msg.buttons_json or "{}").get(e.button or "") in ACTIONS else None
 
 
@@ -125,6 +125,8 @@ def _unclear(db: Session, mobile: str | None, about: tuple[str, str] = ("WhatsAp
 
 def _reply(db: Session, e: Event, row: m.WebhookEvent) -> str:
     msg = _message(db, e.provider_message_id)
+    if msg and msg.recipient == "doctor" and msg.ref_type == "consult" and e.kind == "button" and e.mobile and msg.recipient_mobile == e.mobile:
+        return _doctor_tap(db, e, msg)
     if msg and not e.mobile and msg.recipient == "beneficiary":        # WhatsApp can hide the number of people with a username
         ben = db.get(m.Beneficiary, msg.beneficiary_id)
         return _task(db, "WhatsApp reply", f"WhatsApp reply to a message sent to {ben.name}, number not shown – call. No dose was changed", ben, ben.facility_id, "reply", str(msg.message_id))
@@ -136,6 +138,12 @@ def _reply(db: Session, e: Event, row: m.WebhookEvent) -> str:
         kind, more = _about(e)
         return _task(db, kind, f"{ben.name} replied on WhatsApp{more} – call. No dose was changed", ben, ben.facility_id, "stop" if "stop" in more else "reply", str(msg.message_id))
     if action == "ok": return "No change"          # "Ok" or "Understood" under a message: nothing to do
+    if action in CONSULT_ACTIONS:
+        if CONSULT_ACTIONS[action] != msg.template_id: return "No change"
+        if action in ("view_slots", "pick_slot", "no_slot"): return _slots(db, ben, msg, action, e.button or "")
+        if action == "reschedule":
+            return _task(db, "Call back", f"{ben.name} asked on WhatsApp to change the video consultation time ({msg.ref_id}) – call", ben, ben.facility_id, "consult", msg.ref_id or str(msg.message_id))
+        return _task(db, "WhatsApp reply", f"{ben.name} asked on WhatsApp for the prescription file ({msg.ref_id}) – share it", ben, ben.facility_id, "reply", str(msg.message_id))
     if action in ("forgot", "medicine_finished"):
         if msg.template_id != "dose_not_taken_reply": return "No change"
         first = _first(db, msg, row, ("forgot", "medicine_finished"))
@@ -212,3 +220,77 @@ def _dose_answer(db: Session, ben: m.Beneficiary, msg: m.MessageLog, course: m.T
     due = db.scalar(select(func.min(m.DoseLog.due_date)).where(m.DoseLog.course_id == course.course_id, m.DoseLog.status == "Pending", m.DoseLog.due_date > local_today()))
     _ack(db, "dose_taken_reply", ben, msg, {"name": ben.name, "dose_no": dose.dose_no, "total": reg.total_doses, "next": f"Your next dose is on {due:%d %b %Y}." if due else "There are no more doses to come.",
                                             "next_date": f"{due:%d %b %Y}" if due else ""})        # empty after the last dose: a template that names the next date cannot be used
+
+
+def _coordinator(db: Session, ben: m.Beneficiary, c: m.Teleconsult) -> str:
+    """Who will act: the clinic's coordinator, who gets the task, or else the one who booked the consultation."""
+    who = db.get(m.AppUser, db.get(m.Facility, ben.facility_id).coordinator_user_id or 0)
+    return who.name if who else c.coordinator_name or "your coordinator"
+
+
+def _doctor_ack(db: Session, template: str, ben: m.Beneficiary, msg: m.MessageLog, values: dict | None = None) -> None:
+    """Our answer to the doctor's tap, to the doctor's number. One of each kind for each message."""
+    key = f"ack:{template}:{msg.message_id}"
+    if settings.whatsapp_mode == "off" or db.scalar(select(m.MessageLog.message_id).where(m.MessageLog.auto_key == key)): return
+    make_message(db, template, ben, msg.recipient_mobile, values or {}, "consult", msg.ref_id, recipient="doctor", auto_key=key, expires_at=utcnow() + timedelta(hours=1))
+    db.flush()
+
+
+def _doctor_tap(db: Session, e: Event, msg: m.MessageLog) -> str:
+    """A button the doctor tapped under our teleconsultation message, from the number we sent it to. It counts only while
+    the consultation is still at that step and that doctor is still assigned; otherwise nothing changes."""
+    from ..routers.consults import event, send_thanks
+    action = json.loads(msg.buttons_json or "{}").get(e.button or "")
+    c = db.scalar(select(m.Teleconsult).where(m.Teleconsult.consult_id == msg.ref_id).with_for_update())
+    if not c or CONSULT_ACTIONS.get(action or "") != msg.template_id: return "No change"
+    doctor, ben = db.get(m.Doctor, c.doctor_id), db.get(m.Beneficiary, c.beneficiary_id)
+    if not doctor or doctor.mobile != msg.recipient_mobile or not ben or ben.is_deleted: return "No change"
+    if action in ("share_times", "doctor_unavailable"):
+        if c.status != "Awaiting doctor": return "No change"
+        if action == "share_times":
+            event(db, c.consult_id, doctor.name, "wa", "Doctor tapped \"Share my times\" on WhatsApp")
+            return _task(db, "Teleconsultation", f"{doctor.name} is ready to give times for {ben.name} ({c.consult_id}) – call the doctor and enter the times", ben, ben.facility_id, "consult", c.consult_id)
+        event(db, c.consult_id, doctor.name, "wa", "Doctor tapped \"Not available\" on WhatsApp")
+        _doctor_ack(db, "consult_unavailable_reply", ben, msg, {"coordinator": _coordinator(db, ben, c)})
+        return _task(db, "Teleconsultation", f"{doctor.name} is not available for {ben.name} ({c.consult_id}) – choose another doctor or ask again", ben, ben.facility_id, "consult", c.consult_id)
+    if c.status != "Scheduled" or not c.scheduled_at or c.scheduled_at > utcnow(): return "No change"
+    if action == "consult_done":
+        c.status = "Completed"
+        event(db, c.consult_id, doctor.name, "wa", "Doctor marked the consultation completed on WhatsApp")
+        _doctor_ack(db, "consult_completed_reply", ben, msg)
+        send_thanks(db, c, ben, doctor)
+        return "Applied"
+    c.status = "No-show"
+    event(db, c.consult_id, doctor.name, "wa", f"Doctor said on WhatsApp that {ben.name} did not join")
+    _doctor_ack(db, "consult_no_show_reply", ben, msg, {"coordinator": _coordinator(db, ben, c), "name": ben.name})
+    return _task(db, "Call back", f"{ben.name} did not join the video consultation ({c.consult_id}) – call and book a new time", ben, ben.facility_id, "consult", c.consult_id)
+
+
+SLOT_ROW, NONE_ROW = "slot:", "slot:none"
+
+
+def _slots(db: Session, ben: m.Beneficiary, msg: m.MessageLog, action: str, row_id: str) -> str:
+    """The person chooses the time on WhatsApp. "View Slots" under the approved template answers with a list of the doctor's
+    times (an ordinary message: the tap has opened the 24-hour window). A time picked from that list is booked like the coordinator's
+    confirm, after the same checks. Only while the consultation is waiting for the person, so the first choice stays."""
+    from ..routers.consults import pick_slot, slot_label
+    c = db.scalar(select(m.Teleconsult).where(m.Teleconsult.consult_id == msg.ref_id).with_for_update())
+    if not c or c.beneficiary_id != ben.beneficiary_id or c.status != "Awaiting patient": return "No change"
+    doctor = db.get(m.Doctor, c.doctor_id)
+    slots = [x for x in db.scalars(select(m.ConsultSlot).where(m.ConsultSlot.consult_id == c.consult_id).order_by(m.ConsultSlot.proposed_at))
+             if x.proposed_at > utcnow() + timedelta(minutes=30)][:9]
+    if action == "view_slots":
+        if not slots or not doctor:
+            return _task(db, "Teleconsultation", f"{ben.name} tapped View Slots, but none of the doctor's times is still ahead ({c.consult_id}) – ask the doctor again and call", ben, ben.facility_id, "consult", c.consult_id)
+        rows = [[f"{SLOT_ROW}{x.slot_id}", slot_label(x.proposed_at), "", "pick_slot"] for x in slots] + [[NONE_ROW, "None of these suit me", "Your coordinator will call you", "no_slot"]]
+        _ack(db, "consult_slot_list", ben, msg, {"doctor": doctor.name, "_rows": rows, "_list_button": "Choose a time"})
+        return "Applied"
+    if action == "no_slot":
+        _ack(db, "consult_noslot_reply", ben, msg, {"coordinator": _coordinator(db, ben, c)})
+        return _task(db, "Call back", f"None of the doctor's times suit {ben.name} ({c.consult_id}) – call to find a time", ben, ben.facility_id, "consult", c.consult_id)
+    chosen = next((x for x in slots if f"{SLOT_ROW}{x.slot_id}" == row_id), None)
+    if not chosen or not doctor:
+        return _task(db, "Teleconsultation", f"{ben.name} picked a time on WhatsApp that is no longer open ({c.consult_id}) – call", ben, ben.facility_id, "consult", c.consult_id)
+    if not pick_slot(db, c, chosen, ben, doctor):
+        return _task(db, "Teleconsultation", f"{ben.name} picked {slot_label(chosen.proposed_at)}, but {doctor.name} is now busy then ({c.consult_id}) – call", ben, ben.facility_id, "consult", c.consult_id)
+    return "Applied"

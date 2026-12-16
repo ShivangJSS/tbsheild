@@ -41,10 +41,11 @@ class Settings(BaseSettings):
     whatsapp_webhook_path_key: str = ""   # only for a gateway that cannot send a header: a long random last part of the address, .../webhooks/whatsapp/<key>.
                                           # Weaker than a header (an address is shown in the gateway's settings and in web server logs). Empty: that address does not exist
     whatsapp_verify_token: str = ""       # for the provider's one-time address check (GET). Not the same value as the secret: it travels in the address
-    meet_connected: bool = False          # False: the Meet links are placeholders, so no message with a link is sent
-    google_client_id: str = ""
+    meet_connected: bool = False          # True: each consultation gets a real Google Meet room from Google (needs the three GOOGLE_ keys).
+                                          # False: a placeholder until the coordinator pastes a link. Either way only a real link is sent
+    google_client_id: str = ""            # OAuth client of the Google Workspace project with the Meet REST API on
     google_client_secret: SecretStr = SecretStr("")
-    google_refresh_token: SecretStr = SecretStr("")
+    google_refresh_token: SecretStr = SecretStr("")   # given once by a Workspace admin, scope meetings.space.created
     public_base_url: str = ""             # public address of the API, e.g. https://example.org/tbshield/api/v1 (for QR pictures)
 
     @property
@@ -100,6 +101,8 @@ class Settings(BaseSettings):
             problems.append("WHATSAPP_MODE must be off, test or live")
         if self.whatsapp_provider not in ("none", "fake", "directapi"):
             problems.append("WHATSAPP_PROVIDER must be none, fake or directapi")
+        if self.meet_connected and not (self.google_client_id.strip() and self.google_client_secret.get_secret_value().strip() and self.google_refresh_token.get_secret_value().strip()):
+            problems.append("MEET_CONNECTED=true needs GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET and GOOGLE_REFRESH_TOKEN")
         if self.whatsapp_provider == "fake" and self.environment != "local":
             problems.append("the fake WhatsApp provider is for local use only")
         if self.whatsapp_mode == "live" and self.environment != "production":

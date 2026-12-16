@@ -199,7 +199,7 @@ def test_the_template_check_only_reads_and_finds_changes(monkeypatch, capsys):
     listed[0]["status"] = "PAUSED"; listed[1]["components"][0]["text"] += "!"; listed.pop()
     assert run({"data": listed}) == 1 and run({}) == 1 and run({}, 500) == 1
     shown = capsys.readouterr().out
-    assert all(x in shown for x in ("All 37 templates match", "resend3", "xyz: status has changed", "issue: body has changed", "reportonwhhatsaptobeneficiary: not in")) and KEY not in shown
+    assert all(x in shown for x in ("All 48 templates match", "resend3", "xyz: status has changed", "issue: body has changed", "consult_ben_noslot_u: not in")) and KEY not in shown
 
 
 GOOD = {"messaging_product": "whatsapp", "contacts": [{"input": "91" + ME, "wa_id": "91" + ME}], "messages": [{"id": "wamid.TEST123==", "message_status": "accepted"}]}      # the shape of the real reply
@@ -1103,7 +1103,7 @@ def test_only_a_super_admin_sees_the_status_and_it_has_no_secrets(web, on):
 def test_a_template_can_be_switched_on_only_when_everything_fits(web, api, monkeypatch):
     a = web("sadhana")
     data = a.get("/provider-templates").json()
-    assert len(data["provider"]) == 37 and data["matches"] == []         # nothing is matched by itself
+    assert len(data["provider"]) == 48 and data["matches"] == []         # nothing is matched by itself
     assert all(p["body"] and p["status"] == "APPROVED" for p in data["provider"])
     # None of the real 14 asks about a dose, so this made-up one is used for the rules
     one, wording = "made_up_dose", "Hello {{1}}, did you take your dose?"
@@ -1122,12 +1122,12 @@ def test_a_template_can_be_switched_on_only_when_everything_fits(web, api, monke
     assert put(lang="Tamil").status_code == 422                          # the provider's templates are in English
     assert put("tpt_complete").status_code == 422                        # Taken / Not taken belong to dose messages only
     assert put("result_to_coordinator", value_names=["test"], buttons={}).status_code == 422
-    assert put("consult_link_patient", value_names=["doctor"], buttons={}).status_code == 422
+    assert put("consult_link_patient", value_names=["doctor"], buttons={}).status_code == 200      # a link message can be matched without Meet: the sender never sends a placeholder
     r = put()
     assert r.status_code == 200, r.text
     assert r.json()["is_active"] and r.json()["provider_template_id"] == "77"
     assert put(is_active=False, is_approved=False, signed_off_by=None, buttons={}).json()["is_active"] is False     # a draft may be incomplete
-    assert len(a.get("/provider-templates").json()["matches"]) == 1
+    assert len(a.get("/provider-templates").json()["matches"]) == 2          # dose_reminder, and consult_link_patient above
     assert any("WhatsApp template" in x["detail"] for x in a.get("/activity?size=20").json()["items"])
 
 

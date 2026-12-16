@@ -122,7 +122,7 @@ def test_teleconsultation_to_prescription(web):
     assert web("jothi").get(f"/prescriptions/{rx.json()['prescription_id']}/pdf").status_code == 404
     db = session_db()
     sent = db.scalars(select(m.MessageLog.template_id).where(m.MessageLog.ref_id == cid).order_by(m.MessageLog.message_id)).all()
-    assert sent == ["consult_doctor_times", "consult_choose_time", "consult_link_patient", "consult_link_doctor", "eprescription"]
+    assert sent == ["consult_doctor_times", "consult_choose_time", "consult_link_patient", "consult_link_doctor", "consult_thanks", "eprescription"]
     # advice only (no medicines), and a time already agreed by phone in one step
     other_ben = register(a, name="Advice Only", mobile="9840777061")
     agreed = a.post("/consults", json={"beneficiary_id": other_ben, "doctor_id": "D02", "reason": "Result explanation", "agreed_at": soon(4, 9)})
@@ -195,7 +195,7 @@ def test_calls_and_tasks(web):
 
 def test_templates_and_message_log(web):
     a, p = web("sadhana"), web("priya.s")
-    assert len(p.get("/templates").json()) == 50
+    assert len(p.get("/templates").json()) == 57
     assert p.patch("/templates/dose_reminder", json={"body": "Changed"}).status_code == 403
     approved = next(t for t in a.get("/templates").json() if t["approval_status"] == "Approved")
     changed = a.patch(f"/templates/{approved['template_id']}", json={"body": approved["body"] + " Thank you."}).json()

@@ -1,7 +1,10 @@
 """Master tables: places, facilities, doctors, labs, tests, regimens."""
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field, model_validator
+from itertools import combinations
+
 from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from .. import models as m
@@ -32,32 +35,38 @@ def districts(state: str | None = None, _: Caller = Depends(signed_in), db: Sess
 
 
 class DistrictIn(BaseModel):
-    state_id: str = Field(min_length=2, max_length=4)
+    state_id: str
     name: str = Field(min_length=2, max_length=60)
-    district_id: str | None = Field(None, max_length=6, description="Optional short code, e.g. VNS")
+    district_id: str | None = Field(None, description="Three letters, like CHN. Empty: made from the name")
 
 
-@router.post("/districts", status_code=201, summary="Add a district")
+def district_code(db: Session, name: str) -> str:
+    """Three letters from the name, in their order, that no district uses yet: Tiruchirappalli -> TIR, else TIU, ..."""
+    letters = [c for c in name.upper() if "A" <= c <= "Z"]
+    taken = set(db.scalars(select(m.District.district_id)))
+    if letters:
+        for rest in combinations(letters[1:], 2):
+            code = letters[0] + "".join(rest)
+            if code not in taken: return code
+    raise Problem(422, "No free three-letter code could be made from this name. Type a code.", "district_code_needed")
+
+
+@router.post("/districts", status_code=201, summary="Add a district to a state (Super Admin)")
 def add_district(body: DistrictIn, caller: Caller = Depends(super_admin), db: Session = Depends(get_db)):
     state = _exists(db, m.State, body.state_id, "State")
-    name = body.name.strip()
-    if len(name) < 2:
-        raise Problem(422, "District name must be at least 2 characters.", "invalid_input")
-    if db.scalar(select(m.District.district_id).where(m.District.state_id == state.state_id, func.lower(m.District.name) == name.lower())):
-        raise Problem(409, f"{name} already exists in {state.name}.", "duplicate_district")
+    name = " ".join(body.name.split())
+    if len(name) < 2: raise Problem(422, "Type the district's name.", "district_name_missing")
+    if db.scalar(select(m.District).where(m.District.state_id == state.state_id, func.lower(m.District.name) == name.lower())):
+        raise Problem(409, f"{state.name} already has a district called {name}.", "district_exists")
     code = (body.district_id or "").strip().upper()
     if code:
-        if not code.isalnum() or len(code) < 2 or len(code) > 6:
-            raise Problem(422, "District code must be 2–6 letters or digits.", "invalid_input")
-        if db.get(m.District, code):
-            raise Problem(409, f"District code {code} is already used.", "duplicate_code")
+        if not (len(code) == 3 and code.isascii() and code.isalpha()): raise Problem(422, "The district code is three letters, like CHN.", "bad_district_code")
+        if other := db.get(m.District, code): raise Problem(409, f"The code {code} is already used by {other.name}.", "district_code_taken")
     else:
-        code = next_id(db, m.District.district_id, "D-", 3)
-    row = m.District(district_id=code, state_id=state.state_id, name=name)
-    db.add(row)
-    audit(db, caller, "Master tables", f"Added district {name} ({code}) in {state.name}", "district", code)
-    db.commit()
-    return cols(row, "district_id", "state_id", "name")
+        code = district_code(db, name)
+    d = m.District(district_id=code, state_id=state.state_id, name=name)
+    db.add(d); audit(db, caller, "Master tables", f"Added district {name} ({code}), {state.name}", "district", code); db.commit()
+    return cols(d, "district_id", "state_id", "name")
 
 
 @router.get("/tests", summary="Tests with their allowed results")
@@ -90,7 +99,7 @@ class FacilityIn(BaseModel):
 
 
 class FacilityPatch(BaseModel):
-    district_id: str | None = None
+    district_id: str | None = Field(None, description="Another district of the same state")
     name: str | None = Field(None, min_length=2, max_length=120)
     facility_type: str | None = Field(None, pattern="^(Apex|Satellite)$")
     coordinator_name: str | None = Field(None, max_length=100)
@@ -141,28 +150,28 @@ def add_facility(body: FacilityIn, caller: Caller = Depends(super_admin), db: Se
 def change_facility(facility_id: str, body: FacilityPatch, caller: Caller = Depends(super_admin), db: Session = Depends(get_db)):
     f = _exists(db, m.Facility, facility_id, "Facility")
     data = body.model_dump(exclude_unset=True, exclude_none=True)
-    if data.get("district_id"): _exists(db, m.District, data["district_id"], "District")
     if data.get("coordinator_user_id"): _exists(db, m.AppUser, data["coordinator_user_id"], "User")
     if "client_code" in data: data["client_code"] = _check_client_code(db, data["client_code"], facility_id)
+    if data.get("district_id") and data["district_id"] != f.district_id:
+        new_district = _exists(db, m.District, data["district_id"], "District")
+        if new_district.state_id != db.get(m.District, f.district_id).state_id:
+            # Program users see one state: moving a clinic to another state would move its people, vouchers and results to other users.
+            raise Problem(409, "A clinic can only be moved to a district of the same state. Add a new clinic in the other state instead.", "other_state")
     for k, v in data.items(): setattr(f, k, v)
     audit(db, caller, "Master tables", f"Changed facility {f.name}", "facility", f.facility_id); db.commit()
     return facility_out(f)
 
 
-@router.delete("/facilities/{facility_id}", summary="Delete a facility")
+@router.delete("/facilities/{facility_id}", status_code=204, summary="Delete a clinic that nothing refers to yet (Super Admin)")
 def delete_facility(facility_id: str, caller: Caller = Depends(super_admin), db: Session = Depends(get_db)):
     f = _exists(db, m.Facility, facility_id, "Facility")
-    if (
-        db.scalar(select(m.Doctor.doctor_id).where(m.Doctor.facility_id == facility_id).limit(1))
-        or db.scalar(select(m.Beneficiary.beneficiary_id).where(m.Beneficiary.facility_id == facility_id).limit(1))
-        or db.scalar(select(m.AppUser.user_id).where(m.AppUser.facility_id == facility_id).limit(1))
-    ):
-        raise Problem(409, f"Cannot delete {f.name} because doctors, beneficiaries, or users are linked to it. Switch Active off instead.", "facility_in_use")
     name = f.name
-    db.delete(f)
-    audit(db, caller, "Master tables", f"Deleted facility {name}", "facility", facility_id)
-    db.commit()
-    return {"deleted": True, "facility_id": facility_id}
+    try:
+        db.delete(f); db.flush()
+    except IntegrityError:
+        db.rollback()
+        raise Problem(409, f"{name} is already used (people, vouchers, doctors, labs or users), so it cannot be deleted. Switch it off instead.", "facility_in_use")
+    audit(db, caller, "Master tables", f"Deleted facility {name}", "facility", facility_id); db.commit()
 
 
 # ---------------------------------------------------------------- doctors

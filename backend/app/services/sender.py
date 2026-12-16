@@ -34,11 +34,14 @@ FIXED = {"tpt_start": {"word_tb": "TB"}, "dose_taken_reply": {"word_completed": 
          "dose_not_taken_reply": {"word_today": "today", "word_coordinator": "coordinator", "word_double": "double"},
          "followup_taken_reply": {"word_confirming": "confirming"}, "followup_not_taken_reply": {"word_today": "today", "word_coordinator_space": "coordinator "}}
 # Values saved with a message only for a template to use: they are not in our own text
-EXTRA = {"tpt_start": ("every_dose_weekly",), "dose_taken_reply": ("next_date",)} | {t: ("voucher_details",) for t in WITH_QR}
+EXTRA = {"tpt_start": ("every_dose_weekly",), "consult_choose_time": ("test",), "dose_taken_reply": ("next_date",), "consult_link_patient": ("date_time",), "consult_link_doctor": ("end_time",)} | {t: ("voucher_details",) for t in WITH_QR}
 # Our own texts that are complete without a template. The others need something that is not built (a choice of times, a video link, a prescription file).
 ORDINARY = {*BUTTONS, *WITH_QR, *REPORTS, "welcome", "test_done", "voucher_reminder", "voucher_reminder_home", "appointment_booked", "appointment_changed", "appointment_cancelled",
             "appointment_reminder", "visit_confirmed", "tpt_start", "tpt_complete", "dose_side_effect", "dose_taken_reply", "dose_not_taken_reply", "followup_taken_reply", "followup_not_taken_reply", "forgot_reply", "refill_reply",
             "checkin_well_reply", "call_me_reply", "already_answered"}
+# Ordinary messages that go out even with ordinary messages switched off: each is the direct answer to the person's own tap,
+# so the 24-hour window is open. The list of a doctor's times has no template: WhatsApp templates cannot carry a list.
+ANSWER_TO_TAP = ("consult_slot_list",)
 STUCK_MINUTES = 5                             # a message being sent for longer than this: we do not know what happened to it
 LINK_MINUTES = 60
 BLOCKED_VALUES = {"result": "contains_result"}          # a test result is never sent on WhatsApp (shared phones)
@@ -107,13 +110,18 @@ def still_needed(db: Session, msg: m.MessageLog, ben: m.Beneficiary, values: dic
         if not c: return False
         if t in ("consult_doctor_times", "consult_choose_time"):
             return c.status == ("Awaiting doctor" if t == "consult_doctor_times" else "Awaiting patient")
+        if t == "consult_outcome_ask":       # nobody has recorded the outcome yet, and the call was at this time
+            return c.status == "Scheduled" and bool(c.scheduled_at) and c.scheduled_at.isoformat() == values.get("_at")
+        if t == "consult_thanks": return c.status == "Completed"
+        if t == "consult_slot_list": return c.status == "Awaiting patient"       # the times may have changed since: each pick is checked again
+        if t.endswith("_reply"): return True          # our answer to the doctor's tap
         if has_real_link(c) and values.get("meet_link") and values["meet_link"] != c.meet_link: return False      # the coordinator has changed the link since
         return c.status == "Scheduled" and bool(c.scheduled_at) and c.scheduled_at.isoformat() == values.get("_at")
     return True
 
 
 def real_meet_link(db: Session, msg: m.MessageLog, values: dict) -> bool:
-    """Does this message carry the real link that a coordinator pasted for its consultation (not the made-up room code)?"""
+    """Does this message carry the consultation's real link (pasted by the coordinator or made by Google Meet), not the made-up room code?"""
     c = db.get(m.Teleconsult, msg.ref_id) if msg.ref_type == "consult" and msg.ref_id else None
     return bool(c and has_real_link(c) and values.get("meet_link") == c.meet_link)
 
@@ -159,7 +167,7 @@ def window_open(db: Session, mobile: str) -> bool:
 
 def _ordinary(db: Session, msg: m.MessageLog, values: dict, why: str) -> tuple[str, str] | tuple[None, None]:
     """No signed-off template. Can it go as an ordinary message instead? `why` is the reason to show if ordinary messages are not used for it."""
-    if not settings.whatsapp_session_messages or msg.template_id not in ORDINARY: return "Held", why
+    if msg.template_id not in ANSWER_TO_TAP and (not settings.whatsapp_session_messages or msg.template_id not in ORDINARY): return "Held", why
     if (msg.language or "English") != "English" and not settings.whatsapp_english_for_all: return "Held", "language_not_ready"
     if not window_open(db, msg.recipient_mobile): return "Held", "window_closed"
     if values.get("result") and str(values["result"]) in (msg.body or ""): return "Held", "contains_result"
@@ -205,7 +213,7 @@ def check_message(db: Session, msg: m.MessageLog) -> tuple[str, str] | tuple[Non
         tpl = english
     names = json.loads(tpl.value_names_json)
     if blocked := next((BLOCKED_VALUES[n] for n in names if n in BLOCKED_VALUES), None): return "Held", blocked
-    if ("meet_link" in names or "meet_link" in values) and not (settings.meet_connected or real_meet_link(db, msg, values)): return "Held", "meet_not_connected"
+    if ("meet_link" in names or "meet_link" in values) and not real_meet_link(db, msg, values): return "Held", "meet_not_connected"   # a placeholder code is never sent
     if any(not clean_value(values.get(n)) for n in names): return "Held", "values_missing"
     if tpl.header == "qr":
         if not _public_address(): return "Held", "no_public_address"
@@ -278,10 +286,12 @@ def _claim(make_session) -> tuple[int, wa.Outgoing] | bool:
         tpl, data = why, json.loads(msg.params_json or "{}")
         link = lambda: new_link(db, msg.ref_id, msg.message_id)  # noqa: E731
         if tpl is None:
-            buttons = BUTTONS.get(msg.template_id, ())
+            buttons, rows = BUTTONS.get(msg.template_id, ()), tuple(tuple(r[:3]) for r in data.get("_rows", ()))         # rows: (ID, title, description, meaning)
             out = wa.Outgoing(to=msg.recipient_mobile, template_name="", provider_template_id="", language="en", values=[], text=msg.body, buttons=tuple((i, words) for i, words, _ in buttons),
-                              image_url=link() + ".png" if msg.template_id in WITH_QR else None, document_url=link() + ".pdf" if msg.template_id in REPORTS else None)
-            msg.buttons_json = json.dumps({i: meaning for i, _, meaning in buttons}) if buttons else None
+                              image_url=link() + ".png" if msg.template_id in WITH_QR else None, document_url=link() + ".pdf" if msg.template_id in REPORTS else None,
+                              rows=rows, list_button=data.get("_list_button", "") if rows else "")
+            meanings = {i: meaning for i, _, meaning in buttons} | {r[0]: r[3] for r in data.get("_rows", ())}
+            msg.buttons_json = json.dumps(meanings) if meanings else None
             msg.delivery_status, msg.claimed_at, msg.error_code, msg.attempts = "Sending", now, None, msg.attempts + 1
             db.commit()
             return msg.message_id, out

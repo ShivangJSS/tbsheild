@@ -149,7 +149,6 @@ def start(beneficiary_id: str, body: StartIn, caller: Caller = Depends(mis_user)
     if body.prescription_id and not db.get(m.Prescription, body.prescription_id): raise Problem(404, "Prescription not found.", "not_found")
     start_date = body.start_date or local_today()
     ahead = (start_date - local_today()).days
-    if ahead < 0: raise Problem(422, "The start date cannot be in the past. Choose today or a later date.", "start_in_past")
     if ahead > 30: raise Problem(422, "The start date can be today or up to 30 days ahead.", "invalid_input")
     c = m.TptCourse(beneficiary_id=b.beneficiary_id, regimen_id=reg.regimen_id, doctor_id=body.doctor_id, prescription_id=body.prescription_id, start_date=start_date,
                     reminder_time=body.reminder_time, decision_basis=(body.decision_basis or "").strip() or None, assessment_json=json.dumps(body.assessment, ensure_ascii=False)[:4000] if body.assessment else None)
