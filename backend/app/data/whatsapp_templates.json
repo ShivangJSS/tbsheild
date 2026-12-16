@@ -569,5 +569,18 @@
   "status": "APPROVED",
   "body": "No problem. Your coordinator {{1}} will call you to find a time that suits you.",
   "buttons": []
+ },
+ {
+  "name": "ok",
+  "id": "1193617356695520",
+  "values": 6,
+  "header": "none",
+  "language": "en",
+  "category": "MARKETING",
+  "status": "APPROVED",
+  "body": "Dear {{1}}, as advised by {{2}}, you have started TB preventive treatment {{3}}, once a week for {{4}}. This medicine protects you from developing {{5}}. We will remind you take the required dose on {{6}} day at your preferred time. Please reply after taking your medicine.",
+  "buttons": [
+   "ok"
+  ]
  }
 ]

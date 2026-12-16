@@ -157,7 +157,7 @@ def start(beneficiary_id: str, body: StartIn, caller: Caller = Depends(mis_user)
     b.status = "On TPT"
     queue_message(db, "tpt_start", b, {"name": b.name, "doctor": doctor.name if doctor else "your doctor", "regimen": reg.name, "frequency": reg.frequency.lower(), "duration": reg.duration_text or "",
                                        "reminder_time": c.reminder_time or get_setting(db, "reminderTime", "08:00"),
-                                       "every_dose_weekly": "every dose" if reg.dose_interval_days == 7 else ""},      # empty for daily treatment: the approved template says "once a week"
+                                       "every_dose_weekly": "every dose" if reg.dose_interval_days == 7 else "each"},      # non-empty for daily treatment so template {{6}} never fails values_missing
                   "tpt", str(c.course_id))
     audit(db, caller, "TPT", f"Started {reg.regimen_id} for {b.name}", "beneficiary", b.beneficiary_id); db.commit()
     return course_out(db, c, with_doses=True)
