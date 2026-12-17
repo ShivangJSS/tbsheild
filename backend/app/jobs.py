@@ -169,14 +169,24 @@ def mark_missed_doses(db: Session) -> dict:
         dose.status, dose.reason_not_taken = "Missed", "No reply"
         missed += 1
         db.flush()
+        reg = db.get(m.Regimen, course.regimen_id)
+        if reg:
+            from .routers.tpt import apply_pmtpt_rules
+            apply_pmtpt_rules(db, course, reg, dose)
         if dose.due_date == today - timedelta(days=1):       # asked at the person's own time, not when this job runs before dawn
             queue_message(db, "missed_dose", ben, {"name": ben.name}, "dose", f"{course.course_id}:{dose.dose_no}", dose_id=dose.dose_id,
                           send_after=to_utc(datetime.combine(today, reminder_time(db, course))), expires_at=end_of_day(today))
-        last = db.scalars(select(m.DoseLog.status).where(m.DoseLog.course_id == course.course_id, m.DoseLog.due_date < today).order_by(m.DoseLog.due_date.desc()).limit(limit)).all()
+        ltfu_limit = 4 if (reg and reg.dose_interval_days == 7) else 57
+        last_all = db.scalars(select(m.DoseLog.status).where(m.DoseLog.course_id == course.course_id, m.DoseLog.due_date < today).order_by(m.DoseLog.due_date.desc()).limit(max(limit, ltfu_limit))).all()
+        last = last_all[:limit]
         ref = str(course.course_id)
         if len(last) == limit and all(s == "Missed" for s in last) and not db.scalar(select(m.Task.task_id).where(m.Task.kind == "Missed doses", m.Task.ref_id == ref, m.Task.status == "Open")):
             db.add(m.Task(assigned_to=db.get(m.Facility, ben.facility_id).coordinator_user_id, facility_id=ben.facility_id, beneficiary_id=ben.beneficiary_id, kind="Missed doses",
                           title=f"{ben.name} missed {limit} doses in a row – call", due_on=today, ref_type="tpt", ref_id=ref)); escalated += 1
+        if len(last_all) == ltfu_limit and all(s == "Missed" for s in last_all) and not db.scalar(select(m.Task.task_id).where(m.Task.kind == "LTFU review", m.Task.ref_id == ref, m.Task.status == "Open")):
+            weeks = "≥4 consecutive weeks" if (reg and reg.dose_interval_days == 7) else ">8 consecutive weeks"
+            db.add(m.Task(assigned_to=db.get(m.Facility, ben.facility_id).coordinator_user_id, facility_id=ben.facility_id, beneficiary_id=ben.beneficiary_id, kind="LTFU review",
+                          title=f"{ben.name} interrupted {weeks} on {course.regimen_id} – review for Lost to follow-up", due_on=today, ref_type="tpt", ref_id=ref))
     for course_id, (ben, n) in open_doses.items():
         title = f"{ben.name}: {n} dose{'s' if n > 1 else ''} not confirmed – call and record"
         task = db.scalar(select(m.Task).where(m.Task.kind == "Dose not confirmed", m.Task.ref_id == str(course_id), m.Task.status == "Open").limit(1))

@@ -65,15 +65,94 @@ def adherence(db: Session, course: m.TptCourse) -> dict:
             "next_due": next((d.due_date for d in doses if d.status == "Pending" and d.due_date >= today), None)}
 
 
+def pmtpt_guidance(course: m.TptCourse, reg: m.Regimen, doses: list[m.DoseLog]) -> dict | None:
+    """PMTPT 2021 missed-dose clinical guidance for a running TPT course."""
+    if course.status != "On treatment":
+        return None
+    missed = sum(d.status == "Missed" for d in doses)
+    if not missed:
+        return None
+    taken = sum(d.status == "Taken" for d in doses)
+    needed = doses_needed(reg)
+    if reg.dose_interval_days == 1:
+        max_end = course.start_date + timedelta(days=round(reg.total_doses * 1.33) - 1)
+        if missed < 14:
+            added = max(0, len(doses) - reg.total_doses)
+            return {"level": "info", "text": f"6H (<2 weeks missed): {missed} missed day(s) added to duration ({added} replacement dose day(s) appended; must finish within 33% extra time by {max_end:%d %b %Y})."}
+        if taken >= needed:
+            return {"level": "warn", "text": "6H (>2 weeks missed, ≥80% doses already taken): complete only the remaining doses."}
+        rem_needed = max(0, needed - taken)
+        if local_today() + timedelta(days=rem_needed) <= max_end:
+            return {"level": "warn", "text": f"6H (>2 weeks missed, <80% taken): can still complete within 33% extra time (by {max_end:%d %b %Y}) – continue and counsel."}
+        return {"level": "danger", "text": "6H (>2 weeks missed, <80% taken): cannot finish within 33% additional time – consider restarting the full course."}
+    # Weekly regimen (3HP)
+    if missed <= 3:
+        return {"level": "info", "text": "3HP (1–3 missed doses): take within 2 days if possible; if >2 days late, remaining doses are shifted at least 4 days apart (up to 16 weeks max)."}
+    return {"level": "danger", "text": f"3HP (>3 missed doses: {missed} missed): consider restarting the full course, or offering daily 6H if adherence is difficult."}
+
+
+def apply_pmtpt_rules(db: Session, course: m.TptCourse, reg: m.Regimen, changed_dose: m.DoseLog | None = None) -> None:
+    """Applies PMTPT 2021 missed-dose rescheduling and escalation tasks when a dose is recorded or missed."""
+    if course.status != "On treatment":
+        return
+    today = local_today()
+    doses = db.scalars(select(m.DoseLog).where(m.DoseLog.course_id == course.course_id).order_by(m.DoseLog.dose_no)).all()
+    if not doses:
+        return
+    missed = sum(d.status == "Missed" for d in doses)
+    taken = sum(d.status == "Taken" for d in doses)
+    ben = db.get(m.Beneficiary, course.beneficiary_id)
+    coord = db.get(m.Facility, ben.facility_id).coordinator_user_id if ben else None
+    ref = str(course.course_id)
+
+    def _task_once(kind: str, title: str) -> None:
+        if ben and not db.scalar(select(m.Task.task_id).where(m.Task.kind == kind, m.Task.ref_id == ref, m.Task.status == "Open").limit(1)):
+            db.add(m.Task(assigned_to=coord, facility_id=ben.facility_id, beneficiary_id=ben.beneficiary_id,
+                          kind=kind, title=title, due_on=today, ref_type="tpt", ref_id=ref))
+
+    if reg.dose_interval_days == 1:
+        max_end = course.start_date + timedelta(days=round(reg.total_doses * 1.33) - 1)
+        if 0 < missed < 14:
+            # Add missed days to total duration by appending replacement doses up to total_doses active (taken+pending)
+            pending = sum(d.status == "Pending" for d in doses)
+            need_extra = min(missed, max(0, reg.total_doses - (taken + pending)))
+            next_no = doses[-1].dose_no + 1
+            next_date = max(today, doses[-1].due_date) + timedelta(days=1)
+            for _ in range(need_extra):
+                if next_date > max_end:
+                    break
+                db.add(m.DoseLog(course_id=course.course_id, dose_no=next_no, due_date=next_date))
+                next_no += 1
+                next_date += timedelta(days=1)
+        elif missed >= 14 and taken < doses_needed(reg):
+            rem_needed = max(0, doses_needed(reg) - taken)
+            if today + timedelta(days=rem_needed) > max_end and ben:
+                _task_once("TPT restart review", f"{ben.name}: missed >2 weeks on 6H and cannot finish in 33% extra time – consider restarting course")
+    elif reg.dose_interval_days == 7:
+        # If a late dose is taken >2 days after its due date, shift subsequent pending doses >=4 days apart (max 16 weeks)
+        if changed_dose and changed_dose.status == "Taken" and (today - changed_dose.due_date).days > 2:
+            max_end = course.start_date + timedelta(days=112)
+            later_pending = [d for d in doses if d.status == "Pending" and d.dose_no > changed_dose.dose_no]
+            min_next = today + timedelta(days=4)
+            for idx, d in enumerate(later_pending):
+                target = min_next + timedelta(days=7 * idx)
+                if target > d.due_date and target <= max_end:
+                    d.due_date = target
+        if missed > 3 and ben:
+            _task_once("TPT restart review", f"{ben.name}: missed >3 doses on 3HP – consider restarting course or switching to daily 6H")
+
+
 def course_out(db: Session, c: m.TptCourse, with_doses: bool = False) -> dict:
     b, reg = db.get(m.Beneficiary, c.beneficiary_id), db.get(m.Regimen, c.regimen_id)
     doc = db.get(m.Doctor, c.doctor_id) if c.doctor_id else None
+    doses = db.scalars(select(m.DoseLog).where(m.DoseLog.course_id == c.course_id).order_by(m.DoseLog.dose_no)).all()
     out = {"course_id": c.course_id, "beneficiary_id": b.beneficiary_id, "beneficiary_name": b.name, "facility_id": b.facility_id, "regimen_id": c.regimen_id, "regimen_name": reg.name,
            "doctor": doc.name if doc else None, "start_date": c.start_date, "end_date": c.end_date, "status": c.status, "outcome": c.outcome, "outcome_remarks": c.outcome_remarks,
-           "reminder_time": c.reminder_time, "decision_basis": c.decision_basis, "doses_needed": doses_needed(reg), "adherence": adherence(db, c)}
+           "reminder_time": c.reminder_time, "decision_basis": c.decision_basis, "doses_needed": doses_needed(reg), "adherence": adherence(db, c),
+           "guidance": pmtpt_guidance(c, reg, doses)}
     if with_doses:
         out["doses"] = [{"dose_no": d.dose_no, "due_date": d.due_date, "status": d.status, "reported_via": d.reported_via, "reported_at": d.reported_at, "reason_not_taken": d.reason_not_taken,
-                         "side_effect": d.side_effect} for d in db.scalars(select(m.DoseLog).where(m.DoseLog.course_id == c.course_id).order_by(m.DoseLog.dose_no))]
+                         "side_effect": d.side_effect} for d in doses]
     return out
 
 
@@ -91,6 +170,8 @@ def record_dose(db: Session, course: m.TptCourse, dose: m.DoseLog, status: str, 
     dose.reason_not_taken, dose.side_effect = (reason if status == "Missed" else None), side_effect
     db.flush()
     reg = db.get(m.Regimen, course.regimen_id)
+    apply_pmtpt_rules(db, course, reg, dose)
+    db.flush()
     doses = db.scalars(select(m.DoseLog).where(m.DoseLog.course_id == course.course_id)).all()
     if not any(d.status == "Pending" and d.due_date < local_today() for d in doses):      # every past dose is answered: the task to call is done
         for t in db.scalars(select(m.Task).where(m.Task.kind == "Dose not confirmed", m.Task.ref_id == str(course.course_id), m.Task.status == "Open")): t.status = "Done"
