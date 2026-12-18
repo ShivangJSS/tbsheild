@@ -582,5 +582,18 @@
   "buttons": [
    "ok"
   ]
+ },
+ {
+  "name": "workingokunderstood",
+  "id": "workingokunderstood",
+  "values": 4,
+  "header": "none",
+  "language": "en",
+  "category": "UTILITY",
+  "status": "APPROVED",
+  "body": "Dear {{1}}, as advised by {{2}}, you have started TB preventive treatment {{3}}, {{4}}. This medicine protects you from developing TB. We will remind you take the required dose on each day at your preferred time. Please reply after taking your medicine.",
+  "buttons": [
+   "ok"
+  ]
  }
 ]

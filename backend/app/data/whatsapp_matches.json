@@ -1,6 +1,6 @@
 {
  "welcome": ["welcome", ["name", "facility"], {}],
- "tpt_start": ["ok", ["name", "doctor", "regimen", "duration", "word_tb", "every_dose_weekly"], {"ok": "ok"}],
+ "tpt_start": ["workingokunderstood", ["name", "doctor", "regimen", "duration"], {"ok": "ok"}],
  "dose_reminder": ["doestakennottaken", ["name", "dose_no", "total"], {"Taken": "taken", "Not Taken": "not_taken"}],
  "dose_repeat": ["tptdose", ["name", "dose_no", "total"], {}],
  "dose_taken_reply": ["dosetake", ["name", "dose_no", "total", "next_date"], {}],
