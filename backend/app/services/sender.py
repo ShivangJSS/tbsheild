@@ -37,7 +37,7 @@ FIXED = {"tpt_start": {"word_tb": "TB"}, "dose_taken_reply": {"word_completed": 
 EXTRA = {"tpt_start": ("every_dose_weekly",), "consult_choose_time": ("test",), "dose_taken_reply": ("next_date",), "consult_link_patient": ("date_time",), "consult_link_doctor": ("end_time",)} | {t: ("voucher_details",) for t in WITH_QR}
 # Our own texts that are complete without a template. The others need something that is not built (a choice of times, a video link, a prescription file).
 ORDINARY = {*BUTTONS, *WITH_QR, *REPORTS, "welcome", "test_done", "voucher_reminder", "voucher_reminder_home", "appointment_booked", "appointment_changed", "appointment_cancelled",
-            "appointment_reminder", "visit_confirmed", "tpt_start", "tpt_complete", "dose_side_effect", "dose_taken_reply", "dose_not_taken_reply", "followup_taken_reply", "followup_not_taken_reply", "forgot_reply", "refill_reply",
+            "appointment_reminder", "visit_confirmed", "tpt_start", "tpt_ongoing_enrolled", "tpt_schedule_updated", "tpt_missed_review", "tpt_complete", "dose_side_effect", "dose_taken_reply", "dose_not_taken_reply", "followup_taken_reply", "followup_not_taken_reply", "forgot_reply", "refill_reply",
             "checkin_well_reply", "call_me_reply", "already_answered"}
 # Ordinary messages that go out even with ordinary messages switched off: each is the direct answer to the person's own tap,
 # so the 24-hour window is open. The list of a doctor's times has no template: WhatsApp templates cannot carry a list.
@@ -97,7 +97,7 @@ def still_needed(db: Session, msg: m.MessageLog, ben: m.Beneficiary, values: dic
     if t == "forgot_reply":             # it promises a second reminder today
         dose = db.get(m.DoseLog, msg.dose_id) if msg.dose_id else None
         return bool(dose and dose.due_date == local_today() and said_not_taken(dose))
-    if t in ("tpt_start", "health_checkin"):
+    if t in ("tpt_start", "tpt_ongoing_enrolled", "tpt_schedule_updated", "tpt_missed_review", "health_checkin"):
         course = db.get(m.TptCourse, int(msg.ref_id)) if (msg.ref_id or "").isdigit() else None
         return bool(course and course.status == "On treatment")
     if t.startswith("voucher_"):

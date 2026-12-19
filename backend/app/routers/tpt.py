@@ -102,13 +102,20 @@ def apply_pmtpt_rules(db: Session, course: m.TptCourse, reg: m.Regimen, changed_
     missed = sum(d.status == "Missed" for d in doses)
     taken = sum(d.status == "Taken" for d in doses)
     ben = db.get(m.Beneficiary, course.beneficiary_id)
-    coord = db.get(m.Facility, ben.facility_id).coordinator_user_id if ben else None
+    fac = db.get(m.Facility, ben.facility_id) if ben else None
+    coord = fac.coordinator_user_id if fac else None
+    coord_user = db.get(m.AppUser, coord) if coord else None
+    coord_name = coord_user.name if coord_user else "your coordinator"
     ref = str(course.course_id)
 
     def _task_once(kind: str, title: str) -> None:
         if ben and not db.scalar(select(m.Task.task_id).where(m.Task.kind == kind, m.Task.ref_id == ref, m.Task.status == "Open").limit(1)):
             db.add(m.Task(assigned_to=coord, facility_id=ben.facility_id, beneficiary_id=ben.beneficiary_id,
                           kind=kind, title=title, due_on=today, ref_type="tpt", ref_id=ref))
+
+    def _msg_once(template_id: str, key: str, values: dict) -> None:
+        if ben and not db.scalar(select(m.MessageLog.message_id).where(m.MessageLog.auto_key == key).limit(1)):
+            queue_message(db, template_id, ben, values, "tpt", ref, auto_key=key)
 
     if reg.dose_interval_days == 1:
         max_end = course.start_date + timedelta(days=round(reg.total_doses * 1.33) - 1)
@@ -124,22 +131,37 @@ def apply_pmtpt_rules(db: Session, course: m.TptCourse, reg: m.Regimen, changed_
                 db.add(m.DoseLog(course_id=course.course_id, dose_no=next_no, due_date=next_date))
                 next_no += 1
                 next_date += timedelta(days=1)
+            if need_extra > 0 and changed_dose:
+                next_due = next((d.due_date for d in doses if d.status == "Pending" and d.due_date >= today), next_date - timedelta(days=1))
+                _msg_once("tpt_schedule_updated", f"tpt_sched:{course.course_id}:{changed_dose.dose_id}",
+                          {"name": ben.name, "regimen": reg.regimen_id, "next_date": f"{next_due:%d %b %Y}"})
         elif missed >= 14 and taken < doses_needed(reg):
             rem_needed = max(0, doses_needed(reg) - taken)
             if today + timedelta(days=rem_needed) > max_end and ben:
                 _task_once("TPT restart review", f"{ben.name}: missed >2 weeks on 6H and cannot finish in 33% extra time – consider restarting course")
+                _msg_once("tpt_missed_review", f"tpt_review:{course.course_id}",
+                          {"name": ben.name, "missed_count": str(missed), "regimen": reg.regimen_id,
+                           "coordinator": coord_name, "facility": fac.name if fac else "your clinic"})
     elif reg.dose_interval_days == 7:
         # If a late dose is taken >2 days after its due date, shift subsequent pending doses >=4 days apart (max 16 weeks)
         if changed_dose and changed_dose.status == "Taken" and (today - changed_dose.due_date).days > 2:
             max_end = course.start_date + timedelta(days=112)
             later_pending = [d for d in doses if d.status == "Pending" and d.dose_no > changed_dose.dose_no]
             min_next = today + timedelta(days=4)
+            shifted = False
             for idx, d in enumerate(later_pending):
                 target = min_next + timedelta(days=7 * idx)
                 if target > d.due_date and target <= max_end:
                     d.due_date = target
+                    shifted = True
+            if shifted and later_pending:
+                _msg_once("tpt_schedule_updated", f"tpt_sched:{course.course_id}:{changed_dose.dose_id}",
+                          {"name": ben.name, "regimen": reg.regimen_id, "next_date": f"{later_pending[0].due_date:%d %b %Y}"})
         if missed > 3 and ben:
             _task_once("TPT restart review", f"{ben.name}: missed >3 doses on 3HP – consider restarting course or switching to daily 6H")
+            _msg_once("tpt_missed_review", f"tpt_review:{course.course_id}",
+                      {"name": ben.name, "missed_count": str(missed), "regimen": reg.regimen_id,
+                       "coordinator": coord_name, "facility": fac.name if fac else "your clinic"})
 
 
 def course_out(db: Session, c: m.TptCourse, with_doses: bool = False) -> dict:
@@ -234,12 +256,19 @@ def start(beneficiary_id: str, body: StartIn, caller: Caller = Depends(mis_user)
     c = m.TptCourse(beneficiary_id=b.beneficiary_id, regimen_id=reg.regimen_id, doctor_id=body.doctor_id, prescription_id=body.prescription_id, start_date=start_date,
                     reminder_time=body.reminder_time, decision_basis=(body.decision_basis or "").strip() or None, assessment_json=json.dumps(body.assessment, ensure_ascii=False)[:4000] if body.assessment else None)
     db.add(c); db.flush()
-    db.add_all(m.DoseLog(course_id=c.course_id, dose_no=n, due_date=start_date + timedelta(days=reg.dose_interval_days * (n - 1))) for n in range(1, reg.total_doses + 1))
+    doses_list = [m.DoseLog(course_id=c.course_id, dose_no=n, due_date=start_date + timedelta(days=reg.dose_interval_days * (n - 1))) for n in range(1, reg.total_doses + 1)]
+    db.add_all(doses_list)
     b.status = "On TPT"
-    queue_message(db, "tpt_start", b, {"name": b.name, "doctor": doctor.name if doctor else "your doctor", "regimen": reg.name, "frequency": reg.frequency.lower(), "duration": reg.duration_text or "",
-                                       "reminder_time": c.reminder_time or get_setting(db, "reminderTime", "08:00"),
-                                       "every_dose_weekly": "every dose" if reg.dose_interval_days == 7 else "each"},      # non-empty for daily treatment so template {{6}} never fails values_missing
-                  "tpt", str(c.course_id))
+    r_time = c.reminder_time or get_setting(db, "reminderTime", "08:00")
+    if start_date < local_today():
+        next_due = next((d.due_date for d in doses_list if d.due_date >= local_today()), start_date)
+        queue_message(db, "tpt_ongoing_enrolled", b, {"name": b.name, "regimen": reg.name, "doctor": doctor.name if doctor else "your doctor",
+                                                      "reminder_time": r_time, "next_date": f"{next_due:%d %b %Y}"}, "tpt", str(c.course_id))
+    else:
+        queue_message(db, "tpt_start", b, {"name": b.name, "doctor": doctor.name if doctor else "your doctor", "regimen": reg.name, "frequency": reg.frequency.lower(), "duration": reg.duration_text or "",
+                                           "reminder_time": r_time,
+                                           "every_dose_weekly": "every dose" if reg.dose_interval_days == 7 else "each"},
+                      "tpt", str(c.course_id))
     audit(db, caller, "TPT", f"Started {reg.regimen_id} for {b.name}", "beneficiary", b.beneficiary_id); db.commit()
     return course_out(db, c, with_doses=True)
 

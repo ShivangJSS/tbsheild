@@ -595,5 +595,49 @@
   "buttons": [
    "ok"
   ]
+ },
+ {
+  "name": "started_tpt",
+  "id": "started_tpt",
+  "values": 6,
+  "header": "none",
+  "language": "en",
+  "category": "UTILITY",
+  "status": "APPROVED",
+  "body": "Dear {{1}}, as advised by {{2}}, you have started TB preventive treatment {{3}}, {{4}} for {{5}}. This medicine protects you from developing TB. We will remind you on every dose day at {{6}}, the time you chose. Please reply after taking your medicine.",
+  "buttons": []
+ },
+ {
+  "name": "enrolled_tpt",
+  "id": "enrolled_tpt",
+  "values": 5,
+  "header": "none",
+  "language": "en",
+  "category": "UTILITY",
+  "status": "APPROVED",
+  "body": "Dear {{1}}, your ongoing TB preventive treatment {{2}} prescribed by {{3}} is now active on REACH Support. We will remind you at {{4}} on each dose day, starting with your next dose on {{5}}. Please reply after taking your medicine.",
+  "buttons": []
+ },
+ {
+  "name": "tpt_schedule_updated",
+  "id": "tpt_schedule_updated",
+  "values": 3,
+  "header": "none",
+  "language": "en",
+  "category": "UTILITY",
+  "status": "APPROVED",
+  "body": "Dear {{1}}, your TB preventive treatment {{2}} schedule has been updated. Your next dose is due on {{3}}. Please continue taking your medicine on time.",
+  "buttons": []
+ },
+ {
+  "name": "tpt_missed_review",
+  "id": "tpt_missed_review",
+  "values": 5,
+  "header": "none",
+  "language": "en",
+  "category": "UTILITY",
+  "status": "APPROVED",
+  "body": "Dear {{1}}, you have missed {{2}} doses of your TB preventive treatment {{3}}. Please speak with your coordinator {{4}} or visit {{5}} so your doctor can review your treatment plan.",
+  "buttons": []
  }
 ]

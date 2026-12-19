@@ -1,6 +1,9 @@
 {
  "welcome": ["welcome", ["name", "facility"], {}],
- "tpt_start": ["workingokunderstood", ["name", "doctor", "regimen", "duration"], {"ok": "ok"}],
+ "tpt_start": ["started_tpt", ["name", "doctor", "regimen", "frequency", "duration", "reminder_time"], {}],
+ "tpt_ongoing_enrolled": ["enrolled_tpt", ["name", "regimen", "doctor", "reminder_time", "next_date"], {}],
+ "tpt_schedule_updated": ["tpt_schedule_updated", ["name", "regimen", "next_date"], {}],
+ "tpt_missed_review": ["tpt_missed_review", ["name", "missed_count", "regimen", "coordinator", "facility"], {}],
  "dose_reminder": ["doestakennottaken", ["name", "dose_no", "total"], {"Taken": "taken", "Not Taken": "not_taken"}],
  "dose_repeat": ["tptdose", ["name", "dose_no", "total"], {}],
  "dose_taken_reply": ["dosetake", ["name", "dose_no", "total", "next_date"], {}],
