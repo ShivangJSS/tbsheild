@@ -40,9 +40,12 @@ class PasswordIn(BaseModel):
 
 def user_out(db: Session, u: m.AppUser, role: str) -> dict:
     state = db.get(m.State, u.scope_state_id) if u.scope_state_id else None
+    district = db.get(m.District, u.scope_district_id) if u.scope_district_id else None
     lab = db.get(m.Lab, u.lab_id) if u.lab_id else None
     return {"user_id": u.user_id, "username": u.username, "name": u.name, "role": role, "organisation": u.organisation,
             "scope_state": {"state_id": state.state_id, "name": state.name} if state else None,
+            "scope_district": {"district_id": district.district_id, "name": district.name} if district else None,
+            "facility_id": u.facility_id,
             "lab": {"lab_id": lab.lab_id, "name": lab.name} if lab else None, "must_change_password": u.must_change_password}
 
 

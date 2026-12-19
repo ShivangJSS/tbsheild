@@ -35,10 +35,13 @@
 <script src="assets/app.js?v=3"></script>
 <script type="text/plain" id="page-code">
   const ROLE_INFO = {
-    'Super Admin': { via: 'Web MIS', color: 'bg-brand text-white', desc: 'Complete access: master tables, users & roles, message templates, settings and all data across states.' },
-    'Program User': { via: 'Web MIS', color: 'bg-tifa text-white', desc: 'Doctors, coordinators and data entry operators. Register beneficiaries, issue vouchers, start TPT, view dashboards for assigned states.' },
-    'Lab User': { via: 'Mobile app', color: 'bg-accent text-white', desc: 'X-ray and TBI lab staff. Scan QR vouchers, confirm tests, upload results/reports from the TB Shield lab app.' },
+    'Super Admin': { via: 'Web MIS', color: 'bg-brand text-white', desc: 'All states: master tables, users & roles, message templates, settings, and viewing all reports (approved & discarded).' },
+    'State User': { via: 'Web MIS', color: 'bg-indigo-600 text-white', desc: 'Assigned state: manage districts/facilities/doctors/labs, add District/Program/Lab users, start/edit/reopen TPT.' },
+    'District User': { via: 'Web MIS', color: 'bg-sky-600 text-white', desc: 'Assigned district: manage facilities/doctors/labs, add Program/Lab users, vouchers, TPT, and edit/reopen stopped TPT outcomes.' },
+    'Program User': { via: 'Web MIS', color: 'bg-tifa text-white', desc: 'Assigned facility (TBCC / Doctors): register beneficiaries, issue vouchers, start TPT, record doses & outcomes (locked after stop).' },
+    'Lab User': { via: 'Mobile app', color: 'bg-accent text-white', desc: 'Assigned lab: scan QR vouchers, confirm tests, upload and correct results/reports from the TB Shield lab app.' },
   };
+  const allowedRoles = () => isAdmin() ? Object.keys(ROLE_INFO) : isState() ? ['District User', 'Program User', 'Lab User'] : isDistrict() ? ['Program User', 'Lab User'] : [];
   const fRole = document.getElementById('fRole'), q = document.getElementById('q');
   function render() {
     document.getElementById('roles').innerHTML = Object.entries(ROLE_INFO).map(([r, i]) => `<div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><div class="flex items-center justify-between"><span class="rounded-md ${i.color} px-2 py-0.5 text-xs font-bold">${r}</span><span class="text-xs text-slate-500">${DATA.users.filter(u => u.role === r).length} users · ${i.via}</span></div><p class="mt-2 text-xs text-slate-600">${i.desc}</p></div>`).join('');
@@ -53,8 +56,10 @@
       <td class="whitespace-nowrap px-5 py-3 text-right"><a href="${L('activity.html?user=' + encodeURIComponent(u.name))}" class="mr-3 text-xs font-semibold text-slate-500 hover:text-brand hover:underline">Activity</a><button onclick="addUser('${u.id}')" class="text-xs font-semibold text-brand hover:underline">Edit</button></td></tr>`).join('') || emptyRow(7);
   }
   function addUser(id) {
-    const u = id ? byId(DATA.users, Number(id)) : { name: '', username: '', role: 'Program User', mobile: '', org: '', scopeState: '', lab: '', facility: '' };
-    const states = [['', 'All states'], ...DATA.states.map(s => [s.id, s.name])];
+    const u = id ? byId(DATA.users, Number(id)) : { name: '', username: '', role: allowedRoles()[0] || 'Program User', mobile: '', org: '', scopeState: ROLE.scope || '', scopeDistrict: ROLE.scopeDistrict || '', lab: '', facility: '' };
+    const states = DATA.states.map(s => [s.id, s.name]);
+    const dists = DATA.districts.map(d => [d.id, d.name, d.state]);
+    const rolesList = id ? [u.role] : allowedRoles();
     openModal(id ? `Edit user – ${esc(u.name)}` : 'Add user', `<div class="grid gap-3">
       <div class="grid gap-3 sm:grid-cols-2">
         <div><label class="${labelCls}" for="uName">Full name</label><input id="uName" class="${inputCls}" maxlength="100" value="${esc(u.name)}"></div>
@@ -62,7 +67,7 @@
         <div><label class="${labelCls}" for="uMobile">Mobile number (optional)</label><input id="uMobile" class="${inputCls}" inputmode="numeric" maxlength="10" value="${esc(u.mobile)}"></div>
         <div><label class="${labelCls}" for="uOrg">Organisation / designation</label><input id="uOrg" class="${inputCls}" maxlength="80" value="${esc(u.org)}"></div>
       </div>
-      <div><label class="${labelCls}" for="uRole">Role</label><select id="uRole" class="${inputCls} ${id ? 'bg-slate-100' : ''}" ${id ? 'disabled' : ''}>${Object.keys(ROLE_INFO).map(r => `<option ${r === u.role ? 'selected' : ''}>${r}</option>`).join('')}</select><p id="uDesc" class="mt-1 text-xs text-slate-500"></p></div>
+      <div><label class="${labelCls}" for="uRole">Role</label><select id="uRole" class="${inputCls} ${id ? 'bg-slate-100' : ''}" ${id ? 'disabled' : ''}>${rolesList.map(r => `<option ${r === u.role ? 'selected' : ''}>${r}</option>`).join('')}</select><p id="uDesc" class="mt-1 text-xs text-slate-500"></p></div>
       <div id="uScope"></div>
       ${id ? `<div class="flex flex-wrap gap-2 border-t border-slate-100 pt-3"><button onclick="resetPw(${u.id})" class="${btnGhost}">Reset password</button><button onclick="setUserStatus(${u.id}, '${u.status === 'Inactive' ? 'Active' : 'Inactive'}')" class="${btnGhost} ${u.status === 'Inactive' ? '' : '!text-rose-700'}">${u.status === 'Inactive' ? 'Switch account on' : 'Switch account off'}</button></div>` : '<p class="rounded-lg bg-brand-50 p-3 text-xs text-brand-800">A temporary password is shown once after saving. Give it to the user; they must choose their own at first sign-in.</p>'}</div>`,
       { footer: `<button onclick="closeModal()" class="${btnGhost}">Back</button><button onclick="saveUser(${id ? u.id : 'null'})" class="${btnPrimary}">Save</button>` });
@@ -71,19 +76,20 @@
       const r = sel.value;
       document.getElementById('uDesc').textContent = ROLE_INFO[r].desc;
       document.getElementById('uScope').innerHTML = r === 'Super Admin' ? `<div class="rounded-lg bg-brand-50 p-3 text-xs text-brand-800">Super Admins see all states. Web access only.</div>`
-        : r === 'Program User' ? `<label class="${labelCls}" for="uState">State access</label><select id="uState" class="${inputCls}">${states.map(([v, t]) => `<option value="${v}" ${v === (u.scopeState || '') ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>
-          <label class="${labelCls} mt-3" for="uFac">Clinic (optional)</label><select id="uFac" class="${inputCls}" aria-describedby="uFacHelp"></select><p id="uFacHelp" class="mt-1 text-xs text-slate-500">Filled in for this user on the registration form. They can still choose another clinic.</p>`
+        : r === 'State User' ? `<label class="${labelCls}" for="uState">Assigned State *</label><select id="uState" class="${inputCls}">${states.map(([v, t]) => `<option value="${v}" ${v === (u.scopeState || '') ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`
+        : r === 'District User' ? `<label class="${labelCls}" for="uDistrict">Assigned District *</label><select id="uDistrict" class="${inputCls}"><option value="">Select district…</option>${dists.map(([v, t]) => `<option value="${v}" ${v === (u.scopeDistrict || '') ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`
+        : r === 'Program User' ? `<label class="${labelCls}" for="uDistrict">District *</label><select id="uDistrict" class="${inputCls}"><option value="">Select district…</option>${dists.map(([v, t]) => `<option value="${v}" ${v === (u.scopeDistrict || (u.facility && facility(u.facility) ? facility(u.facility).district : '')) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>
+          <label class="${labelCls} mt-3" for="uFac">Health Facility *</label><select id="uFac" class="${inputCls}" aria-describedby="uFacHelp"></select><p id="uFacHelp" class="mt-1 text-xs text-slate-500">Auto-fills District and Health Facility on Register Beneficiary for this TBCC user.</p>`
         : `<label class="${labelCls}" for="uLab">Lab</label><select id="uLab" class="${inputCls}">${DATA.labs.map(l => `<option value="${l.id}" ${l.id === u.lab ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}</select><p class="mt-1 text-xs text-slate-500">The lab user signs in on the TB Shield app with this username.</p>`;
     };
-    // Clinics of the chosen state only; the user's current clinic stays listed even if it was switched off.
     const clinics = () => {
-      const st = document.getElementById('uState'), fac = document.getElementById('uFac');
-      if (!st) return;
+      const dt = document.getElementById('uDistrict'), fac = document.getElementById('uFac');
+      if (!dt || !fac) return;
       const keep = fac.value || u.facility || '';
-      const list = DATA.facilities.filter(f => (f.active !== false || f.id === u.facility) && (!st.value || district(f.district).state === st.value));
-      fac.innerHTML = '<option value="">No clinic</option>' + list.map(f => `<option value="${f.id}" ${f.id === keep ? 'selected' : ''}>${esc(f.name)}, ${esc(district(f.district).name)}</option>`).join('');
+      const list = dt.value ? DATA.facilities.filter(f => (f.active !== false || f.id === u.facility) && f.district === dt.value).sort((a, b) => a.name.localeCompare(b.name)) : [];
+      fac.innerHTML = `<option value="">${dt.value ? 'Select health facility…' : 'Select district first'}</option>` + list.map(f => `<option value="${f.id}" ${f.id === keep ? 'selected' : ''}>${esc(f.name)} (${esc(f.type)})</option>`).join('');
     };
-    const draw = () => { scope(); clinics(); const st = document.getElementById('uState'); if (st) st.onchange = clinics; };
+    const draw = () => { scope(); clinics(); const dt = document.getElementById('uDistrict'); if (dt) dt.onchange = clinics; };
     sel.onchange = draw; draw();
   }
   function showTempPassword(username, password, what) {
@@ -93,8 +99,15 @@
   }
   async function saveUser(id) {
     const v = x => (document.getElementById(x) || { value: '' }).value.trim(), role = v('uRole');
-    const body = { name: v('uName'), mobile: v('uMobile') || null, organisation: v('uOrg') || null, scope_state_id: role === 'Program User' ? (v('uState') || null) : null, lab_id: role === 'Lab User' ? v('uLab') : null };
+    const body = { name: v('uName'), mobile: v('uMobile') || null, organisation: v('uOrg') || null,
+      scope_state_id: role === 'State User' ? (v('uState') || null) : null,
+      scope_district_id: (role === 'District User' || role === 'Program User') ? (v('uDistrict') || null) : null,
+      lab_id: role === 'Lab User' ? v('uLab') : null };
     if (role === 'Program User') body.facility_id = v('uFac') || null;
+    if (role === 'State User' && !body.scope_state_id) { toast('Select a state', 'warn'); return; }
+    if (role === 'District User' && !body.scope_district_id) { toast('Select a district', 'warn'); return; }
+    if (role === 'Program User' && !body.scope_district_id) { toast('Select a district', 'warn'); return; }
+    if (role === 'Program User' && !body.facility_id) { toast('Select a health facility', 'warn'); return; }
     if (body.name.length < 2) { toast('Enter the full name', 'warn'); return; }
     if (body.mobile && !/^[6-9]\d{9}$/.test(body.mobile)) { toast('Enter a valid 10-digit mobile number, or leave it empty', 'warn'); return; }
     try {
@@ -111,7 +124,7 @@
     try { await api('PATCH', `/users/${id}`, { status }); closeModal(); toast(status === 'Inactive' ? 'Account switched off · signed out everywhere' : 'Account switched on', status === 'Inactive' ? 'warn' : 'ok'); await refresh(); } catch (e) { apiFailed(e); }
   }
   [fRole, q].forEach(el => el.addEventListener('input', render));
-  if (adminOnly()) render();
+  if (canManageUsers()) render(); else adminOnly();
   addResetFilters(['fRole', 'q']);
 </script>
 </body>

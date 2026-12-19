@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from .. import models as m
 from ..config import settings
 from ..db import get_db
-from ..deps import Caller, facility_ids_in_scope, mis_user
+from ..deps import DISTRICT, PROGRAM, STATE, SUPER, Caller, district_id_in_scope, facility_ids_in_scope, mis_user, state_id_in_scope
 from ..security import local_today, to_local, utcnow
 from ..services import sender
 
@@ -42,7 +42,8 @@ def _setting(value: str):
 def data(parts: str = Query("", description="Comma-separated: " + ", ".join(sorted(PARTS))), caller: Caller = Depends(mis_user), db: Session = Depends(get_db)):
     want = {p.strip() for p in parts.split(",") if p.strip()} & PARTS
     scope = facility_ids_in_scope(db, caller)
-    state = None if caller.is_super else caller.user.scope_state_id
+    state = state_id_in_scope(db, caller)
+    dist = district_id_in_scope(db, caller)
     today = local_today()
     all_states = db.scalars(select(m.State).order_by(m.State.name)).all()
     districts = db.scalars(select(m.District).order_by(m.District.name)).all()
@@ -63,10 +64,16 @@ def data(parts: str = Query("", description="Comma-separated: " + ", ".join(sort
         fac_ids = {f.facility_id for f in facilities}
         doctors = [d for d in doctors if d.facility_id in fac_ids]
     u = caller.user
+    role_key = {SUPER: "superadmin", STATE: "state", DISTRICT: "district", PROGRAM: "program"}.get(caller.role, "program")
+    scope_label = next((s.name for s in all_states if s.state_id == state), "All states")
+    if caller.is_district and dist:
+        scope_label = next((d.name for d in districts if d.district_id == dist), scope_label)
+    elif caller.is_program and u.facility_id:
+        scope_label = next((f.name for f in facilities if f.facility_id == u.facility_id), scope_label)
     out = {
         "today": today.isoformat(),
-        "me": {"id": u.user_id, "username": u.username, "name": u.name, "label": caller.role, "key": "superadmin" if caller.is_super else "program", "org": u.organisation or "",
-               "scope": state, "scopeLabel": next((s.name for s in all_states if s.state_id == state), "All states"), "facility": u.facility_id},
+        "me": {"id": u.user_id, "username": u.username, "name": u.name, "label": caller.role, "key": role_key, "org": u.organisation or "",
+               "scope": state, "scopeDistrict": dist, "scopeLabel": scope_label, "facility": u.facility_id},
         "states": [{"id": s.state_id, "name": s.name} for s in all_states if not state or s.state_id == state],
         "districts": [{"id": d.district_id, "name": d.name, "state": d.state_id} for d in districts],
         "facilities": [{"id": f.facility_id, "name": f.name, "type": f.facility_type, "district": f.district_id, "doctor": first_doc.get(f.facility_id, ""), "coordinator": f.coordinator_name or "", "clientCode": f.client_code or "", "active": f.is_active} for f in facilities],
@@ -110,7 +117,13 @@ def data(parts: str = Query("", description="Comma-separated: " + ", ".join(sort
                          "channel": v.channel, "qr": "TBS:" + v.qr_token, "used": d10(r.test_done_on) if r else None, "result": opt[r.option_id].label if r and r.option_id else None,
                          "resultDate": d10(r.reported_on) if r else None, "resultId": r.result_id if r else None, "readingMm": float(r.reading_mm) if r and r.reading_mm is not None else None, "remarks": r.remarks if r else None,
                          "files": files.get(r.result_id, []) if r else [], "updated": dt16(r.updated_at) if r else None,
-                         "corrected": {"from": opt[first.old_option_id].label, "reason": last.reason, "on": d10(last.corrected_at)} if first else None, "cancelledReason": v.cancelled_reason, "labRemarks": lab_remarks.get(v.voucher_id, [])})
+                         "corrected": {"from": opt[first.old_option_id].label, "reason": last.reason, "on": d10(last.corrected_at)} if (first and caller.is_super) else None,
+                         "discardedReports": [{"result": opt[c.new_option_id if c.kept_previous else c.old_option_id].label,
+                                               "readingMm": float(c.new_reading_mm if c.kept_previous else c.old_reading_mm) if (c.new_reading_mm if c.kept_previous else c.old_reading_mm) is not None else None,
+                                               "reason": c.reason, "on": d10(c.corrected_at),
+                                               "choice": "Previous kept as final" if c.kept_previous else "New kept as final"}
+                                              for c in fixes.get(r.result_id, [])] if (r and caller.is_super) else [],
+                         "cancelledReason": v.cancelled_reason, "labRemarks": lab_remarks.get(v.voucher_id, [])})
         out["vouchers"] = rows
     if "tpt" in want:
         from .tpt import pmtpt_guidance
@@ -148,13 +161,19 @@ def data(parts: str = Query("", description="Comma-separated: " + ", ".join(sort
     if "templates" in want:
         out["templates"] = [{"id": t.template_id, "name": t.name, "category": t.category, "status": t.approval_status, "lang": t.languages or "", "body": t.body,
                              "buttons": [str(x) for x in _as_list(t.buttons)]} for t in db.scalars(select(m.MessageTemplate).order_by(m.MessageTemplate.template_id))]
-    if caller.is_super and "users" in want:
+    if caller.can_manage_users and "users" in want:
+        from .users import _user_in_caller_scope
         labs_by = {x.lab_id: x.name for x in labs}
         states_by = {s.state_id: s.name for s in all_states}
-        out["users"] = [{"id": x.user_id, "username": x.username, "name": x.name, "role": r, "scope": labs_by.get(x.lab_id) or states_by.get(x.scope_state_id) or "All states", "scopeState": x.scope_state_id, "lab": x.lab_id,
+        dists_by = {d.district_id: d.name for d in districts}
+        facs_by = {f.facility_id: f.name for f in facilities}
+        out["users"] = [{"id": x.user_id, "username": x.username, "name": x.name, "role": r,
+                         "scope": labs_by.get(x.lab_id) or facs_by.get(x.facility_id) or dists_by.get(x.scope_district_id) or states_by.get(x.scope_state_id) or "All states",
+                         "scopeState": x.scope_state_id, "scopeDistrict": x.scope_district_id, "lab": x.lab_id,
                          "facility": x.facility_id, "mobile": x.mobile or "", "org": x.organisation or "", "status": x.status, "last": to_local(x.last_login_at).strftime("%d %b %Y, %H:%M") if x.last_login_at else "—",
                          "mustChange": x.must_change_password, "locked": bool(x.locked_until and x.locked_until > utcnow())}
-                        for x, r in db.execute(select(m.AppUser, m.Role.name).join(m.Role, m.Role.role_id == m.AppUser.role_id).order_by(m.AppUser.user_id))]
+                        for x, r in db.execute(select(m.AppUser, m.Role.name).join(m.Role, m.Role.role_id == m.AppUser.role_id).order_by(m.AppUser.user_id))
+                        if _user_in_caller_scope(db, caller, x, r)]
     if caller.is_super and "activity" in want:
         out["activity"] = [{"at": to_local(a.at).strftime("%Y-%m-%d %H:%M:%S"), "user": a.user_name or "", "role": a.role_name or "", "app": a.app, "ip": a.ip_address or "", "action": a.action, "detail": a.detail or "", "ref": a.ref_id or ""}
                            for a in db.scalars(select(m.ActivityLog).order_by(m.ActivityLog.at.desc(), m.ActivityLog.activity_id.desc()).limit(2000))]

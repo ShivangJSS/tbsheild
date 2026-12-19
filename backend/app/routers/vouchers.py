@@ -87,7 +87,7 @@ def get_voucher(db: Session, caller: Caller, voucher_id: str, lock: bool = False
     return v
 
 
-def lab_can_take(db: Session, lab_id: str, test_id: str, facility_id: str, visit_mode: str = "Lab", area_facility_id: str | None = None) -> m.Lab:
+def lab_can_take(db: Session, lab_id: str, test_id: str, facility_id: str, visit_mode: str = "Lab", area_facility_id: str | None = None, same_district_only: bool = False) -> m.Lab:
     """Checks the lab for a voucher. area_facility_id: the facility the voucher is issued at; when given, the lab must also be in its service area."""
     lab, lt = db.get(m.Lab, lab_id), db.get(m.LabTest, (lab_id, test_id))
     if not lab or not lab.is_active: raise Problem(404, "Lab not found.", "not_found")
@@ -98,8 +98,8 @@ def lab_can_take(db: Session, lab_id: str, test_id: str, facility_id: str, visit
     if state_of_lab(db, lab_id) != state_of_facility(db, facility_id): raise Problem(409, "Choose a lab in the beneficiary's state.", "lab_other_state")
     if area_facility_id:
         area = db.get(m.Facility, area_facility_id)
-        if area and lab.district_id != area.district_id and labs_in_district(db, area.district_id, test_id, visit_mode):
-            raise Problem(409, f"{lab.name} is outside {db.get(m.District, area.district_id).name}. Choose a lab in the facility's district.", "lab_other_district")
+        if area and lab.district_id != area.district_id and (same_district_only or labs_in_district(db, area.district_id, test_id, visit_mode)):
+            raise Problem(409, f"{lab.name} is outside {db.get(m.District, area.district_id).name}. Choose a lab in the same city/district.", "lab_other_district")
     return lab
 
 
@@ -169,6 +169,8 @@ def list_vouchers(status: str | None = None, test: str | None = None, lab: str |
 @router.post("/beneficiaries/{beneficiary_id}/vouchers", status_code=201, summary="Issue vouchers: one per test, each for a named lab")
 def issue(beneficiary_id: str, body: IssueIn, caller: Caller = Depends(mis_user), db: Session = Depends(get_db)):
     """Each voucher is sent as its own message. A beneficiary can hold only one active voucher per test."""
+    if not caller.can_manage_vouchers:
+        raise Problem(403, "Only a District User or Program User can issue e-vouchers.", "forbidden")
     b = get_ben(db, caller, beneficiary_id)
     expire_overdue(db)
     tests = [i.test_id for i in body.items]
@@ -227,11 +229,13 @@ def voucher_qr(voucher_id: str, caller: Caller = Depends(mis_user), db: Session 
 
 @router.post("/vouchers/{voucher_id}/change-lab", summary="Move an unused voucher to another lab")
 def change_lab(voucher_id: str, body: ChangeLabIn, caller: Caller = Depends(mis_user), db: Session = Depends(get_db)):
+    if not caller.can_manage_vouchers:
+        raise Problem(403, "Only a District User or Program User can reassign e-vouchers.", "forbidden")
     v = get_voucher(db, caller, voucher_id, lock=True)
     if v.status != "Issued": raise Problem(409, "Only an unused voucher can be moved to another lab.", "voucher_not_unused")
     if body.lab_id == v.lab_id: raise Problem(409, "The voucher is already for this lab.", "same_lab")
     b = db.get(m.Beneficiary, v.beneficiary_id)
-    lab = lab_can_take(db, body.lab_id, v.test_id, b.facility_id, v.visit_mode, area_facility_id=v.issuing_facility_id or b.facility_id)
+    lab = lab_can_take(db, body.lab_id, v.test_id, b.facility_id, v.visit_mode, area_facility_id=v.issuing_facility_id or b.facility_id, same_district_only=True)
     db.add(m.VoucherLabChange(voucher_id=voucher_id, from_lab_id=v.lab_id, to_lab_id=body.lab_id, changed_by=caller.user.user_id, reason=body.reason))
     v.lab_id = body.lab_id
     queue_message(db, _template("voucher_lab_changed", v), b, _message_values(db, b, v, lab), "voucher", voucher_id, v.channel, expires_at=end_of_day(v.valid_till))
@@ -242,12 +246,14 @@ def change_lab(voucher_id: str, body: ChangeLabIn, caller: Caller = Depends(mis_
 @router.post("/vouchers/{voucher_id}/change-visit", summary="Switch an unused voucher between a lab visit and a home visit, or change the home visit")
 def change_visit(voucher_id: str, body: ChangeVisitIn, caller: Caller = Depends(mis_user), db: Session = Depends(get_db)):
     """The lab can be changed in the same step, because the present lab may not do home visits."""
+    if not caller.can_manage_vouchers:
+        raise Problem(403, "Only a District User or Program User can change e-vouchers.", "forbidden")
     v = get_voucher(db, caller, voucher_id, lock=True)
     if v.status != "Issued" or v.valid_till < local_today():
         raise Problem(409, "Only an unused voucher that is still valid can be changed.", "voucher_not_unused")
     b = db.get(m.Beneficiary, v.beneficiary_id)
     lab_id, old_lab = body.lab_id or v.lab_id, v.lab_id
-    lab = lab_can_take(db, lab_id, v.test_id, b.facility_id, body.visit_mode, area_facility_id=(v.issuing_facility_id or b.facility_id) if lab_id != old_lab else None)   # a voucher may keep the lab it already has
+    lab = lab_can_take(db, lab_id, v.test_id, b.facility_id, body.visit_mode, area_facility_id=(v.issuing_facility_id or b.facility_id) if lab_id != old_lab else None, same_district_only=(lab_id != old_lab))   # a voucher may keep the lab it already has
     visit = visit_details(b, body.visit_mode, body.visit_address or v.visit_address, body.visit_on, v.valid_till)
     visit_changed = any(getattr(v, k) != x for k, x in visit.items())
     if not visit_changed and lab_id == old_lab:
@@ -264,6 +270,8 @@ def change_visit(voucher_id: str, body: ChangeVisitIn, caller: Caller = Depends(
 
 @router.post("/vouchers/{voucher_id}/cancel", summary="Cancel an unused voucher")
 def cancel(voucher_id: str, body: CancelIn, caller: Caller = Depends(mis_user), db: Session = Depends(get_db)):
+    if not caller.can_manage_vouchers:
+        raise Problem(403, "Only a District User or Program User can cancel e-vouchers.", "forbidden")
     v = get_voucher(db, caller, voucher_id, lock=True)
     if v.status != "Issued": raise Problem(409, "Only an unused voucher can be cancelled.", "voucher_not_unused")
     v.status, v.cancelled_reason = "Cancelled", body.reason
@@ -282,18 +290,25 @@ def resend(voucher_id: str, caller: Caller = Depends(mis_user), db: Session = De
 
 
 # ---------------------------------------------------------------- lab results (read side; labs write through /lab)
-def result_out(db: Session, r: m.LabResult, full: bool = False) -> dict:
+def result_out(db: Session, r: m.LabResult, full: bool = False, include_discarded: bool = False) -> dict:
     v = db.get(m.Voucher, r.voucher_id)
     b, lab = db.get(m.Beneficiary, v.beneficiary_id), db.get(m.Lab, r.lab_id)
     opt = db.get(m.TestResultOption, r.option_id) if r.option_id else None
     out = {"result_id": r.result_id, "voucher_id": r.voucher_id, "beneficiary_id": b.beneficiary_id, "beneficiary_name": b.name, "facility_id": b.facility_id, "test_id": v.test_id,
            "lab": {"lab_id": lab.lab_id, "name": lab.name}, "test_done_on": r.test_done_on, "reported_on": r.reported_on, "result": opt.label if opt else None,
            "is_positive": opt.is_positive if opt else None, "status": r.status}
-    if full:
+    if full or include_discarded:
         label = lambda i: db.get(m.TestResultOption, i).label  # noqa: E731
-        out |= {"reading_mm": r.reading_mm, "remarks": r.remarks,
-                "attachments": [{"attachment_id": a.attachment_id, "kind": a.kind, "mime_type": a.mime_type, "size_bytes": a.size_bytes} for a in db.scalars(select(m.ResultAttachment).where(m.ResultAttachment.result_id == r.result_id))],
-                "corrections": [{"from": label(c.old_option_id), "to": label(c.new_option_id), "reason": c.reason, "corrected_at": c.corrected_at} for c in db.scalars(select(m.ResultCorrection).where(m.ResultCorrection.result_id == r.result_id).order_by(m.ResultCorrection.corrected_at))]}
+        corrs = db.scalars(select(m.ResultCorrection).where(m.ResultCorrection.result_id == r.result_id).order_by(m.ResultCorrection.corrected_at)).all()
+        if full:
+            out |= {"reading_mm": r.reading_mm, "remarks": r.remarks,
+                    "attachments": [{"attachment_id": a.attachment_id, "kind": a.kind, "mime_type": a.mime_type, "size_bytes": a.size_bytes} for a in db.scalars(select(m.ResultAttachment).where(m.ResultAttachment.result_id == r.result_id))],
+                    "corrections": [{"from": label(c.old_option_id), "to": label(c.new_option_id), "reason": c.reason, "kept_previous": c.kept_previous, "corrected_at": c.corrected_at} for c in corrs]}
+        if include_discarded:
+            out["discarded_reports"] = [{"result": label(c.old_option_id if c.kept_previous else c.old_option_id) if not c.kept_previous else label(c.new_option_id),
+                                         "reading_mm": c.new_reading_mm if c.kept_previous else c.old_reading_mm,
+                                         "reason": c.reason, "corrected_at": c.corrected_at,
+                                         "choice": "Previous kept as final" if c.kept_previous else "New kept as final"} for c in corrs]
     return out
 
 
@@ -314,7 +329,7 @@ def list_results(status: str | None = Query(None, pattern="^(Pending|Complete|Ed
     if lab: q = q.where(r.lab_id == lab)
     if facility: q = q.where(m.Beneficiary.facility_id == facility)
     if outcome: q = q.join(m.TestResultOption, m.TestResultOption.option_id == r.option_id).where(m.TestResultOption.is_positive == (outcome == "positive"))
-    return paged(db, q, page, size, lambda row: result_out(db, row[0]))
+    return paged(db, q, page, size, lambda row: result_out(db, row[0], include_discarded=caller.is_super))
 
 
 def get_result(db: Session, caller: Caller, result_id: int) -> m.LabResult:
@@ -326,7 +341,7 @@ def get_result(db: Session, caller: Caller, result_id: int) -> m.LabResult:
 
 @router.get("/results/{result_id}", summary="One result with attachments and corrections")
 def one_result(result_id: int, caller: Caller = Depends(mis_user), db: Session = Depends(get_db)):
-    return result_out(db, get_result(db, caller, result_id), full=True)
+    return result_out(db, get_result(db, caller, result_id), full=True, include_discarded=caller.is_super)
 
 
 @router.post("/results/{result_id}/remind-lab", summary="Remind the lab of a pending report")

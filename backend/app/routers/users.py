@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from .. import models as m
 from ..db import get_db
-from ..deps import LAB, PROGRAM, SUPER, Caller, mis_user, state_of_facility, super_admin
+from ..deps import DISTRICT, LAB, PROGRAM, STATE, SUPER, Caller, district_id_in_scope, mis_user, state_id_in_scope, state_of_facility, state_of_lab, super_admin, users_manager
 from ..errors import Problem
 from ..security import hash_password, utcnow
 from ..services.common import audit, csv_response, paged
@@ -22,10 +22,11 @@ USERNAME = r"^[a-z0-9._-]{3,40}$"
 class UserIn(BaseModel):
     username: str = Field(pattern=USERNAME)
     name: str = Field(min_length=2, max_length=100)
-    role: str = Field(pattern=f"^({SUPER}|{PROGRAM}|{LAB})$")
+    role: str = Field(pattern=f"^({SUPER}|{STATE}|{DISTRICT}|{PROGRAM}|{LAB})$")
     mobile: str | None = Field(None, pattern=r"^[6-9][0-9]{9}$")
     organisation: str | None = Field(None, max_length=80)
     scope_state_id: str | None = None
+    scope_district_id: str | None = None
     facility_id: str | None = None
     lab_id: str | None = None
 
@@ -35,50 +36,112 @@ class UserPatch(BaseModel):
     mobile: str | None = Field(None, pattern=r"^[6-9][0-9]{9}$")
     organisation: str | None = Field(None, max_length=80)
     scope_state_id: str | None = None
+    scope_district_id: str | None = None
     facility_id: str | None = None
     lab_id: str | None = None
     status: str | None = Field(None, pattern="^(Active|Inactive)$")
 
 
 def user_row(u: m.AppUser, role: str) -> dict:
-    return {"user_id": u.user_id, "username": u.username, "name": u.name, "role": role, "mobile": u.mobile, "organisation": u.organisation, "scope_state_id": u.scope_state_id,
+    return {"user_id": u.user_id, "username": u.username, "name": u.name, "role": role, "mobile": u.mobile, "organisation": u.organisation,
+            "scope_state_id": u.scope_state_id, "scope_district_id": u.scope_district_id,
             "facility_id": u.facility_id, "lab_id": u.lab_id, "status": u.status, "must_change_password": u.must_change_password,
             "locked": bool(u.locked_until and u.locked_until > utcnow()), "last_login_at": u.last_login_at}
 
 
 def temp_password() -> str:
-    """Random, shown once to the Super Admin, must be changed at first sign-in."""
+    """Random, shown once to the manager, must be changed at first sign-in."""
     return secrets.token_urlsafe(9) + "7a"
 
 
-def _check_scope(db: Session, role: str, data: dict) -> None:
-    for key, model, what in (("scope_state_id", m.State, "State"), ("facility_id", m.Facility, "Facility"), ("lab_id", m.Lab, "Lab")):
+def _allowed_roles(caller: Caller) -> tuple[str, ...]:
+    if caller.is_super: return (SUPER, STATE, DISTRICT, PROGRAM, LAB)
+    if caller.is_state: return (DISTRICT, PROGRAM, LAB)
+    if caller.is_district: return (PROGRAM, LAB)
+    return ()
+
+
+def _user_in_caller_scope(db: Session, caller: Caller, u: m.AppUser, role: str) -> bool:
+    if caller.is_super: return True
+    if role not in _allowed_roles(caller): return False
+    if caller.is_state:
+        st = state_id_in_scope(db, caller)
+        if not st: return True
+        if u.scope_state_id == st: return True
+        if u.scope_district_id and (d := db.get(m.District, u.scope_district_id)) and d.state_id == st: return True
+        if u.facility_id and state_of_facility(db, u.facility_id) == st: return True
+        if u.lab_id and state_of_lab(db, u.lab_id) == st: return True
+        return False
+    if caller.is_district:
+        dist = district_id_in_scope(db, caller)
+        if not dist: return False
+        if u.facility_id and (f := db.get(m.Facility, u.facility_id)) and f.district_id == dist: return True
+        if u.lab_id and (l := db.get(m.Lab, u.lab_id)) and l.district_id == dist: return True
+        return u.scope_district_id == dist
+    return False
+
+
+def _check_scope(db: Session, role: str, data: dict, caller: Caller) -> None:
+    if role not in _allowed_roles(caller):
+        raise Problem(403, f"Your role cannot create or edit {role} accounts.", "forbidden")
+    for key, model, what in (("scope_state_id", m.State, "State"), ("scope_district_id", m.District, "District"), ("facility_id", m.Facility, "Facility"), ("lab_id", m.Lab, "Lab")):
         if data.get(key) and not db.get(model, data[key]):
             raise Problem(404, f"{what} not found.", "not_found")
+    if caller.is_state and (st := state_id_in_scope(db, caller)):
+        data["scope_state_id"] = st
+    if caller.is_district and (dist := district_id_in_scope(db, caller)):
+        data["scope_district_id"] = dist
+        d = db.get(m.District, dist)
+        if d: data["scope_state_id"] = d.state_id
+    if role == STATE and not data.get("scope_state_id"):
+        raise Problem(422, "A State User must belong to a state.", "state_required")
+    if role == DISTRICT and not data.get("scope_district_id"):
+        raise Problem(422, "A District User must belong to a district.", "district_required")
+    if role == PROGRAM:
+        if not data.get("scope_district_id"):
+            raise Problem(422, "Select a district for the Program User (TBCC).", "district_required")
+        if not data.get("facility_id"):
+            raise Problem(422, "Select a health facility for the Program User (TBCC).", "facility_required")
+    if data.get("scope_district_id"):
+        d = db.get(m.District, data["scope_district_id"])
+        if d:
+            if data.get("scope_state_id") and d.state_id != data["scope_state_id"]:
+                raise Problem(422, "Choose a district in the user's state.", "district_other_state")
+            data["scope_state_id"] = d.state_id
     if data.get("facility_id") and data.get("scope_state_id") and state_of_facility(db, data["facility_id"]) != data["scope_state_id"]:
         raise Problem(422, "Choose a clinic in the user's state.", "facility_other_state")
+    if data.get("facility_id") and data.get("scope_district_id"):
+        f = db.get(m.Facility, data["facility_id"])
+        if f and f.district_id != data["scope_district_id"]:
+            raise Problem(422, "Choose a clinic in the user's district.", "facility_other_district")
+    if data.get("lab_id") and data.get("scope_state_id") and state_of_lab(db, data["lab_id"]) != data["scope_state_id"]:
+        raise Problem(422, "Choose a lab in the user's state.", "lab_other_state")
+    if data.get("lab_id") and data.get("scope_district_id"):
+        l = db.get(m.Lab, data["lab_id"])
+        if l and l.district_id != data["scope_district_id"]:
+            raise Problem(422, "Choose a lab in the user's district.", "lab_other_district")
     if role == LAB and not data.get("lab_id"):
         raise Problem(422, "A Lab User must belong to a lab.", "lab_required")
     if role != LAB and data.get("lab_id"):
         raise Problem(422, "Only a Lab User can belong to a lab.", "lab_not_allowed")
 
 
-@router.get("/users", summary="All users")
-def users(caller: Caller = Depends(super_admin), db: Session = Depends(get_db)):
+@router.get("/users", summary="Users in scope")
+def users(caller: Caller = Depends(users_manager), db: Session = Depends(get_db)):
     rows = db.execute(select(m.AppUser, m.Role.name).join(m.Role, m.Role.role_id == m.AppUser.role_id).order_by(m.AppUser.user_id)).all()
-    return [user_row(u, r) for u, r in rows]
+    return [user_row(u, r) for u, r in rows if _user_in_caller_scope(db, caller, u, r)]
 
 
 @router.post("/users", status_code=201, summary="Add a user; returns a temporary password once")
-def add_user(body: UserIn, caller: Caller = Depends(super_admin), db: Session = Depends(get_db)):
+def add_user(body: UserIn, caller: Caller = Depends(users_manager), db: Session = Depends(get_db)):
     if db.scalar(select(m.AppUser.user_id).where(m.AppUser.username == body.username)):
         raise Problem(409, "This username is already taken.", "username_taken")
     if body.mobile and db.scalar(select(m.AppUser.user_id).where(m.AppUser.mobile == body.mobile)):
         raise Problem(409, "Another user already has this mobile number.", "mobile_taken")
     data = body.model_dump(exclude={"role"})
-    for key in ("scope_state_id", "facility_id", "lab_id"):
+    for key in ("scope_state_id", "scope_district_id", "facility_id", "lab_id"):
         if not (data[key] or "").strip(): data[key] = None
-    _check_scope(db, body.role, data)
+    _check_scope(db, body.role, data, caller)
     password = temp_password()
     u = m.AppUser(**data, role_id=db.scalar(select(m.Role.role_id).where(m.Role.name == body.role)), password_hash=hash_password(password), must_change_password=True, status="Invited")
     db.add(u); db.flush()
@@ -87,19 +150,22 @@ def add_user(body: UserIn, caller: Caller = Depends(super_admin), db: Session = 
 
 
 @router.patch("/users/{user_id}", summary="Change a user or switch the account off")
-def change_user(user_id: int, body: UserPatch, caller: Caller = Depends(super_admin), db: Session = Depends(get_db)):
+def change_user(user_id: int, body: UserPatch, caller: Caller = Depends(users_manager), db: Session = Depends(get_db)):
     u = db.get(m.AppUser, user_id)
     if not u: raise Problem(404, "User not found.", "not_found")
     role = db.get(m.Role, u.role_id).name
+    if not _user_in_caller_scope(db, caller, u, role):
+        raise Problem(403, "You cannot edit this user.", "forbidden")
     data = body.model_dump(exclude_unset=True)
-    for key in ("scope_state_id", "facility_id", "lab_id", "mobile", "organisation"):      # an empty value clears the field
+    for key in ("scope_state_id", "scope_district_id", "facility_id", "lab_id", "mobile", "organisation"):      # an empty value clears the field
         if key in data and not (data[key] or "").strip(): data[key] = None
-    data = {k: v for k, v in data.items() if v is not None or k in ("scope_state_id", "facility_id", "lab_id", "mobile", "organisation")}   # name and status cannot be emptied
+    data = {k: v for k, v in data.items() if v is not None or k in ("scope_state_id", "scope_district_id", "facility_id", "lab_id", "mobile", "organisation")}   # name and status cannot be emptied
     if data.get("status") == "Inactive" and u.user_id == caller.user.user_id:
         raise Problem(409, "You cannot switch off your own account.", "own_account")
     if data.get("mobile") and db.scalar(select(m.AppUser.user_id).where(m.AppUser.mobile == data["mobile"], m.AppUser.user_id != user_id)):
         raise Problem(409, "Another user already has this mobile number.", "mobile_taken")
-    _check_scope(db, role, {"scope_state_id": u.scope_state_id, "facility_id": u.facility_id, "lab_id": u.lab_id} | data)
+    merged = {"scope_state_id": u.scope_state_id, "scope_district_id": u.scope_district_id, "facility_id": u.facility_id, "lab_id": u.lab_id} | data
+    _check_scope(db, role, merged, caller)
     for k, v in data.items(): setattr(u, k, v)
     if data.get("status") == "Inactive":   # switched off: every session ends at once
         db.execute(update(m.AuthSession).where(m.AuthSession.user_id == user_id, m.AuthSession.revoked_at.is_(None)).values(revoked_at=utcnow()))
@@ -108,9 +174,12 @@ def change_user(user_id: int, body: UserPatch, caller: Caller = Depends(super_ad
 
 
 @router.post("/users/{user_id}/reset-password", summary="Set a temporary password; returns it once")
-def reset_password(user_id: int, caller: Caller = Depends(super_admin), db: Session = Depends(get_db)):
+def reset_password(user_id: int, caller: Caller = Depends(users_manager), db: Session = Depends(get_db)):
     u = db.get(m.AppUser, user_id)
     if not u: raise Problem(404, "User not found.", "not_found")
+    role = db.get(m.Role, u.role_id).name
+    if not _user_in_caller_scope(db, caller, u, role):
+        raise Problem(403, "You cannot reset this user's password.", "forbidden")
     password = temp_password()
     u.password_hash, u.must_change_password, u.failed_attempts, u.locked_until = hash_password(password), True, 0, None
     db.execute(update(m.AuthSession).where(m.AuthSession.user_id == user_id, m.AuthSession.revoked_at.is_(None)).values(revoked_at=utcnow()))

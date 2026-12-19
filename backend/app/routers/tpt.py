@@ -238,6 +238,8 @@ def results_stop_tpt(db: Session, beneficiary_id: str, decision_basis: str | Non
 
 @router.post("/beneficiaries/{beneficiary_id}/tpt", status_code=201, summary="Start TPT: creates the course and its dose calendar")
 def start(beneficiary_id: str, body: StartIn, caller: Caller = Depends(mis_user), db: Session = Depends(get_db)):
+    if not caller.can_tpt_care:
+        raise Problem(403, "Super Admin cannot start TPT courses.", "forbidden")
     b = get_ben(db, caller, beneficiary_id)
     reg = db.get(m.Regimen, body.regimen_id)
     if not reg: raise Problem(404, "Regimen not found.", "not_found")
@@ -281,6 +283,8 @@ def one_course(course_id: int, caller: Caller = Depends(mis_user), db: Session =
 @router.patch("/tpt/{course_id}", summary="Close or reopen a course (Completed, LTFU, Stopped)")
 def change_course(course_id: int, body: CoursePatch, caller: Caller = Depends(mis_user), db: Session = Depends(get_db)):
     c = get_course(db, caller, course_id)
+    if c.status != "On treatment" and not caller.can_reopen_tpt:
+        raise Problem(403, "Only a District User, State User, or Super Admin can edit or reopen a stopped TPT outcome.", "forbidden")
     if body.status == "On treatment" and db.scalar(select(m.TptCourse.course_id).where(m.TptCourse.beneficiary_id == c.beneficiary_id, m.TptCourse.status == "On treatment", m.TptCourse.course_id != course_id)):
         raise Problem(409, "Another TPT course is already running for this beneficiary.", "already_on_tpt")
     end = None if body.status == "On treatment" else (body.end_date or local_today())
@@ -320,6 +324,8 @@ def doses(course_id: int, caller: Caller = Depends(mis_user), db: Session = Depe
 
 @router.post("/tpt/{course_id}/doses", summary="Record a dose as taken or missed")
 def set_dose(course_id: int, body: DoseIn, caller: Caller = Depends(mis_user), db: Session = Depends(get_db)):
+    if not caller.can_tpt_care:
+        raise Problem(403, "Super Admin cannot record TPT doses.", "forbidden")
     c = get_course(db, caller, course_id)
     # 25 Nov 2026: once an outcome is recorded the course is closed; the MIS no longer offers dose buttons
     if c.status != "On treatment": raise Problem(409, "This course has ended, so doses can no longer be recorded.", "not_on_treatment")

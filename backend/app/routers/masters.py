@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from .. import models as m
 from ..db import get_db
-from ..deps import Caller, check_facility, facility_ids_in_scope, mis_user, signed_in, state_of_facility, state_of_lab, super_admin
+from ..deps import Caller, check_facility, district_id_in_scope, facility_ids_in_scope, masters_manager, mis_user, signed_in, state_id_in_scope, state_of_facility, state_of_lab
 from ..errors import Problem
 from ..services.common import audit, next_id
 
@@ -51,9 +51,31 @@ def district_code(db: Session, name: str) -> str:
     raise Problem(422, "No free three-letter code could be made from this name. Type a code.", "district_code_needed")
 
 
-@router.post("/districts", status_code=201, summary="Add a district to a state (Super Admin)")
-def add_district(body: DistrictIn, caller: Caller = Depends(super_admin), db: Session = Depends(get_db)):
+def _check_master_scope(db: Session, caller: Caller, *, state_id: str | None = None, district_id: str | None = None, facility_id: str | None = None) -> None:
+    if caller.is_super:
+        return
+    st = state_id_in_scope(db, caller)
+    dist = district_id_in_scope(db, caller)
+    if facility_id:
+        f = db.get(m.Facility, facility_id)
+        if not f: raise Problem(404, "Facility not found.", "not_found")
+        district_id = f.district_id
+    if district_id:
+        d = db.get(m.District, district_id)
+        if not d: raise Problem(404, "District not found.", "not_found")
+        if dist and d.district_id != dist:
+            raise Problem(403, "You can only manage items in your assigned district.", "forbidden")
+        state_id = d.state_id
+    if st and state_id and state_id != st:
+        raise Problem(403, "You can only manage items in your assigned state.", "forbidden")
+
+
+@router.post("/districts", status_code=201, summary="Add a district to a state")
+def add_district(body: DistrictIn, caller: Caller = Depends(masters_manager), db: Session = Depends(get_db)):
+    if caller.is_district:
+        raise Problem(403, "Only a Super Admin or State User can add a district.", "forbidden")
     state = _exists(db, m.State, body.state_id, "State")
+    _check_master_scope(db, caller, state_id=state.state_id)
     name = " ".join(body.name.split())
     if len(name) < 2: raise Problem(422, "Type the district's name.", "district_name_missing")
     if db.scalar(select(m.District).where(m.District.state_id == state.state_id, func.lower(m.District.name) == name.lower())):
@@ -137,8 +159,9 @@ def facilities(state: str | None = None, district: str | None = None, caller: Ca
 
 
 @router.post("/facilities", status_code=201, summary="Add a facility")
-def add_facility(body: FacilityIn, caller: Caller = Depends(super_admin), db: Session = Depends(get_db)):
+def add_facility(body: FacilityIn, caller: Caller = Depends(masters_manager), db: Session = Depends(get_db)):
     _exists(db, m.District, body.district_id, "District")
+    _check_master_scope(db, caller, district_id=body.district_id)
     if body.coordinator_user_id: _exists(db, m.AppUser, body.coordinator_user_id, "User")
     data = body.model_dump() | {"client_code": _check_client_code(db, body.client_code)}
     f = m.Facility(facility_id=next_id(db, m.Facility.facility_id, "F", 2), **data)
@@ -147,13 +170,15 @@ def add_facility(body: FacilityIn, caller: Caller = Depends(super_admin), db: Se
 
 
 @router.patch("/facilities/{facility_id}", summary="Change a facility")
-def change_facility(facility_id: str, body: FacilityPatch, caller: Caller = Depends(super_admin), db: Session = Depends(get_db)):
+def change_facility(facility_id: str, body: FacilityPatch, caller: Caller = Depends(masters_manager), db: Session = Depends(get_db)):
     f = _exists(db, m.Facility, facility_id, "Facility")
+    _check_master_scope(db, caller, facility_id=facility_id)
     data = body.model_dump(exclude_unset=True, exclude_none=True)
     if data.get("coordinator_user_id"): _exists(db, m.AppUser, data["coordinator_user_id"], "User")
     if "client_code" in data: data["client_code"] = _check_client_code(db, data["client_code"], facility_id)
     if data.get("district_id") and data["district_id"] != f.district_id:
         new_district = _exists(db, m.District, data["district_id"], "District")
+        _check_master_scope(db, caller, district_id=new_district.district_id)
         if new_district.state_id != db.get(m.District, f.district_id).state_id:
             # Program users see one state: moving a clinic to another state would move its people, vouchers and results to other users.
             raise Problem(409, "A clinic can only be moved to a district of the same state. Add a new clinic in the other state instead.", "other_state")
@@ -162,9 +187,10 @@ def change_facility(facility_id: str, body: FacilityPatch, caller: Caller = Depe
     return facility_out(f)
 
 
-@router.delete("/facilities/{facility_id}", status_code=204, summary="Delete a clinic that nothing refers to yet (Super Admin)")
-def delete_facility(facility_id: str, caller: Caller = Depends(super_admin), db: Session = Depends(get_db)):
+@router.delete("/facilities/{facility_id}", status_code=204, summary="Delete a clinic that nothing refers to yet")
+def delete_facility(facility_id: str, caller: Caller = Depends(masters_manager), db: Session = Depends(get_db)):
     f = _exists(db, m.Facility, facility_id, "Facility")
+    _check_master_scope(db, caller, facility_id=facility_id)
     name = f.name
     try:
         db.delete(f); db.flush()
@@ -205,8 +231,9 @@ def doctors(facility: str | None = None, caller: Caller = Depends(mis_user), db:
 
 
 @router.post("/doctors", status_code=201, summary="Add a doctor")
-def add_doctor(body: DoctorIn, caller: Caller = Depends(super_admin), db: Session = Depends(get_db)):
+def add_doctor(body: DoctorIn, caller: Caller = Depends(masters_manager), db: Session = Depends(get_db)):
     f = _exists(db, m.Facility, body.facility_id, "Facility")
+    _check_master_scope(db, caller, facility_id=f.facility_id)
     if not f.is_active: raise Problem(409, f"{f.name} is switched off. Choose an active facility.", "facility_inactive")
     body.name = " ".join(body.name.split())
     if db.scalar(select(m.Doctor.doctor_id).where(m.Doctor.facility_id == f.facility_id, func.lower(m.Doctor.name) == body.name.lower())):
@@ -217,8 +244,9 @@ def add_doctor(body: DoctorIn, caller: Caller = Depends(super_admin), db: Sessio
 
 
 @router.patch("/doctors/{doctor_id}", summary="Change a doctor")
-def change_doctor(doctor_id: str, body: DoctorPatch, caller: Caller = Depends(super_admin), db: Session = Depends(get_db)):
+def change_doctor(doctor_id: str, body: DoctorPatch, caller: Caller = Depends(masters_manager), db: Session = Depends(get_db)):
     d = _exists(db, m.Doctor, doctor_id, "Doctor")
+    _check_master_scope(db, caller, facility_id=d.facility_id)
     for k, v in body.model_dump(exclude_unset=True, exclude_none=True).items(): setattr(d, k, v)
     audit(db, caller, "Master tables", f"Changed doctor {d.name}", "doctor", d.doctor_id); db.commit()
     return doctor_out(d)
@@ -262,8 +290,12 @@ def lab_out(db: Session, lab: m.Lab) -> dict:
 
 def labs_in_scope(db: Session, caller: Caller):
     q = select(m.Lab).join(m.District, m.District.district_id == m.Lab.district_id).order_by(m.Lab.lab_id)
-    if not caller.is_super and caller.user.scope_state_id:
-        q = q.where(m.District.state_id == caller.user.scope_state_id)
+    dist = district_id_in_scope(db, caller)
+    st = state_id_in_scope(db, caller)
+    if dist:
+        q = q.where(m.Lab.district_id == dist)
+    elif st:
+        q = q.where(m.District.state_id == st)
     return q
 
 
@@ -289,9 +321,12 @@ def labs_available(test: str, facility: str, visit_mode: str = Query("Lab", patt
 
 
 @router.post("/labs", status_code=201, summary="Add a lab with the tests it is registered for")
-def add_lab(body: LabIn, caller: Caller = Depends(super_admin), db: Session = Depends(get_db)):
+def add_lab(body: LabIn, caller: Caller = Depends(masters_manager), db: Session = Depends(get_db)):
     _exists(db, m.District, body.district_id, "District")
-    if body.facility_id: _exists(db, m.Facility, body.facility_id, "Facility")
+    _check_master_scope(db, caller, district_id=body.district_id)
+    if body.facility_id:
+        _exists(db, m.Facility, body.facility_id, "Facility")
+        _check_master_scope(db, caller, facility_id=body.facility_id)
     for t in body.tests: _exists(db, m.TestType, t, f"Test {t}")
     lab = m.Lab(lab_id=next_id(db, m.Lab.lab_id, "L", 2), **body.model_dump(exclude={"tests"}))
     db.add(lab); db.flush()
@@ -301,8 +336,9 @@ def add_lab(body: LabIn, caller: Caller = Depends(super_admin), db: Session = De
 
 
 @router.patch("/labs/{lab_id}", summary="Change a lab")
-def change_lab(lab_id: str, body: LabPatch, caller: Caller = Depends(super_admin), db: Session = Depends(get_db)):
+def change_lab(lab_id: str, body: LabPatch, caller: Caller = Depends(masters_manager), db: Session = Depends(get_db)):
     lab = _exists(db, m.Lab, lab_id, "Lab")
+    _check_master_scope(db, caller, district_id=lab.district_id)
     for k, v in body.model_dump(exclude_unset=True, exclude_none=True).items(): setattr(lab, k, v)
     audit(db, caller, "Master tables", f"Changed lab {lab.name}", "lab", lab.lab_id); db.commit()
     return lab_out(db, lab)
@@ -315,13 +351,15 @@ def lab_tests(lab_id: str, caller: Caller = Depends(mis_user), db: Session = Dep
     return lab_out(db, lab)["tests"]
 
 
-@router.put("/labs/{lab_id}/tests/{test_id}", summary="For one test at a lab: switch it on or off, and say whether the lab does it at home (Super Admin)")
-def set_lab_test(lab_id: str, test_id: str, body: LabTestIn, caller: Caller = Depends(super_admin), db: Session = Depends(get_db)):
+@router.put("/labs/{lab_id}/tests/{test_id}", summary="For one test at a lab: switch it on or off, and say whether the lab does it at home")
+def set_lab_test(lab_id: str, test_id: str, body: LabTestIn, caller: Caller = Depends(masters_manager), db: Session = Depends(get_db)):
     """Returns how many unused vouchers this change leaves without a lab that can do them."""
     lt = db.get(m.LabTest, (lab_id, test_id))
     if not lt:
         raise Problem(404, "This lab is not registered for this test.", "not_found")
-    name = db.get(m.Lab, lab_id).name
+    lab_row = db.get(m.Lab, lab_id)
+    _check_master_scope(db, caller, district_id=lab_row.district_id)
+    name = lab_row.name
     unused = select(m.Voucher.voucher_id).where(m.Voucher.lab_id == lab_id, m.Voucher.test_id == test_id, m.Voucher.status == "Issued")
     stranded = set()
     if body.doing_now is not None:

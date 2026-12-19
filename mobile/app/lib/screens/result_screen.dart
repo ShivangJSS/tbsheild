@@ -40,6 +40,7 @@ class _ResultScreenState extends State<ResultScreen> {
   final _reporter = TextEditingController();
   late DateTime _reportDate = today;
   final _reason = TextEditingController();
+  bool _keepPrevious = false;
 
   @override
   void initState() {
@@ -133,7 +134,7 @@ class _ResultScreenState extends State<ResultScreen> {
     final id = widget.voucher.id;
     try {
       if (widget.correcting) {
-        await store.correctResult(widget.voucher, _result!, _reason.text.trim(), remarks: remarks, readingMm: mm, images: List.of(_imagePaths), pdf: _pdfPath);
+        await store.correctResult(widget.voucher, _result!, _reason.text.trim(), remarks: remarks, readingMm: mm, images: List.of(_imagePaths), pdf: _pdfPath, keepPrevious: _keepPrevious);
       } else {
         await store.submitResult(widget.voucher, _result!, remarks: remarks, readingMm: mm, reportDate: _reportDate, images: List.of(_imagePaths), pdf: _pdfPath);
       }
@@ -177,8 +178,12 @@ class _ResultScreenState extends State<ResultScreen> {
                   for (final c in v.corrections) Text('Earlier correction: $c', style: const TextStyle(fontSize: 12, color: Brand.muted)),
                   const SizedBox(height: 10),
                   TextField(controller: _reason, onChanged: (_) => setState(() {}), decoration: const InputDecoration(labelText: 'Reason for correction *', hintText: 'e.g. typing mistake – 1500 mm entered instead of 15 mm')),
-                  const SizedBox(height: 8),
-                  const Text('The beneficiary and the TB care coordinator get the corrected report on WhatsApp. The earlier result stays in the history.', style: TextStyle(fontSize: 12.5, color: Brand.amber)),
+                  const SizedBox(height: 10),
+                  const Text('Final report to send to MIS', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                  RadioListTile<bool>(dense: true, contentPadding: EdgeInsets.zero, value: false, groupValue: _keepPrevious, onChanged: (x) => setState(() => _keepPrevious = x ?? false), title: const Text('Use current (corrected) report as Final', style: TextStyle(fontSize: 13))),
+                  RadioListTile<bool>(dense: true, contentPadding: EdgeInsets.zero, value: true, groupValue: _keepPrevious, onChanged: (x) => setState(() => _keepPrevious = x ?? false), title: const Text('Keep previous report as Final (discard correction)', style: TextStyle(fontSize: 13))),
+                  const SizedBox(height: 4),
+                  const Text('Only the Final report is shown to doctors and TB care coordinators. Super Admin can view both.', style: TextStyle(fontSize: 12, color: Brand.amber)),
                 ]),
               ),
             ],

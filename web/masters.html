@@ -137,7 +137,7 @@
     try { await api('PATCH', `/facilities/${id}`, body); closeModal(); toast('Clinic saved'); await refresh(); } catch (e) { apiFailed(e); }
   }
   window.addEventListener('hashchange', () => { tab = location.hash.slice(1); render(); });
-  if (adminOnly()) render();
+  if (canManageMasters()) render(); else adminOnly();
 </script>
 </body>
 </html>

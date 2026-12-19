@@ -199,7 +199,7 @@ def submit_result(db: Session, caller, voucher_id: str, option_id: int, *, repor
     return r
 
 
-def correct_result(db: Session, caller, result: m.LabResult | None, option_id: int, reason: str, *, reading_mm=None, remarks: str | None = None, client_uuid: str | None = None) -> m.LabResult:
+def correct_result(db: Session, caller, result: m.LabResult | None, option_id: int, reason: str, *, reading_mm=None, remarks: str | None = None, client_uuid: str | None = None, keep_previous: bool = False) -> m.LabResult:
     if not result or result.lab_id != caller.user.lab_id:
         raise Refused("not_found", "Result not found.", 404)
     if result.status == "Pending":
@@ -215,15 +215,20 @@ def correct_result(db: Session, caller, result: m.LabResult | None, option_id: i
     if opt.option_id == result.option_id and (reading_mm is None or result.reading_mm == reading_mm) and (remarks is None or clean_text(remarks, 300) == result.remarks):
         raise Refused("no_change", "The corrected result is the same as the submitted one.")
     db.add(m.ResultCorrection(client_uuid=client_uuid, result_id=result.result_id, old_option_id=result.option_id, new_option_id=opt.option_id, old_reading_mm=result.reading_mm,
-                              new_reading_mm=reading_mm, reason=reason, corrected_by=caller.user.user_id))
-    result.option_id, result.reading_mm, result.status = opt.option_id, reading_mm, "Edited"
-    if remarks is not None:
-        result.remarks = clean_text(remarks, 300)
-    db.flush()
+                              new_reading_mm=reading_mm, reason=reason, kept_previous=keep_previous, corrected_by=caller.user.user_id))
     ben = db.get(m.Beneficiary, v.beneficiary_id)
-    _update_beneficiary_status(db, ben)
-    _notify(db, v, result, corrected=True)
-    audit(db, caller, "Lab result", f"Corrected {v.test_id} result for {ben.name}: {reason[:120]}", "voucher", v.voucher_id)
+    if not keep_previous:
+        result.option_id, result.reading_mm, result.status = opt.option_id, reading_mm, "Edited"
+        if remarks is not None:
+            result.remarks = clean_text(remarks, 300)
+        db.flush()
+        _update_beneficiary_status(db, ben)
+        _notify(db, v, result, corrected=True)
+        audit(db, caller, "Lab result", f"Corrected {v.test_id} result for {ben.name}: {reason[:120]}", "voucher", v.voucher_id)
+    else:
+        result.status = "Edited"
+        db.flush()
+        audit(db, caller, "Lab result", f"Recorded correction for {v.test_id} ({ben.name}) and kept previous report as final: {reason[:100]}", "voucher", v.voucher_id)
     return result
 
 

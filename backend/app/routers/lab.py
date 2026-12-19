@@ -114,6 +114,7 @@ class CorrectIn(BaseModel):
     reading_mm: Decimal | None = Field(None, ge=0, le=99, decimal_places=1)
     remarks: str | None = Field(None, max_length=300)
     client_uuid: str | None = Field(None, pattern=UUID)
+    keep_previous: bool = False
 
 
 class RemarkIn(BaseModel):
@@ -180,7 +181,7 @@ def submit_result(voucher_id: str, body: ResultIn, caller: Caller = Depends(lab_
 @router.post("/lab/results/{result_id}/correct", summary="Correct a submitted result; a reason is required")
 def correct(result_id: int, body: CorrectIn, caller: Caller = Depends(lab_device), db: Session = Depends(get_db)):
     try:
-        r = rules.correct_result(db, caller, db.get(m.LabResult, result_id), body.option_id, body.reason, reading_mm=body.reading_mm, remarks=body.remarks, client_uuid=body.client_uuid)
+        r = rules.correct_result(db, caller, db.get(m.LabResult, result_id), body.option_id, body.reason, reading_mm=body.reading_mm, remarks=body.remarks, client_uuid=body.client_uuid, keep_previous=body.keep_previous)
     except Refused as e:
         raise refused(e)
     db.commit()
@@ -305,6 +306,7 @@ class CorrectPayload(_Strict):
     reason: str = Field(min_length=1, max_length=200)
     reading_mm: Decimal | None = Field(None, ge=0, le=99, decimal_places=1, strict=False)
     remarks: str | None = Field(None, max_length=300)
+    keep_previous: bool = False
 
 
 class RemarkPayload(_Strict):
@@ -333,7 +335,7 @@ def _apply(db: Session, caller: Caller, a: SyncAction) -> None:
     elif a.action == "correct_result":
         p = CorrectPayload.model_validate(a.payload)
         result = db.scalar(select(m.LabResult).where(m.LabResult.voucher_id == a.ref_id))
-        rules.correct_result(db, caller, result, p.option_id, p.reason, reading_mm=p.reading_mm, remarks=p.remarks, client_uuid=a.client_uuid)
+        rules.correct_result(db, caller, result, p.option_id, p.reason, reading_mm=p.reading_mm, remarks=p.remarks, client_uuid=a.client_uuid, keep_previous=p.keep_previous)
     elif a.action == "remark":
         p = RemarkPayload.model_validate(a.payload)
         rules.add_remark(db, caller, a.ref_id, p.reason, p.note, a.client_uuid, a.client_time)

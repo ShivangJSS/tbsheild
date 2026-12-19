@@ -497,8 +497,8 @@ class LabStore extends ChangeNotifier {
     await tx.insert('attachment_queue', {'client_uuid': _uuid.v4(), 'result_uuid': resultUuid, 'kind': kind, 'file_path': path, 'mime_type': mime, 'size_bytes': size < 1 ? 1 : size, 'created_at': _now});
   }
 
-  /// The lab that entered a result can replace it; the reason and the earlier result are kept.
-  Future<void> correctResult(Voucher v, String result, String reason, {String? remarks, double? readingMm, List<String> images = const [], String? pdf}) async {
+  /// The lab that entered a result can replace it or keep the previous one as final; the other stays discarded for audit.
+  Future<void> correctResult(Voucher v, String result, String reason, {String? remarks, double? readingMm, List<String> images = const [], String? pdf, bool keepPrevious = false}) async {
     final t = tests[v.test]!;
     final option = t.optionIds[result]!;
     await _db!.transaction((tx) async {
@@ -507,9 +507,13 @@ class LabStore extends ChangeNotifier {
       await tx.insert('result_correction', {'client_uuid': uuid, 'result_uuid': row['client_uuid'], 'old_option_id': row['option_id'], 'new_option_id': option, 'old_reading_mm': row['reading_mm'], 'new_reading_mm': readingMm,
           'reason': reason.trim(), 'corrected_at': _now});
       final clean = remarks?.trim();
-      await tx.update('lab_result', {'option_id': option, 'reading_mm': readingMm, if (clean != null) 'remarks': clean.isEmpty ? null : clean, 'status': 'Edited', 'touched_at': _now, 'sync_status': 'pending'},
-          where: 'client_uuid = ?', whereArgs: [row['client_uuid']]);
-      await _queue(tx, 'correct_result', v.id, {'option_id': option, 'reason': reason.trim(), 'reading_mm': readingMm, 'remarks': clean}, uuid: uuid);
+      if (!keepPrevious) {
+        await tx.update('lab_result', {'option_id': option, 'reading_mm': readingMm, if (clean != null) 'remarks': clean.isEmpty ? null : clean, 'status': 'Edited', 'touched_at': _now, 'sync_status': 'pending'},
+            where: 'client_uuid = ?', whereArgs: [row['client_uuid']]);
+      } else {
+        await tx.update('lab_result', {'status': 'Edited', 'touched_at': _now, 'sync_status': 'pending'}, where: 'client_uuid = ?', whereArgs: [row['client_uuid']]);
+      }
+      await _queue(tx, 'correct_result', v.id, {'option_id': option, 'reason': reason.trim(), 'reading_mm': readingMm, 'remarks': clean, 'keep_previous': keepPrevious}, uuid: uuid);
       for (final path in images) {
         await _attach(tx, '${row['client_uuid']}', 'X-ray image', path);
       }

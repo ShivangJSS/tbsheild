@@ -52,8 +52,8 @@
             </div>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button onclick="generateVoucher()" class="${btnPrimary}">${icon('qr', 'h-4 w-4')} Generate voucher</button>
-            <button onclick="startTpt()" class="${btnAccent}" ${runningTpt(B.id) || tptResults().stop ? `disabled title="${runningTpt(B.id) ? 'A TPT course is running' : tptStopText()}" style="opacity:.5;cursor:not-allowed"` : ''}>${icon('calendar', 'h-4 w-4')} Start TPT</button>
+            ${canManageVouchers() ? `<button onclick="generateVoucher()" class="${btnPrimary}">${icon('qr', 'h-4 w-4')} Generate voucher</button>` : ''}
+            ${canTptCare() ? `<button onclick="startTpt()" class="${btnAccent}" ${runningTpt(B.id) || tptResults().stop ? `disabled title="${runningTpt(B.id) ? 'A TPT course is running' : tptStopText()}" style="opacity:.5;cursor:not-allowed"` : ''}>${icon('calendar', 'h-4 w-4')} Start TPT</button>` : ''}
             <button onclick="openNewConsult('${B.id}')" class="${btnGhost}">${icon('video', 'h-4 w-4')} Teleconsult</button>
             <button onclick="callPatient()" class="${btnGhost}">${icon('phone', 'h-4 w-4')} Call</button>
           </div>
@@ -145,9 +145,9 @@
         ${a.missed && t.status !== 'Completed' ? `<details class="rounded-lg bg-amber-50 p-3 text-xs text-amber-900"><summary class="cursor-pointer font-semibold">Missed doses – what to do (${t.regimen})</summary><ul class="mt-1.5 list-disc space-y-1 pl-4">${MISSED_RULES[t.regimen].map(x => `<li>${x}</li>`).join('')}</ul><div class="mt-1 text-[11px] text-amber-700">From REACH TPT brochure (PMTPT 2021). Final guidance document awaited from REACH.</div></details>` : ''}
         ${a.streak >= DATA.settings.escalateAfterMissed && t.status !== 'Completed' ? `<div class="rounded-lg bg-rose-50 p-3 text-xs text-rose-800"><b>${a.streak} consecutive doses missed.</b> Escalated to TB care coordinator ${esc(facility(B.facility).coordinator)} for a follow-up call.</div>` : ''}
         ${a.open && t.status === 'On treatment' ? `<div class="rounded-lg bg-amber-50 p-3 text-xs text-amber-900"><b>${a.open} past dose${a.open > 1 ? 's are' : ' is'} not confirmed.</b> No reminder is known to have arrived, so ${a.open > 1 ? 'they are' : 'it is'} not counted as missed. Please call and record.</div>` : ''}
-        ${t.status === 'On treatment' ? `<div class="flex flex-wrap gap-2 pt-1"><button onclick="markDose()" class="${btnGhost} !px-3 !py-1.5 !text-xs">Record dose (phone call)</button><button onclick="remindDose()" class="${btnGhost} !px-3 !py-1.5 !text-xs">Prepare reminder now</button><button onclick="stopTpt()" class="${btnGhost} !border-rose-300 !px-3 !py-1.5 !text-xs !text-rose-700 hover:!bg-rose-50">Stop / outcome</button></div>`
-          : `<div class="flex flex-wrap gap-2 pt-1"><button disabled class="${btnGhost} !px-3 !py-1.5 !text-xs cursor-not-allowed opacity-50">Record dose (phone call)</button><button disabled class="${btnGhost} !px-3 !py-1.5 !text-xs cursor-not-allowed opacity-50">Prepare reminder now</button><button disabled class="inline-flex cursor-not-allowed items-center justify-center gap-1.5 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white">Outcome: ${esc(t.outcome || t.status)}</button></div>
-        <p class="text-[11px] text-slate-500">This course has ended, so doses and reminders can no longer be recorded.</p>`}
+        ${t.status === 'On treatment' ? `<div class="flex flex-wrap gap-2 pt-1">${canTptCare() ? `<button onclick="markDose()" class="${btnGhost} !px-3 !py-1.5 !text-xs">Record dose (phone call)</button><button onclick="remindDose()" class="${btnGhost} !px-3 !py-1.5 !text-xs">Prepare reminder now</button>` : ''}<button onclick="stopTpt()" class="${btnGhost} !border-rose-300 !px-3 !py-1.5 !text-xs !text-rose-700 hover:!bg-rose-50">Stop / outcome</button></div>`
+          : `<div class="flex flex-wrap gap-2 pt-1"><button disabled class="${btnGhost} !px-3 !py-1.5 !text-xs cursor-not-allowed opacity-50">Record dose (phone call)</button><button disabled class="${btnGhost} !px-3 !py-1.5 !text-xs cursor-not-allowed opacity-50">Prepare reminder now</button>${canReopenTpt() ? `<button onclick="stopTpt()" class="${btnGhost} !border-brand !px-3 !py-1.5 !text-xs !text-brand hover:!bg-brand-50">Edit / reopen outcome (${esc(t.outcome || t.status)})</button>` : `<button disabled class="inline-flex cursor-not-allowed items-center justify-center gap-1.5 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white">Outcome: ${esc(t.outcome || t.status)}</button>`}</div>
+        <p class="text-[11px] text-slate-500">${canReopenTpt() ? 'This course has ended. District User, State User, or Super Admin can edit or reopen its outcome.' : 'This course has ended, so doses and outcomes are locked for Program Users.'}</p>`}
       </div>`)}
       ${card(`<div class="p-5"><div class="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 class="text-sm font-bold text-tifa-800">Dose calendar</h3>
         <div class="flex gap-3 text-[11px] text-slate-500"><span class="flex items-center gap-1"><i class="h-2.5 w-2.5 rounded-sm bg-emerald-500"></i>Taken</span><span class="flex items-center gap-1"><i class="h-2.5 w-2.5 rounded-sm bg-rose-500"></i>Missed</span><span class="flex items-center gap-1"><i class="h-2.5 w-2.5 rounded-sm bg-amber-400"></i>Due today</span><span class="flex items-center gap-1"><i class="h-2.5 w-2.5 rounded-sm bg-white ring-2 ring-inset ring-amber-400"></i>Not confirmed – call</span><span class="flex items-center gap-1"><i class="h-2.5 w-2.5 rounded-sm bg-slate-200"></i>Upcoming</span></div></div>
@@ -567,9 +567,10 @@
     } catch (e) { apiFailed(e); }
   }
   // The outcomes on this list map to the three ways a course can end in the database.
-  const OUTCOME_STATUS = { 'Treatment completed': 'Completed', 'Lost to follow-up': 'LTFU' };
+  const OUTCOME_STATUS = { 'Reopen (On treatment)': 'On treatment', 'Treatment completed': 'Completed', 'Lost to follow-up': 'LTFU' };
   function stopTpt() {
-    openModal('Record TPT outcome', `<div class="grid gap-3"><div><label class="${labelCls}" for="oOutcome">Outcome</label><select id="oOutcome" class="${inputCls}">${TPT_OUTCOMES.map(o => `<option>${o}</option>`).join('')}</select></div><div><label class="${labelCls}" for="oRemarks">Remarks</label><textarea id="oRemarks" rows="3" maxlength="300" class="${inputCls}"></textarea></div></div>`,
+    const t = tptOf(B.id), opts = t.status !== 'On treatment' && canReopenTpt() ? ['Reopen (On treatment)', ...TPT_OUTCOMES] : TPT_OUTCOMES;
+    openModal(t.status !== 'On treatment' ? 'Edit / reopen TPT outcome' : 'Record TPT outcome', `<div class="grid gap-3"><div><label class="${labelCls}" for="oOutcome">Outcome</label><select id="oOutcome" class="${inputCls}">${opts.map(o => `<option ${o === t.outcome ? 'selected' : ''}>${o}</option>`).join('')}</select></div><div><label class="${labelCls}" for="oRemarks">Remarks</label><textarea id="oRemarks" rows="3" maxlength="300" class="${inputCls}"></textarea></div></div>`,
       { footer: `<button onclick="closeModal()" class="${btnGhost}">Back</button><button onclick="saveOutcome()" class="${btnPrimary}">Save outcome</button>` });
   }
   async function saveOutcome() {

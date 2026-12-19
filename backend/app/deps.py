@@ -12,7 +12,8 @@ from .security import read_access_token
 
 ACCESS_COOKIE, REFRESH_COOKIE, CSRF_COOKIE = "tbs_access", "tbs_refresh", "tbs_csrf"
 SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
-SUPER, PROGRAM, LAB = "Super Admin", "Program User", "Lab User"
+SUPER, STATE, DISTRICT, PROGRAM, LAB = "Super Admin", "State User", "District User", "Program User", "Lab User"
+WEB_ROLES = (SUPER, STATE, DISTRICT, PROGRAM)
 
 
 @dataclass
@@ -31,6 +32,38 @@ class Caller:
     @property
     def is_super(self) -> bool:
         return self.role == SUPER
+
+    @property
+    def is_state(self) -> bool:
+        return self.role == STATE
+
+    @property
+    def is_district(self) -> bool:
+        return self.role == DISTRICT
+
+    @property
+    def is_program(self) -> bool:
+        return self.role == PROGRAM
+
+    @property
+    def can_manage_users(self) -> bool:
+        return self.role in (SUPER, STATE, DISTRICT)
+
+    @property
+    def can_manage_masters(self) -> bool:
+        return self.role in (SUPER, STATE, DISTRICT)
+
+    @property
+    def can_reopen_tpt(self) -> bool:
+        return self.role in (SUPER, STATE, DISTRICT)
+
+    @property
+    def can_tpt_care(self) -> bool:
+        return self.role in (STATE, DISTRICT, PROGRAM)
+
+    @property
+    def can_manage_vouchers(self) -> bool:
+        return self.role in (DISTRICT, PROGRAM)
 
 
 def client_ip(request: Request) -> str:
@@ -69,8 +102,8 @@ def signed_in(caller: Caller = Depends(any_caller)) -> Caller:
 
 
 def mis_user(caller: Caller = Depends(signed_in)) -> Caller:
-    """Web MIS users: Super Admin and Program User."""
-    if caller.audience != "web" or caller.role not in (SUPER, PROGRAM):
+    """Web MIS users: Super Admin, State User, District User, and Program User."""
+    if caller.audience != "web" or caller.role not in WEB_ROLES:
         raise Problem(403, "This is available only in the web MIS.", "wrong_app")
     return caller
 
@@ -81,6 +114,18 @@ def super_admin(caller: Caller = Depends(mis_user)) -> Caller:
     return caller
 
 
+def users_manager(caller: Caller = Depends(mis_user)) -> Caller:
+    if not caller.can_manage_users:
+        raise Problem(403, "Only Super Admin, State User, or District User can manage users.", "forbidden")
+    return caller
+
+
+def masters_manager(caller: Caller = Depends(mis_user)) -> Caller:
+    if not caller.can_manage_masters:
+        raise Problem(403, "Only Super Admin, State User, or District User can change master tables.", "forbidden")
+    return caller
+
+
 def lab_user(caller: Caller = Depends(signed_in)) -> Caller:
     """TB Shield lab app only. A web token never works here, and a lab token never works on MIS endpoints."""
     if caller.audience != "lab" or caller.role != LAB or not caller.user.lab_id:
@@ -88,11 +133,40 @@ def lab_user(caller: Caller = Depends(signed_in)) -> Caller:
     return caller
 
 
-# ---------------------------------------------------------------- scope (Program User limited to one state)
+# ---------------------------------------------------------------- scope
+def state_id_in_scope(db: Session, caller: Caller) -> str | None:
+    if caller.is_super:
+        return None
+    if caller.is_district and caller.user.scope_district_id:
+        d = db.get(m.District, caller.user.scope_district_id)
+        return d.state_id if d else caller.user.scope_state_id
+    if caller.is_program and caller.user.facility_id:
+        f = db.get(m.Facility, caller.user.facility_id)
+        if f:
+            d = db.get(m.District, f.district_id)
+            return d.state_id if d else caller.user.scope_state_id
+    return caller.user.scope_state_id
+
+
+def district_id_in_scope(db: Session, caller: Caller) -> str | None:
+    if caller.is_district:
+        return caller.user.scope_district_id
+    if caller.is_program and caller.user.facility_id:
+        f = db.get(m.Facility, caller.user.facility_id)
+        return f.district_id if f else None
+    return None
+
+
 def facility_ids_in_scope(db: Session, caller: Caller) -> list[str] | None:
-    """None = every facility. Otherwise the facilities in the caller's state."""
+    """None = every facility. Otherwise the facilities in the caller's state, district, or facility."""
+    if caller.is_super:
+        return None
+    if caller.is_program and caller.user.facility_id:
+        return [caller.user.facility_id]
+    if caller.is_district and caller.user.scope_district_id:
+        return list(db.scalars(select(m.Facility.facility_id).where(m.Facility.district_id == caller.user.scope_district_id)))
     state = caller.user.scope_state_id
-    if caller.is_super or not state:
+    if not state:
         return None
     return list(db.scalars(select(m.Facility.facility_id).join(m.District, m.District.district_id == m.Facility.district_id).where(m.District.state_id == state)))
 

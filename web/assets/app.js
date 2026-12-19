@@ -13,6 +13,14 @@ function logActivity() {}
 function logAlert() {}
 
 const isAdmin = () => ROLE && ROLE.key === 'superadmin';
+const isState = () => ROLE && ROLE.key === 'state';
+const isDistrict = () => ROLE && ROLE.key === 'district';
+const isProgram = () => ROLE && ROLE.key === 'program';
+const canManageUsers = () => isAdmin() || isState() || isDistrict();
+const canManageMasters = () => isAdmin() || isState() || isDistrict();
+const canReopenTpt = () => isAdmin() || isState() || isDistrict();
+const canTptCare = () => isState() || isDistrict() || isProgram();
+const canManageVouchers = () => isDistrict() || isProgram();
 const L = href => href;
 const param = name => new URLSearchParams(location.search).get(name);
 
@@ -32,7 +40,12 @@ const vouchersOf = bid => DATA.vouchers.filter(v => v.ben === bid);
 const tptOf = bid => DATA.tpt.find(t => t.ben === bid && t.status === 'On treatment') || DATA.tpt.filter(t => t.ben === bid).pop();
 const runningTpt = bid => DATA.tpt.find(t => t.ben === bid && t.status === 'On treatment');
 const consultsOf = bid => DATA.consults.filter(c => c.ben === bid);
-const inScope = fid => !ROLE || !ROLE.scope || stateOfFacility(fid) === ROLE.scope;
+const inScope = fid => {
+  if (!ROLE || isAdmin()) return true;
+  if (isProgram() && ROLE.facility) return fid === ROLE.facility;
+  if (isDistrict() && ROLE.scopeDistrict) return facility(fid).district === ROLE.scopeDistrict;
+  return !ROLE.scope || stateOfFacility(fid) === ROLE.scope;
+};
 const scopedBens = () => DATA.beneficiaries.filter(b => inScope(b.facility));
 const scopedVouchers = () => DATA.vouchers.filter(v => ben(v.ben) && inScope(ben(v.ben).facility));
 const scopedTpt = () => DATA.tpt.filter(t => ben(t.ben) && inScope(ben(t.ben).facility));
@@ -249,9 +262,9 @@ const NAV = [
   { id: 'tpt', label: 'TPT & Adherence', icon: 'calendar', href: 'tpt.html' },
   { id: 'teleconsult', label: 'Teleconsultation & Calls', icon: 'phone', href: 'teleconsult.html', also: ['calls'] },
   { id: 'whatsapp', label: 'WhatsApp Logs', icon: 'chat', href: 'whatsapp.html' },
-  { section: 'Administration', admin: true },
-  { id: 'masters', label: 'Master Tables', icon: 'table', href: 'masters.html', admin: true },
-  { id: 'users', label: 'Users & Roles', icon: 'key', href: 'users.html', admin: true },
+  { section: 'Administration', adminSection: true },
+  { id: 'masters', label: 'Master Tables', icon: 'table', href: 'masters.html', masters: true },
+  { id: 'users', label: 'Users & Roles', icon: 'key', href: 'users.html', users: true },
   { id: 'templates', label: 'Message Templates', icon: 'chat', href: 'templates.html', admin: true },
   { id: 'settings', label: 'Settings', icon: 'cog', href: 'settings.html', admin: true },
   { id: 'activity', label: 'Activity Log', icon: 'doc', href: 'activity.html', admin: true },
@@ -296,6 +309,9 @@ function renderShell() {
   const page = document.body.dataset.page;
   const title = document.body.dataset.title || '';
   const navItem = n => {
+    if (n.adminSection && !canManageUsers() && !canManageMasters()) return '';
+    if (n.masters && !canManageMasters()) return '';
+    if (n.users && !canManageUsers()) return '';
     if (n.admin && !isAdmin()) return '';
     if (n.section) return `<div class="px-3 pt-5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-tifa-200">${n.section}</div>`;
     const active = n.id === page || (n.also || []).includes(page);
@@ -480,7 +496,7 @@ function voucherCard(v, { compact = false } = {}) {
         </div>
       </div>
       ${compact ? '' : `<div class="mt-3 flex flex-wrap gap-2 border-t border-slate-100 pt-3">
-        ${v.status === 'Issued' ? `<button onclick="changeLab('${v.id}')" class="inline-flex items-center gap-1.5 rounded-lg border ${labStopped(v) ? 'border-rose-300 bg-rose-50 text-rose-700' : 'border-slate-200 text-slate-700'} px-3 py-1.5 text-xs font-semibold hover:bg-slate-50">Change lab or visit</button><button onclick="resendVoucher('${v.id}')" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">${WA_ICON('h-4 w-4 text-emerald-600')} Resend</button>
+        ${v.status === 'Issued' && canManageVouchers() ? `<button onclick="changeLab('${v.id}')" class="inline-flex items-center gap-1.5 rounded-lg border ${labStopped(v) ? 'border-rose-300 bg-rose-50 text-rose-700' : 'border-slate-200 text-slate-700'} px-3 py-1.5 text-xs font-semibold hover:bg-slate-50">Change lab or visit</button><button onclick="resendVoucher('${v.id}')" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">${WA_ICON('h-4 w-4 text-emerald-600')} Resend</button>
         <button onclick="cancelVoucher('${v.id}')" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50">Cancel voucher</button>` : ''}
         ${v.result ? `<button onclick="viewReport('${v.id}')" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">${icon('doc', 'h-4 w-4')} View report</button>` : ''}
       </div>`}
@@ -510,13 +526,13 @@ function changeLab(id) {
 }
 function drawVisitChange(id) {
   const v = byId(DATA.vouchers, id), t = test(v.test), mode = document.querySelector('input[name=clMode]:checked').value;
-  const opts = labsFor(v.test, facilityOfVoucher(v), mode), old = document.getElementById('clAddr');
-  // a voucher may keep the lab it already has, even one outside the district
-  const cur = labsFor(v.test, facilityOfVoucher(v), mode, { wide: true }).find(l => l.id === v.lab);
-  if (cur && !opts.includes(cur)) opts.push(cur);
-  const outside = labsFromOutside(v.test, facilityOfVoucher(v), mode);
-  document.getElementById('clBody').innerHTML = !opts.length ? `<p class="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">No lab in this state does ${esc(t.short)} right now.</p>`
-    : `<label class="${labelCls}" for="clLab">Lab</label>${outside ? `<p class="mb-1 text-[11px] text-amber-700">No lab in ${esc(district(facility(facilityOfVoucher(v)).district).name)} does ${esc(t.short)}${mode === 'Home' ? ' at home' : ''} right now, so labs elsewhere in the state are shown.</p>` : ''}<select id="clLab" class="${inputCls}">${opts.some(l => l.id === v.lab) ? '' : '<option value="">Choose the lab…</option>'}${opts.map(l => `<option value="${l.id}" ${l.id === v.lab ? 'selected' : ''}>${esc(labLine(l))}</option>`).join('')}</select>
+  const facDist = facility(facilityOfVoucher(v)).district;
+  const opts = labsFor(v.test, facilityOfVoucher(v), mode).filter(l => l.district === facDist);
+  const old = document.getElementById('clAddr');
+  const cur = lab(v.lab);
+  if (v.lab && cur.id && cur.district === facDist && !opts.some(l => l.id === cur.id)) opts.push(cur);
+  document.getElementById('clBody').innerHTML = !opts.length ? `<p class="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">No lab in ${esc(district(facDist).name)} does ${esc(t.short)}${mode === 'Home' ? ' at home' : ''} right now.</p>`
+    : `<label class="${labelCls}" for="clLab">Lab (${esc(district(facDist).name)} only)</label><select id="clLab" class="${inputCls}">${opts.some(l => l.id === v.lab) ? '' : '<option value="">Choose the lab…</option>'}${opts.map(l => `<option value="${l.id}" ${l.id === v.lab ? 'selected' : ''}>${esc(labLine(l))}</option>`).join('')}</select>
     ${mode === 'Home' ? `<div class="mt-3"><label class="${labelCls}" for="clAddr">Home address *</label><textarea id="clAddr" rows="2" maxlength="200" class="${inputCls}">${esc(old ? old.value : v.visitAddress || ben(v.ben).address || '')}</textarea></div>
     <div class="mt-3"><label class="${labelCls}" for="clOn">Preferred date (optional)</label><input id="clOn" type="date" min="${TODAY}" max="${expiryOf(v)}" value="${v.visitOn || ''}" class="${inputCls}"></div>` : ''}`;
   document.getElementById('clSave').disabled = !opts.length;
@@ -567,7 +583,7 @@ function viewReport(id) {
           <div class="text-xs text-slate-500">Result</div>
           <div class="mt-1 flex flex-wrap items-center gap-2">${resultBadge(v.result)} ${badge(labStatus(v))}</div>
           ${v.readingMm != null ? `<div class="mt-1 text-xs text-slate-600">Reading: ${v.readingMm} mm</div>` : ''}
-          ${v.corrected ? `<div class="mt-2 text-xs text-sky-800">Edited by the lab on ${fmt(v.corrected.on)}: ${esc(v.corrected.from)} → ${esc(v.result)}. Reason: ${esc(v.corrected.reason)}</div>` : ''}
+          ${isAdmin() && (v.discardedReports || []).length ? `<div class="mt-2 rounded-md border border-amber-200 bg-amber-50 p-2 text-xs text-amber-900"><b>Discarded report(s) (Super Admin only):</b>${v.discardedReports.map(d => `<div class="mt-1">• ${esc(d.result)}${d.readingMm != null ? ` (${d.readingMm} mm)` : ''} · ${esc(d.choice)} · ${fmt(d.on)} — Reason: ${esc(d.reason)}</div>`).join('')}</div>` : ''}
         </div>
         <dl class="grid grid-cols-3 gap-y-1.5 text-xs">
           <dt class="text-slate-500">Voucher</dt><dd class="col-span-2 font-mono">${v.id}</dd>
