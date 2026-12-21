@@ -136,7 +136,7 @@ def data(parts: str = Query("", description="Comma-separated: " + ", ".join(sort
             rows.append({"id": c.course_id, "ben": c.beneficiary_id, "regimen": c.regimen_id, "start": d10(c.start_date), "end": d10(c.end_date), "doctor": doc_name.get(c.doctor_id, ""), "status": c.status, "outcome": c.outcome, "reminderTime": c.reminder_time,
                          "guidance": pmtpt_guidance(c, regs[c.regimen_id], doses) if c.regimen_id in regs else None,
                          "missed": [d.dose_no - 1 for d in doses if d.status == "Missed"], "pendingToday": any(d.due_date == today and d.status == "Pending" for d in doses),
-                         "doses": [{"i": d.dose_no - 1, "n": d.dose_no, "date": d10(d.due_date), "state": state(d), "via": d.reported_via, "reason": d.reason_not_taken, "sideEffect": d.side_effect} for d in doses]})
+                         "doses": [{"i": d.dose_no - 1, "n": d.dose_no, "date": d10(d.due_date), "state": state(d), "via": d.reported_via, "takenOn": d10(d.taken_on), "reason": d.reason_not_taken, "sideEffect": d.side_effect} for d in doses]})
         out["tpt"] = rows
     if "consults" in want:
         rows = []

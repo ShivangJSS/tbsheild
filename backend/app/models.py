@@ -593,6 +593,7 @@ class DoseLog(Base):
     status: Mapped[str] = mapped_column(String(8), server_default="Pending", nullable=False, index=True)
     reported_via: Mapped[str | None] = mapped_column(String(8))
     reported_at: Mapped[datetime | None] = mapped_column(DateTime)
+    taken_on: Mapped[date | None] = mapped_column(Date)
     reason_not_taken: Mapped[str | None] = mapped_column(String(120))
     side_effect: Mapped[str | None] = mapped_column(String(120))
     __table_args__ = (one_of("status", DOSE_STATUS), one_of("reported_via", DOSE_VIA), UniqueConstraint("course_id", "dose_no"), CheckConstraint("dose_no > 0", name="dose_no_positive"))

@@ -41,6 +41,7 @@ class DoseIn(BaseModel):
     dose_no: int = Field(ge=1)
     status: str = Field(pattern="^(Taken|Missed|Pending)$")
     reported_via: str = Field("Web MIS", pattern="^(WhatsApp|SMS|Call|Web MIS)$")
+    taken_on: date | None = None
     reason_not_taken: str | None = Field(None, max_length=120)
     side_effect: str | None = Field(None, max_length=120)
 
@@ -144,10 +145,11 @@ def apply_pmtpt_rules(db: Session, course: m.TptCourse, reg: m.Regimen, changed_
                            "coordinator": coord_name, "facility": fac.name if fac else "your clinic"})
     elif reg.dose_interval_days == 7:
         # If a late dose is taken >2 days after its due date, shift subsequent pending doses >=4 days apart (max 16 weeks)
-        if changed_dose and changed_dose.status == "Taken" and (today - changed_dose.due_date).days > 2:
+        taken_date = (changed_dose.taken_on or today) if changed_dose else today
+        if changed_dose and changed_dose.status == "Taken" and (taken_date - changed_dose.due_date).days > 2:
             max_end = course.start_date + timedelta(days=112)
             later_pending = [d for d in doses if d.status == "Pending" and d.dose_no > changed_dose.dose_no]
-            min_next = today + timedelta(days=4)
+            min_next = taken_date + timedelta(days=4)
             shifted = False
             for idx, d in enumerate(later_pending):
                 target = min_next + timedelta(days=7 * idx)
@@ -173,7 +175,7 @@ def course_out(db: Session, c: m.TptCourse, with_doses: bool = False) -> dict:
            "reminder_time": c.reminder_time, "decision_basis": c.decision_basis, "doses_needed": doses_needed(reg), "adherence": adherence(db, c),
            "guidance": pmtpt_guidance(c, reg, doses)}
     if with_doses:
-        out["doses"] = [{"dose_no": d.dose_no, "due_date": d.due_date, "status": d.status, "reported_via": d.reported_via, "reported_at": d.reported_at, "reason_not_taken": d.reason_not_taken,
+        out["doses"] = [{"dose_no": d.dose_no, "due_date": d.due_date, "status": d.status, "reported_via": d.reported_via, "reported_at": d.reported_at, "taken_on": d.taken_on, "reason_not_taken": d.reason_not_taken,
                          "side_effect": d.side_effect} for d in doses]
     return out
 
@@ -185,10 +187,11 @@ def get_course(db: Session, caller: Caller, course_id: int) -> m.TptCourse:
     return c
 
 
-def record_dose(db: Session, course: m.TptCourse, dose: m.DoseLog, status: str, via: str, reason: str | None = None, side_effect: str | None = None) -> None:
+def record_dose(db: Session, course: m.TptCourse, dose: m.DoseLog, status: str, via: str, reason: str | None = None, side_effect: str | None = None, taken_on: date | None = None) -> None:
     """Shared by the MIS and the WhatsApp reply handler. Finishes the course when enough doses are taken and none is left."""
     dose.status, dose.reported_via = status, (via if status != "Pending" else None)
     dose.reported_at = utcnow() if status != "Pending" else None
+    dose.taken_on = (taken_on or local_today()) if status == "Taken" else None
     dose.reason_not_taken, dose.side_effect = (reason if status == "Missed" else None), side_effect
     db.flush()
     reg = db.get(m.Regimen, course.regimen_id)
@@ -332,8 +335,11 @@ def set_dose(course_id: int, body: DoseIn, caller: Caller = Depends(mis_user), d
     d = db.scalar(select(m.DoseLog).where(m.DoseLog.course_id == course_id, m.DoseLog.dose_no == body.dose_no))
     if not d: raise Problem(404, "This course has no such dose.", "not_found")
     if d.due_date > local_today() and body.status != "Pending": raise Problem(409, "This dose is not due yet.", "dose_not_due")
+    if body.status == "Taken" and body.taken_on is not None and (body.taken_on < d.due_date or body.taken_on > local_today()):
+        raise Problem(422, "The date taken must be between the dose due date and today.", "invalid_taken_on")
     record_dose(db, c, d, body.status, body.reported_via, body.reason_not_taken,
-                body.side_effect if "side_effect" in body.model_fields_set else d.side_effect)      # one reported on WhatsApp is kept unless staff change it
+                body.side_effect if "side_effect" in body.model_fields_set else d.side_effect,
+                taken_on=body.taken_on)      # one reported on WhatsApp is kept unless staff change it
     b = db.get(m.Beneficiary, c.beneficiary_id)
     audit(db, caller, "TPT", f"Dose {d.dose_no} of {b.name} marked {body.status}", "beneficiary", b.beneficiary_id); db.commit()
     return course_out(db, c)

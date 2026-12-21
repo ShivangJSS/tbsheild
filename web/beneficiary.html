@@ -132,8 +132,10 @@
     const r = regimen(t.regimen), a = adherence(t);
     const cell = d => {
       const past = d.state === 'due' && d.date < TODAY;
+      const shownDate = d.state === 'taken' && d.takenOn ? d.takenOn : d.date;
+      const tipDate = d.state === 'taken' && d.takenOn && d.takenOn !== d.date ? `taken ${fmt(d.takenOn)} (due ${fmt(d.date)})` : fmt(d.date);
       const c = past ? 'bg-white text-amber-800 ring-2 ring-inset ring-amber-400' : { taken: 'bg-emerald-700 text-white', missed: 'bg-rose-700 text-white', due: 'bg-amber-300 text-slate-900 ring-2 ring-amber-200', upcoming: 'bg-slate-100 text-slate-600' }[d.state];
-      return `<div title="Dose ${d.i + 1} · ${fmt(d.date)} · ${past ? 'not confirmed – call' : d.state}" class="flex h-9 flex-col items-center justify-center rounded-md text-[10px] font-semibold leading-tight ${c}"><span>${d.i + 1}</span><span>${fmtShort(d.date).replace(' ', '')}</span></div>`;
+      return `<div title="Dose ${d.i + 1} · ${tipDate} · ${past ? 'not confirmed – call' : d.state}" class="flex h-9 flex-col items-center justify-center rounded-md text-[10px] font-semibold leading-tight ${c}"><span>${d.i + 1}</span><span>${fmtShort(shownDate).replace(' ', '')}</span></div>`;
     };
     const shown = r.step === 7 ? a.doses : a.doses.slice(0, Math.min(a.doses.length, Math.max(42, a.due + 14)));
     return `<div class="grid gap-4 xl:grid-cols-3">
@@ -236,7 +238,7 @@
       if (id !== B.id) return;
       DOSES = rows;
       const state = d => d.status === 'Taken' ? 'taken' : d.status === 'Missed' ? 'missed' : d.due_date <= TODAY ? 'due' : 'upcoming';
-      t.doses = rows.map(d => ({ i: d.dose_no - 1, n: d.dose_no, date: d.due_date, state: state(d), via: d.reported_via, reason: d.reason_not_taken, sideEffect: d.side_effect }));
+      t.doses = rows.map(d => ({ i: d.dose_no - 1, n: d.dose_no, date: d.due_date, state: state(d), via: d.reported_via, takenOn: d.taken_on, reason: d.reason_not_taken, sideEffect: d.side_effect }));
       t.missed = t.doses.filter(d => d.state === 'missed').map(d => d.i);
       t.pendingToday = t.doses.some(d => d.state === 'due' && d.date === TODAY);
     } catch (e) { if (quiet) return; DOSES = DOSES || 'failed'; apiFailed(e); }
@@ -552,17 +554,39 @@
     const due = (tptOf(B.id).doses || []).filter(d => d.state === 'due');
     if (!due.length) { toast('No dose is waiting to be recorded', 'warn'); return; }
     openModal('Record a dose (phone call)', `<div class="grid gap-3">
-      <div><label class="${labelCls}" for="dNo">Dose</label><select id="dNo" class="${inputCls}">${due.map(d => `<option value="${d.n}">Dose ${d.n} · ${fmt(d.date)}${d.date === TODAY ? ' (today)' : ''}</option>`).join('')}</select></div>
-      <div><label class="${labelCls}" for="dStatus">What did the person say?</label><select id="dStatus" class="${inputCls}" onchange="document.getElementById('dWhyBox').classList.toggle('hidden', this.value !== 'Missed')"><option value="">Choose…</option><option value="Taken">Taken</option><option value="Missed">Not taken</option></select></div>
+      <div><label class="${labelCls}" for="dNo">Dose</label><select id="dNo" class="${inputCls}" onchange="syncDoseDate()">${due.map(d => `<option value="${d.n}" data-due="${d.date}">Dose ${d.n} · ${fmt(d.date)}${d.date === TODAY ? ' (today)' : ''}</option>`).join('')}</select></div>
+      <div><label class="${labelCls}" for="dStatus">What did the person say?</label><select id="dStatus" class="${inputCls}" onchange="document.getElementById('dTakenBox').classList.toggle('hidden', this.value !== 'Taken'); document.getElementById('dWhyBox').classList.toggle('hidden', this.value !== 'Missed')"><option value="">Choose…</option><option value="Taken">Taken</option><option value="Missed">Not taken</option></select></div>
+      <div id="dTakenBox" class="hidden"><label class="${labelCls}" for="dTakenOn">Date dose was taken</label><input id="dTakenOn" type="date" max="${TODAY}" value="${TODAY}" class="${inputCls}"><p class="mt-1 text-xs text-slate-500">Pick the actual day the patient took this dose (between the due date and today).</p></div>
       <div id="dWhyBox" class="hidden"><label class="${labelCls}" for="dWhy">Reason</label><input id="dWhy" maxlength="120" class="${inputCls}"></div></div>`,
       { footer: `<button onclick="closeModal()" class="${btnGhost}">Back</button><button onclick="saveDose()" class="${btnPrimary}">Save</button>` });
+    syncDoseDate();
+  }
+  function syncDoseDate() {
+    const sel = document.getElementById('dNo'), dt = document.getElementById('dTakenOn');
+    if (!sel || !dt) return;
+    const due = sel.options[sel.selectedIndex]?.dataset?.due || '';
+    dt.min = due;
+    dt.max = TODAY;
+    if (!dt.value || (due && dt.value < due) || dt.value > TODAY) dt.value = TODAY;
   }
   async function saveDose() {
     const v = id => document.getElementById(id).value.trim();
-    const no = v('dNo');
-    if (!v('dStatus')) { toast('Choose taken or not taken', 'warn'); document.getElementById('dStatus').focus(); return; }
+    const no = v('dNo'), st = v('dStatus'), takenOn = v('dTakenOn');
+    if (!st) { toast('Choose taken or not taken', 'warn'); document.getElementById('dStatus').focus(); return; }
+    if (st === 'Taken') {
+      const due = document.getElementById('dNo').options[document.getElementById('dNo').selectedIndex]?.dataset?.due || '';
+      if (!takenOn || (due && takenOn < due) || takenOn > TODAY) {
+        toast('Choose a valid date between the dose due date and today', 'warn');
+        document.getElementById('dTakenOn').focus();
+        return;
+      }
+    }
     try {
-      await api('POST', `/tpt/${tptOf(B.id).id}/doses`, { dose_no: Number(no), status: v('dStatus'), reported_via: 'Call', reason_not_taken: v('dStatus') === 'Missed' ? v('dWhy') || null : null });
+      await api('POST', `/tpt/${tptOf(B.id).id}/doses`, {
+        dose_no: Number(no), status: st, reported_via: 'Call',
+        taken_on: st === 'Taken' ? takenOn : null,
+        reason_not_taken: st === 'Missed' ? v('dWhy') || null : null
+      });
       closeModal(); toast(`Dose ${no} saved`); await refresh();
     } catch (e) { apiFailed(e); }
   }
