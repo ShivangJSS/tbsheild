@@ -130,12 +130,16 @@
           : `${tptResults().negative ? `<p class="mx-auto mt-3 max-w-md rounded-lg bg-amber-50 p-2.5 text-sm text-amber-800">The TB infection test (${esc(tptResults().tests)}) is <b>negative</b>. TPT can be started only on the doctor's clinical decision.</p>` : ''}<button onclick="startTpt()" class="${btnAccent} mt-4">Start TPT</button>`}</div>`);
     }
     const r = regimen(t.regimen), a = adherence(t);
-    const cell = d => {
+    let seqNo = 0;
+    const doseLabelNo = a.doses.map(d => d.state === 'missed' ? null : ++seqNo);
+    const cell = (d, idx) => {
       const past = d.state === 'due' && d.date < TODAY;
       const shownDate = d.state === 'taken' && d.takenOn ? d.takenOn : d.date;
       const tipDate = d.state === 'taken' && d.takenOn && d.takenOn !== d.date ? `taken ${fmt(d.takenOn)} (due ${fmt(d.date)})` : fmt(d.date);
+      const num = d.state === 'missed' ? (d.i + 1) : doseLabelNo[idx];
+      const tipPrefix = d.state === 'missed' ? `Week ${d.i + 1}` : `Dose ${num} of ${r.doses}`;
       const c = past ? 'bg-white text-amber-800 ring-2 ring-inset ring-amber-400' : { taken: 'bg-emerald-700 text-white', missed: 'bg-rose-700 text-white', due: 'bg-amber-300 text-slate-900 ring-2 ring-amber-200', upcoming: 'bg-slate-100 text-slate-600' }[d.state];
-      return `<div title="Dose ${d.i + 1} · ${tipDate} · ${past ? 'not confirmed – call' : d.state}" class="flex h-9 flex-col items-center justify-center rounded-md text-[10px] font-semibold leading-tight ${c}"><span>${d.i + 1}</span><span>${fmtShort(shownDate).replace(' ', '')}</span></div>`;
+      return `<div title="${tipPrefix} · ${tipDate} · ${past ? 'not confirmed – call' : d.state}" class="flex h-9 flex-col items-center justify-center rounded-md text-[10px] font-semibold leading-tight ${c}"><span>${num}</span><span>${fmtShort(shownDate).replace(' ', '')}</span></div>`;
     };
     const shown = r.step === 7 ? a.doses : a.doses.slice(0, Math.min(a.doses.length, Math.max(42, a.due + 14)));
     return `<div class="grid gap-4 xl:grid-cols-3">
@@ -551,10 +555,13 @@
     try { const r = await api('POST', `/tpt/${tptOf(B.id).id}/remind`); toast(`Reminder for dose ${r.dose_no} saved. ${waNote()}`); MSGS = null; loadDoses(true); } catch (e) { apiFailed(e); }
   }
   async function markDose() {
-    const due = (tptOf(B.id).doses || []).filter(d => d.state === 'due');
+    const all = tptOf(B.id).doses || [];
+    let seq = 0;
+    const labelMap = Object.fromEntries(all.map(d => [d.n, d.state === 'missed' ? d.n : ++seq]));
+    const due = all.filter(d => d.state === 'due');
     if (!due.length) { toast('No dose is waiting to be recorded', 'warn'); return; }
     openModal('Record a dose (phone call)', `<div class="grid gap-3">
-      <div><label class="${labelCls}" for="dNo">Dose</label><select id="dNo" class="${inputCls}" onchange="syncDoseDate()">${due.map(d => `<option value="${d.n}" data-due="${d.date}">Dose ${d.n} · ${fmt(d.date)}${d.date === TODAY ? ' (today)' : ''}</option>`).join('')}</select></div>
+      <div><label class="${labelCls}" for="dNo">Dose</label><select id="dNo" class="${inputCls}" onchange="syncDoseDate()">${due.map(d => `<option value="${d.n}" data-due="${d.date}" data-label="${labelMap[d.n]}">Dose ${labelMap[d.n]} · ${fmt(d.date)}${d.date === TODAY ? ' (today)' : ''}</option>`).join('')}</select></div>
       <div><label class="${labelCls}" for="dStatus">What did the person say?</label><select id="dStatus" class="${inputCls}" onchange="document.getElementById('dTakenBox').classList.toggle('hidden', this.value !== 'Taken'); document.getElementById('dWhyBox').classList.toggle('hidden', this.value !== 'Missed')"><option value="">Choose…</option><option value="Taken">Taken</option><option value="Missed">Not taken</option></select></div>
       <div id="dTakenBox" class="hidden"><label class="${labelCls}" for="dTakenOn">Date dose was taken</label><input id="dTakenOn" type="date" max="${TODAY}" value="${TODAY}" class="${inputCls}"><p class="mt-1 text-xs text-slate-500">Pick the actual day the patient took this dose (between the due date and today).</p></div>
       <div id="dWhyBox" class="hidden"><label class="${labelCls}" for="dWhy">Reason</label><input id="dWhy" maxlength="120" class="${inputCls}"></div></div>`,
@@ -581,13 +588,15 @@
         return;
       }
     }
+    const sel = document.getElementById('dNo');
+    const labelNo = sel?.options[sel.selectedIndex]?.dataset?.label || no;
     try {
       await api('POST', `/tpt/${tptOf(B.id).id}/doses`, {
         dose_no: Number(no), status: st, reported_via: 'Call',
         taken_on: st === 'Taken' ? takenOn : null,
         reason_not_taken: st === 'Missed' ? v('dWhy') || null : null
       });
-      closeModal(); toast(`Dose ${no} saved`); await refresh();
+      closeModal(); toast(`Dose ${labelNo} saved`); await refresh();
     } catch (e) { apiFailed(e); }
   }
   // The outcomes on this list map to the three ways a course can end in the database.

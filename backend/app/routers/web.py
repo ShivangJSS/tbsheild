@@ -98,11 +98,17 @@ def data(parts: str = Query("", description="Comma-separated: " + ", ".join(sort
                                  "index": {"nikshay": index[b.index_patient_id].nikshay_id, "name": index[b.index_patient_id].name} if b.index_patient_id else None, "relation": b.relation_to_index or "",
                                  "conditions": conds.get(b.beneficiary_id, []), "facility": b.facility_id, "enrolled": d10(b.enrolled_on), "status": b.status, "symptoms": b.symptoms or "", "nikshay": b.own_nikshay_id, "address": b.address or "", "testLocation": b.test_location} for b in bens.values()]
     if "vouchers" in want:
+        from ..services.lab import split_attachments
         results = {r.voucher_id: r for r in db.scalars(select(m.LabResult))}
         fixes = {}
-        for c in db.scalars(select(m.ResultCorrection).order_by(m.ResultCorrection.corrected_at)): fixes.setdefault(c.result_id, []).append(c)
-        files = {}
-        for a in db.scalars(select(m.ResultAttachment)): files.setdefault(a.result_id, []).append({"id": a.attachment_id, "kind": a.kind, "mime": a.mime_type})
+        for c in db.scalars(select(m.ResultCorrection).order_by(m.ResultCorrection.corrected_at, m.ResultCorrection.correction_id)): fixes.setdefault(c.result_id, []).append(c)
+        raw_files = {}
+        for a in db.scalars(select(m.ResultAttachment).order_by(m.ResultAttachment.attachment_id)): raw_files.setdefault(a.result_id, []).append(a)
+        files, discarded_files = {}, {}
+        for rid, atts in raw_files.items():
+            final_atts, disc_atts = split_attachments(atts, fixes.get(rid, []))
+            files[rid] = [{"id": a.attachment_id, "kind": a.kind, "mime": a.mime_type} for a in final_atts]
+            discarded_files[rid] = [{"id": a.attachment_id, "kind": a.kind, "mime": a.mime_type} for a in disc_atts]
         lab_remarks = {}
         for x, who in db.execute(select(m.LabRemark, m.AppUser.name).outerjoin(m.AppUser, m.AppUser.user_id == m.LabRemark.remarked_by).order_by(m.LabRemark.remarked_at, m.LabRemark.remark_id)):
             lab_remarks.setdefault(x.voucher_id, []).append({"reason": x.reason, "note": x.note, "by": who, "at": dt16(x.remarked_at)})
@@ -116,7 +122,9 @@ def data(parts: str = Query("", description="Comma-separated: " + ", ".join(sort
                          "visitMode": v.visit_mode, "visitAddress": v.visit_address, "visitOn": d10(v.visit_on),
                          "channel": v.channel, "qr": "TBS:" + v.qr_token, "used": d10(r.test_done_on) if r else None, "result": opt[r.option_id].label if r and r.option_id else None,
                          "resultDate": d10(r.reported_on) if r else None, "resultId": r.result_id if r else None, "readingMm": float(r.reading_mm) if r and r.reading_mm is not None else None, "remarks": r.remarks if r else None,
-                         "files": files.get(r.result_id, []) if r else [], "updated": dt16(r.updated_at) if r else None,
+                         "files": files.get(r.result_id, []) if r else [],
+                         "discardedFiles": (discarded_files.get(r.result_id, []) if (r and caller.is_super) else []),
+                         "updated": dt16(r.updated_at) if r else None,
                          "corrected": {"from": opt[first.old_option_id].label, "reason": last.reason, "on": d10(last.corrected_at)} if (first and caller.is_super) else None,
                          "discardedReports": [{"result": opt[c.new_option_id if c.kept_previous else c.old_option_id].label,
                                                "readingMm": float(c.new_reading_mm if c.kept_previous else c.old_reading_mm) if (c.new_reading_mm if c.kept_previous else c.old_reading_mm) is not None else None,

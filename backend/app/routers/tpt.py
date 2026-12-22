@@ -5,7 +5,7 @@ from datetime import date, timedelta
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .. import models as m
@@ -51,6 +51,12 @@ def doses_needed(reg: m.Regimen) -> int:
     return math.ceil(reg.total_doses * (0.9 if reg.frequency == "Weekly" else 0.8) - 1e-9)
 
 
+def actual_dose_no(db: Session, dose: m.DoseLog) -> int:
+    """1-based dose number excluding Missed slots (so 1 Taken + 3 Missed + next = Dose 2, not Dose 5)."""
+    return db.scalar(select(func.count()).select_from(m.DoseLog).where(
+        m.DoseLog.course_id == dose.course_id, m.DoseLog.dose_no <= dose.dose_no, m.DoseLog.status != "Missed")) or dose.dose_no
+
+
 def adherence(db: Session, course: m.TptCourse) -> dict:
     today = local_today()
     doses = db.scalars(select(m.DoseLog).where(m.DoseLog.course_id == course.course_id).order_by(m.DoseLog.dose_no)).all()
@@ -88,7 +94,10 @@ def pmtpt_guidance(course: m.TptCourse, reg: m.Regimen, doses: list[m.DoseLog]) 
         return {"level": "danger", "text": "6H (>2 weeks missed, <80% taken): cannot finish within 33% additional time – consider restarting the full course."}
     # Weekly regimen (3HP)
     if missed <= 3:
-        return {"level": "info", "text": "3HP (1–3 missed doses): take within 2 days if possible; if >2 days late, remaining doses are shifted at least 4 days apart (up to 16 weeks max)."}
+        added = max(0, len(doses) - reg.total_doses)
+        max_end = course.start_date + timedelta(days=112)
+        extra = f" ({added} replacement dose(s) added within 16 weeks by {max_end:%d %b %Y})." if added else ""
+        return {"level": "info", "text": f"3HP (1–3 missed doses): take within 2 days if possible; if >2 days late, remaining doses are shifted at least 4 days apart (up to 16 weeks max).{extra}"}
     return {"level": "danger", "text": f"3HP (>3 missed doses: {missed} missed): consider restarting the full course, or offering daily 6H if adherence is difficult."}
 
 
@@ -144,10 +153,10 @@ def apply_pmtpt_rules(db: Session, course: m.TptCourse, reg: m.Regimen, changed_
                           {"name": ben.name, "missed_count": str(missed), "regimen": reg.regimen_id,
                            "coordinator": coord_name, "facility": fac.name if fac else "your clinic"})
     elif reg.dose_interval_days == 7:
+        max_end = course.start_date + timedelta(days=112)
         # If a late dose is taken >2 days after its due date, shift subsequent pending doses >=4 days apart (max 16 weeks)
         taken_date = (changed_dose.taken_on or today) if changed_dose else today
         if changed_dose and changed_dose.status == "Taken" and (taken_date - changed_dose.due_date).days > 2:
-            max_end = course.start_date + timedelta(days=112)
             later_pending = [d for d in doses if d.status == "Pending" and d.dose_no > changed_dose.dose_no]
             min_next = taken_date + timedelta(days=4)
             shifted = False
@@ -159,6 +168,23 @@ def apply_pmtpt_rules(db: Session, course: m.TptCourse, reg: m.Regimen, changed_
             if shifted and later_pending:
                 _msg_once("tpt_schedule_updated", f"tpt_sched:{course.course_id}:{changed_dose.dose_id}",
                           {"name": ben.name, "regimen": reg.regimen_id, "next_date": f"{later_pending[0].due_date:%d %b %Y}"})
+        if 0 < missed <= 3:
+            pending = sum(d.status == "Pending" for d in doses)
+            need_extra = min(missed, max(0, reg.total_doses - (taken + pending)))
+            next_no = doses[-1].dose_no + 1
+            next_date = doses[-1].due_date + timedelta(days=7)
+            added = 0
+            for _ in range(need_extra):
+                if next_date > max_end:
+                    break
+                db.add(m.DoseLog(course_id=course.course_id, dose_no=next_no, due_date=next_date))
+                next_no += 1
+                next_date += timedelta(days=7)
+                added += 1
+            if added > 0 and changed_dose and changed_dose.status == "Missed":
+                next_due = next((d.due_date for d in doses if d.status == "Pending" and d.due_date >= today), next_date - timedelta(days=7))
+                _msg_once("tpt_schedule_updated", f"tpt_sched:{course.course_id}:{changed_dose.dose_id}",
+                          {"name": ben.name, "regimen": reg.regimen_id, "next_date": f"{next_due:%d %b %Y}"})
         if missed > 3 and ben:
             _task_once("TPT restart review", f"{ben.name}: missed >3 doses on 3HP – consider restarting course or switching to daily 6H")
             _msg_once("tpt_missed_review", f"tpt_review:{course.course_id}",
@@ -310,9 +336,10 @@ def remind(course_id: int, caller: Caller = Depends(mis_user), db: Session = Dep
     d = db.scalar(select(m.DoseLog).where(m.DoseLog.course_id == course_id, m.DoseLog.status == "Pending", m.DoseLog.due_date == local_today()).limit(1))
     if not d: raise Problem(409, "No dose is due today. For an earlier dose, please call.", "nothing_due")
     b, reg = db.get(m.Beneficiary, c.beneficiary_id), db.get(m.Regimen, c.regimen_id)
-    queue_message(db, "dose_reminder", b, {"name": b.name, "dose_no": d.dose_no, "total": reg.total_doses}, "dose", f"{course_id}:{d.dose_no}", dose_id=d.dose_id, expires_at=end_of_day(d.due_date))
-    audit(db, caller, "Alert sent", f"Dose reminder saved again for {b.name} (dose {d.dose_no})", "beneficiary", b.beneficiary_id); db.commit()
-    return {"course_id": course_id, "dose_no": d.dose_no, "messages_queued": 1}
+    shown_no = actual_dose_no(db, d)
+    queue_message(db, "dose_reminder", b, {"name": b.name, "dose_no": shown_no, "total": reg.total_doses}, "dose", f"{course_id}:{d.dose_no}", dose_id=d.dose_id, expires_at=end_of_day(d.due_date))
+    audit(db, caller, "Alert sent", f"Dose reminder saved again for {b.name} (dose {shown_no})", "beneficiary", b.beneficiary_id); db.commit()
+    return {"course_id": course_id, "dose_no": shown_no, "messages_queued": 1}
 
 
 @router.get("/tpt/{course_id}/doses", summary="Dose calendar of a course, with its reminders and answers (times in India time)")

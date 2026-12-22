@@ -45,7 +45,9 @@ def send_dose_reminders(db: Session, now: datetime | None = None) -> int:
                       .where(m.TptCourse.status == "On treatment", m.DoseLog.status == "Pending", m.DoseLog.due_date == here.date(), ~m.Beneficiary.is_deleted)).all()
     for dose, course, ben, reg in rows:
         if here.time() < reminder_time(db, course): continue
-        n += _once(db, f"dose_reminder:{dose.dose_id}", lambda key: queue_message(db, "dose_reminder", ben, {"name": ben.name, "dose_no": dose.dose_no, "total": reg.total_doses}, "dose",  # noqa: B023
+        from .routers.tpt import actual_dose_no
+        shown_no = actual_dose_no(db, dose)
+        n += _once(db, f"dose_reminder:{dose.dose_id}", lambda key: queue_message(db, "dose_reminder", ben, {"name": ben.name, "dose_no": shown_no, "total": reg.total_doses}, "dose",  # noqa: B023
                                                                                   f"{course.course_id}:{dose.dose_no}", dose_id=dose.dose_id, auto_key=key, expires_at=end_of_day(dose.due_date)))  # noqa: B023
     return n
 
@@ -98,7 +100,9 @@ def send_dose_repeats(db: Session, now: datetime | None = None) -> int:
         told = db.scalar(select(func.max(m.MessageLog.sent_to_provider_at)).where(m.MessageLog.dose_id == dose.dose_id, m.MessageLog.template_id == "dose_reminder", m.MessageLog.delivery_status.in_(("Sent", "Delivered", "Read"))))
         since = told if dose.status == "Pending" else dose.reported_at if said_not_taken(dose) else None
         if not since or now < since + timedelta(hours=hours): continue
-        n += _once(db, f"dose_repeat:{dose.dose_id}", lambda key: queue_message(db, "dose_repeat", ben, {"name": ben.name, "dose_no": dose.dose_no, "total": reg.total_doses}, "dose",  # noqa: B023
+        from .routers.tpt import actual_dose_no
+        shown_no = actual_dose_no(db, dose)
+        n += _once(db, f"dose_repeat:{dose.dose_id}", lambda key: queue_message(db, "dose_repeat", ben, {"name": ben.name, "dose_no": shown_no, "total": reg.total_doses}, "dose",  # noqa: B023
                    f"{course.course_id}:{dose.dose_no}", dose_id=dose.dose_id, auto_key=key, expires_at=end_of_day(dose.due_date)))  # noqa: B023
     return n
 

@@ -258,6 +258,12 @@ def get_attachment(attachment_id: int, caller: Caller = Depends(mis_user), db: S
     a = db.get(m.ResultAttachment, attachment_id)
     if not a: raise Problem(404, "Attachment not found.", "not_found")
     r = get_result(db, caller, a.result_id)                                     # scope check
+    if not caller.is_super:
+        atts = db.scalars(select(m.ResultAttachment).where(m.ResultAttachment.result_id == r.result_id).order_by(m.ResultAttachment.attachment_id)).all()
+        corrs = db.scalars(select(m.ResultCorrection).where(m.ResultCorrection.result_id == r.result_id).order_by(m.ResultCorrection.corrected_at, m.ResultCorrection.correction_id)).all()
+        _, discarded = rules.split_attachments(atts, corrs)
+        if any(d.attachment_id == a.attachment_id for d in discarded):
+            raise Problem(403, "Only Super Admin can view discarded attachments.", "forbidden")
     audit(db, caller, "Export", f"Opened {a.kind}", "voucher", r.voucher_id); db.commit()
     return FileResponse(UPLOADS / a.file_path, media_type=a.mime_type, headers={"Content-Disposition": "inline", "Cache-Control": "private, no-store"})
 

@@ -211,14 +211,16 @@ def _reason(db: Session, ben: m.Beneficiary, msg: m.MessageLog, action: str) -> 
 def _dose_answer(db: Session, ben: m.Beneficiary, msg: m.MessageLog, course: m.TptCourse, dose: m.DoseLog, wanted: str) -> None:
     """The next-day question ("we did not hear from you") has its own short answers."""
     reg, late = db.get(m.Regimen, course.regimen_id), msg.template_id == "missed_dose"
+    from ..routers.tpt import actual_dose_no
+    shown_no = actual_dose_no(db, dose)
     if wanted == "Missed":
         if late and reg.dose_interval_days > 1:         # it says "please take it today" and "we have informed your coordinator". With a dose every day, that would mean two doses today
-            _task(db, "Dose not taken", f"{ben.name} did not take dose {dose.dose_no} – call to help", ben, ben.facility_id, "dose", str(dose.dose_id))
+            _task(db, "Dose not taken", f"{ben.name} did not take dose {shown_no} – call to help", ben, ben.facility_id, "dose", str(dose.dose_id))
             return _ack(db, "followup_not_taken_reply", ben, msg)
-        return _ack(db, "dose_not_taken_reply", ben, msg, {"name": ben.name, "dose_no": dose.dose_no, "facility": db.get(m.Facility, ben.facility_id).name})
+        return _ack(db, "dose_not_taken_reply", ben, msg, {"name": ben.name, "dose_no": shown_no, "facility": db.get(m.Facility, ben.facility_id).name})
     if late: return _ack(db, "followup_taken_reply", ben, msg)
     due = db.scalar(select(func.min(m.DoseLog.due_date)).where(m.DoseLog.course_id == course.course_id, m.DoseLog.status == "Pending", m.DoseLog.due_date > local_today()))
-    _ack(db, "dose_taken_reply", ben, msg, {"name": ben.name, "dose_no": dose.dose_no, "total": reg.total_doses, "next": f"Your next dose is on {due:%d %b %Y}." if due else "There are no more doses to come.",
+    _ack(db, "dose_taken_reply", ben, msg, {"name": ben.name, "dose_no": shown_no, "total": reg.total_doses, "next": f"Your next dose is on {due:%d %b %Y}." if due else "There are no more doses to come.",
                                             "next_date": f"{due:%d %b %Y}" if due else ""})        # empty after the last dose: a template that names the next date cannot be used
 
 

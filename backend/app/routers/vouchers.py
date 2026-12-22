@@ -301,8 +301,11 @@ def result_out(db: Session, r: m.LabResult, full: bool = False, include_discarde
         label = lambda i: db.get(m.TestResultOption, i).label  # noqa: E731
         corrs = db.scalars(select(m.ResultCorrection).where(m.ResultCorrection.result_id == r.result_id).order_by(m.ResultCorrection.corrected_at)).all()
         if full:
+            from ..services.lab import split_attachments
+            atts = db.scalars(select(m.ResultAttachment).where(m.ResultAttachment.result_id == r.result_id).order_by(m.ResultAttachment.attachment_id)).all()
+            final_atts, _ = split_attachments(atts, corrs)
             out |= {"reading_mm": r.reading_mm, "remarks": r.remarks,
-                    "attachments": [{"attachment_id": a.attachment_id, "kind": a.kind, "mime_type": a.mime_type, "size_bytes": a.size_bytes} for a in db.scalars(select(m.ResultAttachment).where(m.ResultAttachment.result_id == r.result_id))],
+                    "attachments": [{"attachment_id": a.attachment_id, "kind": a.kind, "mime_type": a.mime_type, "size_bytes": a.size_bytes} for a in final_atts],
                     "corrections": [{"from": label(c.old_option_id), "to": label(c.new_option_id), "reason": c.reason, "kept_previous": c.kept_previous, "corrected_at": c.corrected_at} for c in corrs]}
         if include_discarded:
             out["discarded_reports"] = [{"result": label(c.old_option_id if c.kept_previous else c.old_option_id) if not c.kept_previous else label(c.new_option_id),

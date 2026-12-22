@@ -232,6 +232,25 @@ def correct_result(db: Session, caller, result: m.LabResult | None, option_id: i
     return result
 
 
+def split_attachments(atts: list[m.ResultAttachment], corrs: list[m.ResultCorrection]) -> tuple[list[m.ResultAttachment], list[m.ResultAttachment]]:
+    """Separates Final report attachments from Discarded ones using correction timestamps and kept_previous."""
+    if not corrs or not atts:
+        return list(atts), []
+    active = [a for a in atts if a.uploaded_at < corrs[0].corrected_at]
+    discarded: list[m.ResultAttachment] = []
+    for idx, c in enumerate(corrs):
+        next_t = corrs[idx + 1].corrected_at if idx + 1 < len(corrs) else None
+        batch = [a for a in atts if a.uploaded_at >= c.corrected_at and (next_t is None or a.uploaded_at < next_t)]
+        if not batch:
+            continue
+        if c.kept_previous:
+            discarded.extend(batch)
+        else:
+            discarded.extend(active)
+            active = batch
+    return active, discarded
+
+
 def report_pdf(db: Session, r: m.LabResult) -> bytes:
     """The lab report, the same for the web MIS and for WhatsApp."""
     from . import pdfs
@@ -239,12 +258,14 @@ def report_pdf(db: Session, r: m.LabResult) -> bytes:
     v = db.get(m.Voucher, r.voucher_id)
     b = db.get(m.Beneficiary, v.beneficiary_id)
     label = lambda i: db.get(m.TestResultOption, i).label  # noqa: E731
-    corrections = [{"from": label(x.old_option_id), "to": label(x.new_option_id), "reason": x.reason, "at": x.corrected_at}
-                   for x in db.scalars(select(m.ResultCorrection).where(m.ResultCorrection.result_id == r.result_id).order_by(m.ResultCorrection.corrected_at))]
+    corrs = db.scalars(select(m.ResultCorrection).where(m.ResultCorrection.result_id == r.result_id).order_by(m.ResultCorrection.corrected_at, m.ResultCorrection.correction_id)).all()
+    corrections = [{"from": label(x.old_option_id), "to": label(x.new_option_id), "reason": x.reason, "at": x.corrected_at} for x in corrs]
+    atts = db.scalars(select(m.ResultAttachment).where(m.ResultAttachment.result_id == r.result_id).order_by(m.ResultAttachment.attachment_id)).all()
+    final_atts, _ = split_attachments(atts, corrs)
     doctor = db.scalar(select(m.Doctor.name).where(m.Doctor.facility_id == b.facility_id).order_by(m.Doctor.doctor_id).limit(1))
     return pdfs.lab_report(voucher_id=v.voucher_id, ben=b, facility=db.get(m.Facility, b.facility_id), doctor=doctor, test=db.get(m.TestType, v.test_id), lab=db.get(m.Lab, r.lab_id),
                            result={"label": label(r.option_id) if r.option_id else None, "test_done_on": r.test_done_on, "reported_on": r.reported_on, "reading_mm": r.reading_mm, "remarks": r.remarks}, corrections=corrections,
-                           images=[(a.kind, UPLOADS / a.file_path) for a in db.scalars(select(m.ResultAttachment).where(m.ResultAttachment.result_id == r.result_id).order_by(m.ResultAttachment.attachment_id)) if a.mime_type.startswith("image/")])
+                           images=[(a.kind, UPLOADS / a.file_path) for a in final_atts if a.mime_type.startswith("image/")])
 
 
 def set_test(db: Session, caller, test_id: str, doing_now: bool | None = None, home_visit: bool | None = None) -> m.LabTest:
