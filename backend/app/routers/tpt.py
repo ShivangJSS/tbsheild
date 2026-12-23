@@ -290,6 +290,8 @@ def start(beneficiary_id: str, body: StartIn, caller: Caller = Depends(mis_user)
     doses_list = [m.DoseLog(course_id=c.course_id, dose_no=n, due_date=start_date + timedelta(days=reg.dose_interval_days * (n - 1))) for n in range(1, reg.total_doses + 1)]
     db.add_all(doses_list)
     b.status = "On TPT"
+    for t in db.scalars(select(m.Task).where(m.Task.beneficiary_id == b.beneficiary_id, m.Task.kind.in_(("Dose not confirmed", "Missed doses", "LTFU review", "TPT restart review")), m.Task.status == "Open")):
+        t.status = "Done"
     r_time = c.reminder_time or get_setting(db, "reminderTime", "08:00")
     if start_date < local_today():
         next_due = next((d.due_date for d in doses_list if d.due_date >= local_today()), start_date)
@@ -322,7 +324,7 @@ def change_course(course_id: int, body: CoursePatch, caller: Caller = Depends(mi
     c.outcome = None if body.status == "On treatment" else ((body.outcome or "").strip() or body.status)
     c.outcome_remarks = None if body.status == "On treatment" else ((body.remarks or "").strip() or None)
     if body.status != "On treatment":          # nothing is left to confirm
-        for t in db.scalars(select(m.Task).where(m.Task.kind == "Dose not confirmed", m.Task.ref_id == str(course_id), m.Task.status == "Open")): t.status = "Done"
+        for t in db.scalars(select(m.Task).where(m.Task.kind.in_(("Dose not confirmed", "Missed doses", "LTFU review", "TPT restart review")), m.Task.ref_id == str(course_id), m.Task.status == "Open")): t.status = "Done"
     b = db.get(m.Beneficiary, c.beneficiary_id)
     b.status = {"On treatment": "On TPT", "Completed": "Completed", "LTFU": "Lost to follow-up", "Stopped": "TPT stopped"}[body.status]
     audit(db, caller, "TPT", f"TPT of {b.name} marked {body.status}", "beneficiary", b.beneficiary_id); db.commit()

@@ -152,7 +152,7 @@
         ${a.streak >= DATA.settings.escalateAfterMissed && t.status !== 'Completed' ? `<div class="rounded-lg bg-rose-50 p-3 text-xs text-rose-800"><b>${a.streak} consecutive doses missed.</b> Escalated to TB care coordinator ${esc(facility(B.facility).coordinator)} for a follow-up call.</div>` : ''}
         ${a.open && t.status === 'On treatment' ? `<div class="rounded-lg bg-amber-50 p-3 text-xs text-amber-900"><b>${a.open} past dose${a.open > 1 ? 's are' : ' is'} not confirmed.</b> No reminder is known to have arrived, so ${a.open > 1 ? 'they are' : 'it is'} not counted as missed. Please call and record.</div>` : ''}
         ${t.status === 'On treatment' ? `<div class="flex flex-wrap gap-2 pt-1">${canTptCare() ? `<button onclick="markDose()" class="${btnGhost} !px-3 !py-1.5 !text-xs">Record dose (phone call)</button><button onclick="remindDose()" class="${btnGhost} !px-3 !py-1.5 !text-xs">Prepare reminder now</button>` : ''}<button onclick="stopTpt()" class="${btnGhost} !border-rose-300 !px-3 !py-1.5 !text-xs !text-rose-700 hover:!bg-rose-50">Stop / outcome</button></div>`
-          : `<div class="flex flex-wrap gap-2 pt-1"><button disabled class="${btnGhost} !px-3 !py-1.5 !text-xs cursor-not-allowed opacity-50">Record dose (phone call)</button><button disabled class="${btnGhost} !px-3 !py-1.5 !text-xs cursor-not-allowed opacity-50">Prepare reminder now</button>${canReopenTpt() ? `<button onclick="stopTpt()" class="${btnGhost} !border-brand !px-3 !py-1.5 !text-xs !text-brand hover:!bg-brand-50">Edit / reopen outcome (${esc(t.outcome || t.status)})</button>` : `<button disabled class="inline-flex cursor-not-allowed items-center justify-center gap-1.5 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white">Outcome: ${esc(t.outcome || t.status)}</button>`}</div>
+          : `<div class="flex flex-wrap gap-2 pt-1"><button disabled class="${btnGhost} !px-3 !py-1.5 !text-xs cursor-not-allowed opacity-50">Record dose (phone call)</button><button disabled class="${btnGhost} !px-3 !py-1.5 !text-xs cursor-not-allowed opacity-50">Prepare reminder now</button>${canReopenTpt() ? `<button onclick="stopTpt()" class="${btnGhost} !border-brand !px-3 !py-1.5 !text-xs !text-brand hover:!bg-brand-50">Edit / reopen outcome (${esc(t.outcome || t.status)})</button>` : `<button disabled class="inline-flex cursor-not-allowed items-center justify-center gap-1.5 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white">Outcome: ${esc(t.outcome || t.status)}</button>`}${canTptCare() && !tptResults().stop ? `<button onclick="startTpt()" class="${btnAccent} !px-3 !py-1.5 !text-xs">Start new TPT</button>` : ''}</div>
         <p class="text-[11px] text-slate-500">${canReopenTpt() ? 'This course has ended. District User, State User, or Super Admin can edit or reopen its outcome.' : 'This course has ended, so doses and outcomes are locked for Program Users.'}</p>`}
       </div>`)}
       ${card(`<div class="p-5"><div class="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 class="text-sm font-bold text-tifa-800">Dose calendar</h3>
@@ -512,7 +512,7 @@
   }
   function tptStopText() { return 'The chest X-ray is abnormal and suggestive of TB. TPT cannot be started until active TB is ruled out and a new X-ray result is recorded.'; }
   function startTpt() {
-    if (tptOf(B.id)) return;
+    if (runningTpt(B.id)) return;
     const res = tptResults();
     if (res.stop) { toast(tptStopText(), 'warn'); return; }
     // Point 1 (7 Dec): only the active doctors of the beneficiary's own facility are offered.
