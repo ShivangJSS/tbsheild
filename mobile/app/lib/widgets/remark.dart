@@ -56,7 +56,12 @@ Future<void> askRemark(BuildContext context, Voucher v) async {
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('${v.ben.name} · ${v.id}', style: const TextStyle(fontSize: 13, color: Brand.muted)),
             const SizedBox(height: 4),
-            const Text('The test stays pending. The care coordinator will see this remark.', style: TextStyle(fontSize: 12.5, color: Brand.muted)),
+            Text(
+              v.status == VStatus.issued
+                  ? 'This beneficiary will move to History with this remark. The care coordinator will see it.'
+                  : 'The test stays in Pending. The care coordinator will see this remark.',
+              style: const TextStyle(fontSize: 12.5, color: Brand.muted),
+            ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               key: const Key('remark-reason'),

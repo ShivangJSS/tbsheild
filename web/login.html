@@ -90,6 +90,7 @@
   const asked = q.get('next') || '';
   const landing = /^[a-z][a-z0-9-]*\.html(\?[A-Za-z0-9_=&.%-]*)?$/.test(asked) && !/^(login|index)\.html/.test(asked) ? asked : 'dashboard.html';
   let typedPassword = '';              // kept in memory only, for the forced change right after sign-in
+  let loginRole = '';
 
   function say(id, text) { const el = $(id); el.textContent = text || ''; el.classList.toggle('hidden', !text); }
   function busy(btn, on, label) { btn.disabled = on; btn.textContent = on ? 'Please wait…' : label; }
@@ -137,10 +138,11 @@
     await ending;                      // the earlier session's sign-out must finish first, or its reply would clear the new sign-in
     try {
       const out = await api('POST', '/auth/login', { username, password, app: 'Web MIS' });
+      loginRole = out.user.role || '';
       if (out.user.must_change_password) { typedPassword = password; showChange(true); }
-      else location.replace(landing);                   // the sign-in page is not kept in the Back history
+      else location.replace(loginRole === 'Lab User' ? 'lab.html' : landing);                   // the sign-in page is not kept in the Back history
     } catch (err) {
-      say('error', err.code === 'wrong_app' ? 'This account is for the TB Shield lab app. Sign in on the phone app.' : err.message);
+      say('error', err.code === 'wrong_app' ? 'This account cannot sign in here.' : err.message);
       $('password').value = ''; $('password').focus();
     }
     busy($('loginBtn'), false, 'Sign in');
@@ -155,7 +157,7 @@
     busy($('changeBtn'), true);
     try {
       await api('POST', '/auth/change-password', { current_password: current, new_password: a });
-      location.replace(landing);
+      location.replace(loginRole === 'Lab User' ? 'lab.html' : landing);
     } catch (err) {
       if (err.status === 401) { say('notice', 'Please sign in first.'); $('changeForm').classList.add('hidden'); $('loginForm').classList.remove('hidden'); $('formTitle').textContent = 'Sign in'; }
       else { say('error', err.message); if (err.code === 'bad_password') { typedPassword = ''; $('currentWrap').classList.remove('hidden'); $('current').focus(); } else $('new1').focus(); }
@@ -172,7 +174,7 @@
   window.addEventListener('pageshow', e => { if (e.persisted && !q.get('change')) { endEarlierSession(); $('password').value = ''; } });
   if (q.get('change')) {
     // reached from the menu, or sent here because a password change is due
-    api('GET', '/auth/me').then(me => showChange(me.must_change_password)).catch(() => say('notice', 'Please sign in first.'));
+    api('GET', '/auth/me').then(me => { loginRole = me.role || ''; if (loginRole === 'Lab User') $('cancelChange').href = 'lab.html'; showChange(me.must_change_password); }).catch(() => say('notice', 'Please sign in first.'));
   } else { endEarlierSession(); $('password').value = ''; $('username').focus(); }
 </script>
 </body>

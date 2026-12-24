@@ -360,11 +360,17 @@ class LabStore extends ChangeNotifier {
   int unusedFor(String test) => _vouchers.values.where((v) => v.test == test && v.status == VStatus.issued && !v.validTill.isBefore(today)).length;
 
   /// Oldest first, so overdue reports are at the top.
-  List<Voucher> get pending => _vouchers.values.where((v) => v.status == VStatus.reportPending).toList()..sort((a, b) => a.used!.compareTo(b.used!));
-  int get overdueCount => pending.where((v) => v.pendingState == PendingState.overdue).length;
+  /// Assigned tests (not yet remarked) and tests done waiting for a report to be submitted.
+  List<Voucher> get pending => _vouchers.values
+      .where((v) => v.status == VStatus.reportPending || (v.status == VStatus.issued && v.labRemarks.isEmpty))
+      .toList()
+    ..sort((a, b) => (a.used ?? a.issued).compareTo(b.used ?? b.issued));
+  int get overdueCount => pending.where((v) => v.status == VStatus.reportPending && v.pendingState == PendingState.overdue).length;
 
-  /// Everyone served at this lab, pending or done. The voucher acted on last is on top.
-  List<Voucher> get history => _vouchers.values.where((v) => v.used != null && (v.status == VStatus.reportPending || v.status == VStatus.used)).toList()
+  /// Completed reports and assigned tests marked with a no-show remark. Latest first.
+  List<Voucher> get history => _vouchers.values
+      .where((v) => v.status == VStatus.used || (v.status == VStatus.issued && v.labRemarks.isNotEmpty))
+      .toList()
     ..sort((a, b) {
       final t = b.touchedAt.compareTo(a.touchedAt);
       return t != 0 ? t : b.lastDate.compareTo(a.lastDate);

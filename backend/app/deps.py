@@ -133,6 +133,13 @@ def lab_user(caller: Caller = Depends(signed_in)) -> Caller:
     return caller
 
 
+def lab_portal_user(caller: Caller = Depends(signed_in)) -> Caller:
+    """Lab User on the Web MIS Lab Portal or the TB Shield lab app (never non-Lab roles)."""
+    if caller.role != LAB or not caller.user.lab_id:
+        raise Problem(403, "This is available only to Lab Users.", "wrong_app")
+    return caller
+
+
 # ---------------------------------------------------------------- scope
 def state_id_in_scope(db: Session, caller: Caller) -> str | None:
     if caller.is_super:

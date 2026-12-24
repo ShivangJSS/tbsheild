@@ -97,7 +97,7 @@ def pmtpt_guidance(course: m.TptCourse, reg: m.Regimen, doses: list[m.DoseLog]) 
         added = max(0, len(doses) - reg.total_doses)
         max_end = course.start_date + timedelta(days=112)
         extra = f" ({added} replacement dose(s) added within 16 weeks by {max_end:%d %b %Y})." if added else ""
-        return {"level": "info", "text": f"3HP (1–3 missed doses): take within 2 days if possible; if >2 days late, remaining doses are shifted at least 4 days apart (up to 16 weeks max).{extra}"}
+        return {"level": "info", "text": f"3HP (1–3 missed doses): take within 2 days if possible; if >2 days late, remaining doses are shifted 7 days apart from the date taken (up to 16 weeks max).{extra}"}
     return {"level": "danger", "text": f"3HP (>3 missed doses: {missed} missed): consider restarting the full course, or offering daily 6H if adherence is difficult."}
 
 
@@ -154,11 +154,11 @@ def apply_pmtpt_rules(db: Session, course: m.TptCourse, reg: m.Regimen, changed_
                            "coordinator": coord_name, "facility": fac.name if fac else "your clinic"})
     elif reg.dose_interval_days == 7:
         max_end = course.start_date + timedelta(days=112)
-        # If a late dose is taken >2 days after its due date, shift subsequent pending doses >=4 days apart (max 16 weeks)
+        # If a late dose is taken >2 days after its due date, shift subsequent pending doses 7 days apart from taken_date (max 16 weeks)
         taken_date = (changed_dose.taken_on or today) if changed_dose else today
         if changed_dose and changed_dose.status == "Taken" and (taken_date - changed_dose.due_date).days > 2:
             later_pending = [d for d in doses if d.status == "Pending" and d.dose_no > changed_dose.dose_no]
-            min_next = taken_date + timedelta(days=4)
+            min_next = taken_date + timedelta(days=7) #changed 4->7
             shifted = False
             for idx, d in enumerate(later_pending):
                 target = min_next + timedelta(days=7 * idx)

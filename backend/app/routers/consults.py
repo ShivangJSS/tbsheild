@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 
 from .. import models as m
 from ..db import get_db
-from ..deps import Caller, check_facility, facility_ids_in_scope, mis_user
+from ..deps import LAB, Caller, check_facility, facility_ids_in_scope, mis_user, signed_in
 from ..errors import Problem
 from ..security import to_local, to_utc, utcnow
 from ..services import pdfs
@@ -371,8 +371,13 @@ def prescription_pdf(prescription_id: int, caller: Caller = Depends(mis_user), d
 
 
 @router.get("/results/{result_id}/report.pdf", summary="Lab report as a PDF", response_class=Response, tags=["Vouchers and results"])
-def result_pdf(result_id: int, caller: Caller = Depends(mis_user), db: Session = Depends(get_db)):
-    r = get_result(db, caller, result_id)
+def result_pdf(result_id: int, caller: Caller = Depends(signed_in), db: Session = Depends(get_db)):
+    if caller.role == LAB:
+        r = db.get(m.LabResult, result_id)
+        if not r or r.lab_id != caller.user.lab_id:
+            raise Problem(404, "Result not found.", "not_found")
+    else:
+        r = get_result(db, mis_user(caller), result_id)
     v = db.get(m.Voucher, r.voucher_id)
     b, data = db.get(m.Beneficiary, v.beneficiary_id), report_pdf(db, r)
     audit(db, caller, "Export", f"Opened {v.test_id} report of {b.name}", "voucher", v.voucher_id); db.commit()

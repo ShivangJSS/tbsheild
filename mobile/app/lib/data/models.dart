@@ -94,12 +94,12 @@ class Voucher {
   final List<LabRemark> labRemarks;
 
   /// A remark can be added while something is still waiting: the report or reading, or a home visit not yet made.
-  bool get canRemark => status == VStatus.reportPending || (isHome && status == VStatus.issued && !validTill.isBefore(today));
+  bool get canRemark => status == VStatus.issued || status == VStatus.reportPending;
 
   /// Earlier results replaced by the lab, newest last (e.g. "Normal → Abnormal · reason · 24 Nov").
   final List<String> corrections;
-  bool get canCorrect => result != null && status == VStatus.used;
-  HStatus get historyStatus => status == VStatus.reportPending ? HStatus.pending : (corrections.isEmpty ? HStatus.complete : HStatus.edited);
+  bool get canCorrect => false;
+  HStatus get historyStatus => status == VStatus.used ? HStatus.complete : HStatus.pending;
   DateTime get lastDate => resultDate ?? used ?? issued;
 
   // ----- report-later tracking (test done today, report submitted days later) -----

@@ -100,8 +100,8 @@ def login(body: LoginIn, request: Request, response: Response, db: Session = Dep
         failed("Wrong password" if user else "Unknown username")
     if user.status == "Inactive":
         failed("Inactive account")
-    # the lab app is for Lab Users only, and Lab Users sign in only there
-    if (role == LAB) != (body.app == "Lab app"):
+    # only Lab Users may sign into the mobile Lab app; Lab Users may also sign into the Web MIS Lab Portal
+    if body.app == "Lab app" and role != LAB:
         failed("Wrong application for this role", 403, "This account cannot sign in here." , "wrong_app")
 
     user.failed_attempts, user.locked_until, user.last_login_at = 0, None, now

@@ -29,7 +29,7 @@ from sqlalchemy.orm import Session
 from . import models as m
 from .config import settings
 from .db import get_db
-from .deps import Caller, lab_user
+from .deps import LAB, Caller, lab_user, signed_in
 from .errors import Problem
 from .security import utcnow
 
@@ -109,3 +109,12 @@ async def lab_device(request: Request, caller: Caller = Depends(lab_user), db: S
     device.last_seen_at = utcnow()
     db.commit()            # saved now, so it also counts for a request that only reads (those never save anything themselves)
     return caller
+
+
+async def lab_actor(request: Request, caller: Caller = Depends(signed_in), db: Session = Depends(get_db)) -> Caller:
+    """Lab User via Web MIS Lab Portal (cookie + CSRF) or registered mobile Lab app (device-signed)."""
+    if caller.role != LAB or not caller.user.lab_id:
+        raise Problem(403, "This is available only to Lab Users.", "wrong_app")
+    if caller.audience == "web":
+        return caller
+    return await lab_device(request, caller=caller, db=db)

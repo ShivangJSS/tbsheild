@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab Portal · TB Shield MIS</title>
+<link rel="stylesheet" href="assets/tailwind.css?v=2">
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased" data-page="lab" data-title="Lab Portal" data-public="1" data-wired="1">
+<a href="#content" class="sr-only-focusable fixed left-2 top-2 z-50 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-brand shadow">Skip to content</a>
+<div class="flex min-h-screen">
+  <aside id="sidebar"></aside>
+  <div class="flex min-w-0 flex-1 flex-col">
+    <header id="topbar"></header>
+    <main id="content" class="flex-1 space-y-4 p-4 lg:p-6">
+      <div class="p-10 text-center text-sm text-slate-500">Loading Lab Portal…</div>
+    </main>
+    <footer id="footer"></footer>
+  </div>
+</div>
+<script src="assets/brand.js?v=1"></script>
+<script src="assets/api.js?v=1"></script>
+<script src="assets/app.js?v=3"></script>
+<script>
+(function () {
+  let SYNC = null;
+  let ACTIVE_TAB = 'pending';
+  let SEARCH_Q = '';
+  const REMARK_REASONS = ['Did not come', 'Not at home', 'Refused test', 'Sample not given', 'Other'];
+
+  const byVoucher = id => (SYNC?.vouchers || []).find(v => v.voucher_id === id);
+  const testOf = id => (SYNC?.tests || []).find(t => t.test_id === id);
+  const labTestOf = id => (SYNC?.lab_tests || []).find(lt => lt.test_id === id);
+
+  function pendingList() {
+    return (SYNC?.vouchers || []).filter(v =>
+      v.status === 'Report pending' || (v.status === 'Issued' && !(v.lab_remarks || []).length)
+    ).sort((a, b) => (a.used_at || a.issued_on).localeCompare(b.used_at || b.issued_on));
+  }
+
+  function homeVisitList() {
+    return (SYNC?.vouchers || []).filter(v =>
+      v.visit_mode === 'Home' && v.status === 'Issued'
+    ).sort((a, b) => (a.visit_on || a.valid_till).localeCompare(b.visit_on || b.valid_till));
+  }
+
+  function historyList() {
+    return (SYNC?.vouchers || []).filter(v =>
+      v.status === 'Used' || (v.status === 'Issued' && (v.lab_remarks || []).length > 0)
+    ).sort((a, b) => (b.updated_at || b.issued_on).localeCompare(a.updated_at || a.issued_on));
+  }
+
+  async function refreshLab() {
+    SYNC = await api('GET', '/lab/sync');
+    renderLab();
+  }
+
+  function renderLab() {
+    const lab = SYNC.lab;
+    const pend = pendingList();
+    const home = homeVisitList();
+    const hist = historyList();
+    const q = SEARCH_Q.trim().toLowerCase();
+    const histShown = q ? hist.filter(v => v.beneficiary_name.toLowerCase().includes(q) || v.voucher_id.toLowerCase().includes(q)) : hist;
+
+    const tabBtn = (id, label, count) => {
+      const on = ACTIVE_TAB === id;
+      return `<button onclick="window._labTab('${id}')" class="rounded-lg px-3.5 py-2 text-sm font-semibold ${on ? 'bg-brand text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}">${esc(label)}${count != null ? ` <span class="ml-1 rounded-full px-1.5 py-0.5 text-xs ${on ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700'}">${count}</span>` : ''}</button>`;
+    };
+
+    document.getElementById('content').innerHTML = `
+      <div class="rounded-2xl bg-gradient-to-r from-brand to-tifa-800 p-5 text-white shadow-sm">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <div class="text-xs uppercase tracking-wider text-tifa-100">Lab Portal · ${esc(lab.district)}</div>
+            <h2 class="mt-0.5 text-xl font-bold">${esc(lab.name)}</h2>
+            <p class="mt-1 text-xs text-tifa-100">Signed in as ${esc(lab.user_name)} (@${esc(lab.username)})</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="vLookup" placeholder="Enter Voucher ID or QR (TBS:…)" class="w-64 rounded-lg border border-white/30 bg-white/95 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400">
+            <button onclick="window._labVerify()" class="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-brand hover:bg-slate-100">Verify Voucher</button>
+          </div>
+        </div>
+        <div class="mt-4 flex flex-wrap gap-2">
+          ${(SYNC.tests || []).map(t => {
+            const lt = labTestOf(t.test_id) || { doing_now: true, home_visit: false };
+            return `<div class="flex items-center gap-2 rounded-xl bg-white/10 px-3 py-1.5 text-xs">
+              <span class="font-semibold">${esc(t.short_name)}</span>
+              <button onclick="window._toggleTest('${t.test_id}', ${!lt.doing_now})" class="rounded-md px-2 py-0.5 font-semibold ${lt.doing_now ? 'bg-emerald-500 text-white' : 'bg-white/20 text-white/80'}">${lt.doing_now ? 'Active' : 'Paused'}</button>
+              <button onclick="window._toggleHome('${t.test_id}', ${!lt.home_visit})" class="rounded-md px-2 py-0.5 font-semibold ${lt.home_visit ? 'bg-amber-400 text-slate-900' : 'bg-white/20 text-white/80'}">Home: ${lt.home_visit ? 'On' : 'Off'}</button>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        ${tabBtn('pending', 'Pending', pend.length)}
+        ${tabBtn('home', 'Home Visits', home.length)}
+        ${tabBtn('history', 'History', hist.length)}
+      </div>
+
+      ${ACTIVE_TAB === 'pending' ? renderPending(pend) : ACTIVE_TAB === 'home' ? renderHome(home) : renderHistory(histShown, hist)}
+    `;
+    const inp = document.getElementById('vLookup');
+    if (inp) inp.onkeydown = e => { if (e.key === 'Enter') window._labVerify(); };
+  }
+
+  function remarkHtml(v) {
+    const rs = v.lab_remarks || [];
+    if (!rs.length) return '';
+    const last = rs[rs.length - 1];
+    return `<div class="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900"><b>Remark:</b> ${esc(last.reason)}${last.note ? ` — ${esc(last.note)}` : ''} · ${fmt((last.at || '').slice(0, 10))}${last.by ? ` · ${esc(last.by)}` : ''}</div>`;
+  }
+
+  function voucherRow(v, mode) {
+    const t = testOf(v.test_id);
+    const isPendingReport = v.status === 'Report pending';
+    const isIssued = v.status === 'Issued';
+    const pill = mode === 'history'
+      ? (isIssued ? `<span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">Did not come</span>` : resultBadge(v.result?.label || 'Completed'))
+      : (isPendingReport ? `<span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">Report submit pending</span>` : `<span class="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand">Assigned</span>`);
+
+    const actions = mode === 'history'
+      ? (v.status === 'Used' && v.result
+          ? `<a href="api/v1/results/${v.result.result_id}/report.pdf" target="_blank" rel="noopener" class="${btnGhost} !px-3 !py-1.5 !text-xs">${icon('download', 'h-3.5 w-3.5')} Report PDF</a>`
+          : '')
+      : `<div class="flex flex-wrap gap-2">
+          ${isIssued ? `<button onclick="window._openTestDone('${v.voucher_id}')" class="${btnPrimary} !px-3 !py-1.5 !text-xs">Mark test done</button>` : ''}
+          ${isPendingReport ? `<button onclick="window._openDraft('${v.voucher_id}')" class="${btnAccent} !px-3 !py-1.5 !text-xs">Submit report</button>` : ''}
+          <button onclick="window._openRemark('${v.voucher_id}')" class="${btnGhost} !px-3 !py-1.5 !text-xs">Beneficiary did not come</button>
+        </div>`;
+
+    return `<div class="border-b border-slate-100 p-4 last:border-b-0">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-bold text-slate-900">${esc(v.beneficiary_name)}</span>
+            <span class="text-xs text-slate-500">${v.age}${v.gender} · ${esc(v.mobile_masked)}</span>
+            ${pill}
+          </div>
+          <div class="mt-1 text-xs text-slate-600">
+            <span class="font-mono font-semibold">${esc(v.voucher_id)}</span> · <b>${esc(t?.short_name || v.test_id)}</b> · ${esc(v.facility_name)}
+            ${v.visit_mode === 'Home' ? ` · <span class="font-semibold text-amber-800">Home visit${v.visit_on ? ` (${fmt(v.visit_on)})` : ''}</span>` : ''}
+            ${v.result?.test_done_on ? ` · Test done: ${fmt(v.result.test_done_on)}` : ` · Valid till: ${fmt(v.valid_till)}`}
+          </div>
+          ${v.visit_mode === 'Home' && v.visit_address ? `<div class="mt-1 text-xs text-slate-500">Address: ${esc(v.visit_address)}</div>` : ''}
+          ${v.result?.remarks ? `<div class="mt-1 text-xs text-slate-600">Remarks: ${esc(v.result.remarks)}</div>` : ''}
+          ${remarkHtml(v)}
+        </div>
+        <div>${actions}</div>
+      </div>
+    </div>`;
+  }
+
+  function renderPending(list) {
+    return card(`
+      <div class="border-b border-slate-100 px-5 py-3 flex items-center justify-between">
+        <h3 class="text-sm font-bold text-tifa-800">Pending (${list.length})</h3>
+        <span class="text-xs text-slate-500">Assigned tests and tests awaiting report submission</span>
+      </div>
+      ${list.length ? list.map(v => voucherRow(v, 'pending')).join('') : '<div class="p-10 text-center text-sm text-slate-500">No pending vouchers or reports.</div>'}
+    `);
+  }
+
+  function renderHome(list) {
+    return card(`
+      <div class="border-b border-slate-100 px-5 py-3 flex items-center justify-between">
+        <h3 class="text-sm font-bold text-tifa-800">Home Visits (${list.length})</h3>
+        <span class="text-xs text-slate-500">Beneficiaries scheduled for home sample/test collection</span>
+      </div>
+      ${list.length ? list.map(v => voucherRow(v, 'home')).join('') : '<div class="p-10 text-center text-sm text-slate-500">No pending home visits.</div>'}
+    `);
+  }
+
+  function renderHistory(shown, all) {
+    const completeCount = all.filter(v => v.status === 'Used').length;
+    const noShowCount = all.filter(v => v.status === 'Issued').length;
+    return `
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <input id="histSearch" value="${esc(SEARCH_Q)}" oninput="window._histSearch(this.value)" placeholder="Search beneficiary name or voucher ID…" class="w-full max-w-sm rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+        <div class="flex gap-2 text-xs font-semibold">
+          <span class="rounded-full bg-emerald-100 px-3 py-1 text-emerald-800">Complete ${completeCount}</span>
+          <span class="rounded-full bg-amber-100 px-3 py-1 text-amber-800">Did not come ${noShowCount}</span>
+        </div>
+      </div>
+      ${card(shown.length ? shown.map(v => voucherRow(v, 'history')).join('') : '<div class="p-10 text-center text-sm text-slate-500">No history records found.</div>')}
+    `;
+  }
+
+  window._labTab = t => { ACTIVE_TAB = t; renderLab(); };
+  window._histSearch = q => { SEARCH_Q = q; renderLab(); };
+
+  window._toggleTest = async (testId, on) => {
+    try {
+      await api('PUT', `/lab/tests/${testId}`, { doing_now: on });
+      toast(`${testId} ${on ? 'activated' : 'paused'}`);
+      await refreshLab();
+    } catch (e) { apiFailed(e); }
+  };
+
+  window._toggleHome = async (testId, on) => {
+    try {
+      await api('PUT', `/lab/tests/${testId}`, { home_visit: on });
+      toast(`${testId} home visit ${on ? 'enabled' : 'disabled'}`);
+      await refreshLab();
+    } catch (e) { apiFailed(e); }
+  };
+
+  window._labVerify = async () => {
+    const code = (document.getElementById('vLookup')?.value || '').trim();
+    if (!code) { toast('Enter a voucher ID or QR code', 'warn'); return; }
+    try {
+      const v = await api('POST', '/lab/vouchers/verify', { code });
+      if (v.status === 'Issued') window._openTestDone(v.voucher_id, v);
+      else if (v.status === 'Report pending') window._openDraft(v.voucher_id, v);
+      else toast(`Voucher ${v.voucher_id} is ${v.status}`, 'warn');
+    } catch (e) { apiFailed(e); }
+  };
+
+  window._openTestDone = (vid, directV) => {
+    const v = directV || byVoucher(vid);
+    if (!v) return;
+    const t = testOf(v.test_id);
+    openModal(`Verify & Mark Test Done · ${v.voucher_id}`, `
+      <div class="space-y-3 text-sm">
+        <div class="rounded-lg bg-slate-50 p-3">
+          <div class="font-bold text-slate-900">${esc(v.beneficiary_name)} (${v.age}${v.gender})</div>
+          <div class="text-xs text-slate-600">Mobile: ${esc(v.mobile_masked)} · Test: <b>${esc(t?.name || v.test_id)}</b> · Clinic: ${esc(v.facility_name)}</div>
+        </div>
+        <label class="flex items-center gap-2 text-xs font-medium text-slate-700"><input id="chkIdentity" type="checkbox" class="h-4 w-4 accent-[#1A47A0]"> Confirmed beneficiary name &amp; age</label>
+        <label class="flex items-center gap-2 text-xs font-medium text-slate-700"><input id="chkMobile" type="checkbox" class="h-4 w-4 accent-[#1A47A0]"> Confirmed mobile number (${esc(v.mobile_masked)})</label>
+        <div><label class="${labelCls}" for="tdDate">${t?.is_skin_test ? 'Date placed' : 'Test / sample date'}</label><input id="tdDate" type="date" value="${TODAY}" max="${TODAY}" class="${inputCls}"></div>
+      </div>`, {
+      footer: `<button onclick="closeModal()" class="${btnGhost}">Cancel</button>
+        <button onclick="window._saveTestDone('${v.voucher_id}', false)" class="${btnGhost}">Submit report later</button>
+        ${t?.is_skin_test ? '' : `<button onclick="window._saveTestDone('${v.voucher_id}', true)" class="${btnPrimary}">Submit report now</button>`}`
+    });
+  };
+
+  window._saveTestDone = async (vid, goReport) => {
+    if (!document.getElementById('chkIdentity')?.checked || !document.getElementById('chkMobile')?.checked) {
+      toast('Confirm beneficiary identity and mobile first', 'warn');
+      return;
+    }
+    const testDoneOn = document.getElementById('tdDate')?.value || TODAY;
+    try {
+      const updated = await api('POST', `/lab/vouchers/${vid}/test-done`, { test_done_on: testDoneOn });
+      closeModal();
+      await refreshLab();
+      if (goReport) window._openDraft(vid, updated);
+      else toast('Saved — stays in Pending as Report submit pending');
+    } catch (e) { apiFailed(e); }
+  };
+
+  window._openRemark = vid => {
+    const v = byVoucher(vid);
+    if (!v) return;
+    openModal(`Beneficiary did not come · ${v.voucher_id}`, `
+      <div class="space-y-3 text-sm">
+        <p class="text-xs text-slate-600">${v.status === 'Issued' ? 'This beneficiary will move to History with this remark. The care coordinator will see it in the MIS.' : 'The voucher stays in Pending. The care coordinator will see this remark.'}</p>
+        <div><label class="${labelCls}" for="rmReason">Reason *</label><select id="rmReason" class="${inputCls}">${REMARK_REASONS.map(r => `<option value="${esc(r)}">${esc(r)}</option>`).join('')}</select></div>
+        <div><label class="${labelCls}" for="rmNote">Note (optional)</label><textarea id="rmNote" rows="2" maxlength="300" class="${inputCls}" placeholder="Optional details…"></textarea></div>
+      </div>`, {
+      footer: `<button onclick="closeModal()" class="${btnGhost}">Cancel</button><button onclick="window._saveRemark('${v.voucher_id}')" class="${btnPrimary}">Save remark</button>`
+    });
+  };
+
+  window._saveRemark = async vid => {
+    const reason = document.getElementById('rmReason')?.value;
+    const note = document.getElementById('rmNote')?.value.trim() || null;
+    try {
+      await api('POST', `/lab/vouchers/${vid}/remark`, { reason, note });
+      closeModal();
+      toast('Remark saved');
+      await refreshLab();
+    } catch (e) { apiFailed(e); }
+  };
+
+  let DRAFT = null;
+
+  window._openDraft = (vid, directV) => {
+    const v = directV || byVoucher(vid);
+    if (!v) return;
+    const t = testOf(v.test_id);
+    if (!t) return;
+    DRAFT = {
+      v, t,
+      optionId: null,
+      readingMm: '',
+      reportDate: TODAY,
+      remarks: '',
+      reporter: '',
+      cad: '',
+      files: [],
+    };
+    renderDraftForm();
+  };
+
+  function renderDraftForm() {
+    const { v, t } = DRAFT;
+    const minDate = v.result?.test_done_on || v.used_at?.slice(0, 10) || TODAY;
+    const isImaging = t.test_kind === 'Imaging';
+    openModal(`Prepare Report · ${t.short_name} · ${v.voucher_id}`, `
+      <div class="space-y-3 text-sm">
+        <div class="rounded-lg bg-slate-50 p-3">
+          <div class="font-bold text-slate-900">${esc(v.beneficiary_name)} (${v.age}${v.gender})</div>
+          <div class="text-xs text-slate-600">${esc(t.name)} · Test done: ${fmt(minDate)}</div>
+        </div>
+        <div><label class="${labelCls}" for="drDate">${t.is_skin_test ? 'Date read' : 'Report date'}</label><input id="drDate" type="date" value="${esc(DRAFT.reportDate)}" min="${minDate}" max="${TODAY}" class="${inputCls}"></div>
+        ${t.is_skin_test ? `<div><label class="${labelCls}" for="drMm">Induration (mm) ${t.positive_cutoff_mm != null ? `(≥${t.positive_cutoff_mm} mm is positive)` : ''}</label><input id="drMm" type="number" step="0.5" min="0" max="99" value="${esc(DRAFT.readingMm)}" oninput="window._onSkinMm(this.value)" class="${inputCls}"></div>` : ''}
+        <div><label class="${labelCls}">${isImaging ? 'Impression *' : 'Result *'}</label>
+          <div class="grid gap-1.5">${t.results.map(o => `<label class="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 hover:bg-slate-50"><input type="radio" name="drOpt" value="${o.option_id}" ${Number(DRAFT.optionId) === o.option_id ? 'checked' : ''} onchange="window._pickOpt(${o.option_id})"> <span class="font-medium">${esc(o.label)}</span></label>`).join('')}</div>
+        </div>
+        ${isImaging ? `
+          <div class="grid gap-3 sm:grid-cols-2">
+            <div><label class="${labelCls}" for="drCad">AI / CAD score (optional)</label><input id="drCad" value="${esc(DRAFT.cad)}" class="${inputCls}" placeholder="0–100"></div>
+            <div><label class="${labelCls}" for="drRep">Reported by (radiologist)</label><input id="drRep" value="${esc(DRAFT.reporter)}" class="${inputCls}"></div>
+          </div>
+          <div><label class="${labelCls}" for="drFiles">X-ray image(s) or Report PDF *</label><input id="drFiles" type="file" accept="image/jpeg,image/png,application/pdf" multiple class="${inputCls}" onchange="window._pickFiles(this.files)"></div>
+        ` : `
+          <div><label class="${labelCls}" for="drFiles">Lab report PDF (optional)</label><input id="drFiles" type="file" accept="application/pdf" class="${inputCls}" onchange="window._pickFiles(this.files)"></div>
+        `}
+        ${DRAFT.files.length ? `<div class="text-xs text-slate-600">Selected: ${DRAFT.files.map(f => esc(f.name)).join(', ')}</div>` : ''}
+        <div><label class="${labelCls}" for="drRem">Remarks (optional)</label><textarea id="drRem" rows="2" maxlength="250" class="${inputCls}">${esc(DRAFT.remarks)}</textarea></div>
+      </div>`, {
+      wide: true,
+      footer: `<button onclick="closeModal()" class="${btnGhost}">Cancel</button><button onclick="window._reviewDraft()" class="${btnPrimary}">Review draft</button>`
+    });
+  }
+
+  window._pickOpt = id => { DRAFT.optionId = id; };
+  window._onSkinMm = val => {
+    DRAFT.readingMm = val;
+    const mm = parseFloat(val);
+    if (isNaN(mm) || DRAFT.t.positive_cutoff_mm == null) return;
+    const pos = mm >= DRAFT.t.positive_cutoff_mm;
+    const match = DRAFT.t.results.find(o => o.is_positive === pos && !o.label.toLowerCase().includes('not read'));
+    if (match) {
+      DRAFT.optionId = match.option_id;
+      const r = document.querySelector(`input[name="drOpt"][value="${match.option_id}"]`);
+      if (r) r.checked = true;
+    }
+  };
+  window._pickFiles = fileList => { DRAFT.files = [...fileList]; };
+
+  window._reviewDraft = () => {
+    DRAFT.reportDate = document.getElementById('drDate')?.value || TODAY;
+    DRAFT.remarks = document.getElementById('drRem')?.value.trim() || '';
+    DRAFT.readingMm = document.getElementById('drMm')?.value.trim() || '';
+    DRAFT.cad = document.getElementById('drCad')?.value.trim() || '';
+    DRAFT.reporter = document.getElementById('drRep')?.value.trim() || '';
+    const checked = document.querySelector('input[name="drOpt"]:checked');
+    if (checked) DRAFT.optionId = Number(checked.value);
+
+    const opt = DRAFT.t.results.find(o => o.option_id === DRAFT.optionId);
+    if (!opt) { toast('Select the result / impression', 'warn'); return; }
+    if (DRAFT.t.test_kind === 'Imaging' && !DRAFT.files.length) { toast('Attach the X-ray image or report PDF', 'warn'); return; }
+    if (DRAFT.t.is_skin_test && !opt.label.toLowerCase().includes('not read') && !DRAFT.readingMm) { toast('Enter the induration in mm', 'warn'); return; }
+
+    const combinedRemarks = [
+      DRAFT.remarks,
+      DRAFT.reporter ? `Reported by: ${DRAFT.reporter}` : '',
+      DRAFT.cad ? `CAD score: ${DRAFT.cad}` : '',
+    ].filter(Boolean).join(' · ');
+
+    openModal(`Review Draft Report · ${DRAFT.v.voucher_id}`, `
+      <div class="space-y-3 text-sm">
+        <div class="rounded-lg bg-slate-50 p-3 space-y-1.5">
+          <div><b>Beneficiary:</b> ${esc(DRAFT.v.beneficiary_name)} (${DRAFT.v.age}${DRAFT.v.gender}) · ${esc(DRAFT.v.voucher_id)}</div>
+          <div><b>Test:</b> ${esc(DRAFT.t.name)}</div>
+          <div><b>${DRAFT.t.is_skin_test ? 'Date read' : 'Report date'}:</b> ${fmt(DRAFT.reportDate)}</div>
+          <div><b>Result:</b> ${resultBadge(opt.label)}</div>
+          ${DRAFT.readingMm ? `<div><b>Induration:</b> ${esc(DRAFT.readingMm)} mm</div>` : ''}
+          ${combinedRemarks ? `<div><b>Remarks:</b> ${esc(combinedRemarks)}</div>` : ''}
+          ${DRAFT.files.length ? `<div><b>Attached file(s):</b> ${DRAFT.files.map(f => esc(f.name)).join(', ')}</div>` : ''}
+        </div>
+        <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs font-semibold text-amber-900">
+          <input id="chkSubmitDraft" type="checkbox" class="h-4 w-4 accent-[#1A47A0]" onchange="document.getElementById('btnFinalSubmit').disabled = !this.checked">
+          Are you sure you want to submit this report?
+        </label>
+      </div>`, {
+      wide: true,
+      footer: `<button onclick="window._backToDraft()" class="${btnGhost}">Edit</button><button id="btnFinalSubmit" disabled onclick="window._finalSubmit()" class="${btnPrimary} disabled:cursor-not-allowed disabled:opacity-50">Submit report</button>`
+    });
+  };
+
+  window._backToDraft = () => renderDraftForm();
+
+  window._finalSubmit = async () => {
+    const btn = document.getElementById('btnFinalSubmit');
+    if (btn) btn.disabled = true;
+    const combinedRemarks = [
+      DRAFT.remarks,
+      DRAFT.reporter ? `Reported by: ${DRAFT.reporter}` : '',
+      DRAFT.cad ? `CAD score: ${DRAFT.cad}` : '',
+    ].filter(Boolean).join(' · ') || null;
+    try {
+      const payload = {
+        option_id: DRAFT.optionId,
+        reported_on: DRAFT.reportDate,
+        reading_mm: DRAFT.t.is_skin_test && DRAFT.readingMm ? Number(DRAFT.readingMm) : null,
+        remarks: combinedRemarks,
+      };
+      const updated = await api('POST', `/lab/vouchers/${DRAFT.v.voucher_id}/result`, payload);
+      const resultId = updated?.result?.result_id;
+      if (resultId && DRAFT.files.length) {
+        for (const f of DRAFT.files) {
+          const fd = new FormData();
+          fd.append('kind', f.type === 'application/pdf' ? 'Report PDF' : 'X-ray image');
+          fd.append('file', f);
+          await api('POST', `/lab/results/${resultId}/attachments`, fd);
+        }
+      }
+      closeModal();
+      toast('Report submitted');
+      await refreshLab();
+    } catch (e) {
+      if (btn) btn.disabled = false;
+      apiFailed(e);
+    }
+  };
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    if (typeof preShell === 'function') preShell();
+    try {
+      const me = await api('GET', '/auth/me');
+      if (me.role !== 'Lab User') { location.replace('dashboard.html'); return; }
+      ROLE = { name: me.name, label: 'Lab User', key: 'lab', org: me.lab?.name || 'Lab', scopeLabel: me.lab?.name || 'Lab', username: me.username };
+      SYNC = await api('GET', '/lab/sync');
+      TODAY = (SYNC.cursor || new Date().toISOString()).slice(0, 10);
+      renderShell();
+      renderLab();
+    } catch (e) {
+      if (e.status === 401) location.replace('login.html?next=lab.html');
+      else document.getElementById('content').innerHTML = `<div class="p-10 text-center text-sm text-rose-700">${esc(e.message || 'Could not load Lab Portal.')}</div>`;
+    }
+  });
+})();
+</script>
+</body>
+</html>

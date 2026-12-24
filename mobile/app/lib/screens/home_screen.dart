@@ -374,13 +374,14 @@ class VoucherTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pending = v.status == VStatus.reportPending;
+    final assigned = v.status == VStatus.issued;
     return InkWell(
       onTap: pending
           ? () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => ResultScreen(voucher: v)),
             )
-          : v.canCorrect && v.labId == store.lab?.id
-          ? () => _askCorrect(context, v)
+          : v.status == VStatus.used
+          ? () => _showSubmitted(context, v)
           : null,
       borderRadius: BorderRadius.circular(12),
       child: Padding(
@@ -401,7 +402,7 @@ class VoucherTile extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '${v.id} · ${v.used != null ? fmtDate(v.used!) : ''}',
+                    v.used != null ? '${v.id} · ${fmtDate(v.used!)}' : '${v.id} · Assigned ${fmtDate(v.issued)}',
                     style: const TextStyle(fontSize: 12, color: Brand.muted),
                   ),
                   if (history && v.result != null)
@@ -413,13 +414,13 @@ class VoucherTile extends StatelessWidget {
                         color: Brand.tealDark,
                       ),
                     ),
-                  if (!history && v.corrections.isNotEmpty)
-                    const Text(
-                      'Edited',
-                      style: TextStyle(
+                  if (history && assigned && v.labRemarks.isNotEmpty)
+                    Text(
+                      'Remark: ${v.labRemarks.last.text}',
+                      style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: Brand.blue,
+                        color: Brand.amber,
                       ),
                     ),
                   if (v.waiting) const Text('Waiting to upload', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Brand.amber)),
@@ -440,7 +441,9 @@ class VoucherTile extends StatelessWidget {
               ),
             ),
             if (history)
-              Pill.history(v.historyStatus)
+              assigned
+                  ? const Pill('Did not come', fg: Brand.amber, bg: Brand.amberSoft)
+                  : Pill.history(v.historyStatus)
             else if (pending)
               switch (v.pendingState) {
                 PendingState.early => const Pill(
@@ -448,17 +451,19 @@ class VoucherTile extends StatelessWidget {
                   fg: Brand.muted,
                   bg: Color(0xFFF1F5F9),
                 ),
-                PendingState.overdue => Pill(
-                  v.isSkinTest ? 'Read' : 'Overdue',
+                PendingState.overdue => const Pill(
+                  'Report submit pending',
                   fg: Brand.red,
                   bg: Brand.redSoft,
                 ),
-                PendingState.due => Pill(
-                  v.isSkinTest ? 'Read' : 'Submit',
-                  fg: Brand.blue,
-                  bg: Brand.blueSoft,
+                PendingState.due => const Pill(
+                  'Report submit pending',
+                  fg: Brand.amber,
+                  bg: Brand.amberSoft,
                 ),
               }
+            else if (assigned)
+              const Pill('Assigned', fg: Brand.blue, bg: Brand.blueSoft)
             else if (v.result != null)
               Pill.result(v.result!),
           ],
@@ -468,7 +473,7 @@ class VoucherTile extends StatelessWidget {
   }
 }
 
-void _askCorrect(BuildContext context, Voucher v) {
+void _showSubmitted(BuildContext context, Voucher v) {
   showModalBottomSheet<void>(
     context: context,
     builder: (ctx) => SafeArea(
@@ -487,26 +492,8 @@ void _askCorrect(BuildContext context, Voucher v) {
               'Submitted result: ${v.result}',
               style: const TextStyle(color: Brand.muted),
             ),
-            for (final c in v.corrections)
-              Text(
-                'Edited: $c',
-                style: const TextStyle(fontSize: 12.5, color: Brand.blue),
-              ),
             const SizedBox(height: 16),
             WhatsAppShareButton(v),
-            const SizedBox(height: 8),
-            FilledButton.icon(
-              onPressed: () {
-                Navigator.of(ctx).pop();
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => ResultScreen(voucher: v, correcting: true),
-                  ),
-                );
-              },
-              icon: const Icon(Icons.edit),
-              label: const Text('Correct this result'),
-            ),
             const SizedBox(height: 8),
             OutlinedButton(
               onPressed: () => Navigator.of(ctx).pop(),
@@ -604,19 +591,14 @@ class _HistoryTabState extends State<_HistoryTab> {
           runSpacing: 6,
           children: [
             Pill(
-              'Pending ${n(HStatus.pending)}',
-              fg: Brand.amber,
-              bg: Brand.amberSoft,
-            ),
-            Pill(
               'Complete ${n(HStatus.complete)}',
               fg: Brand.green,
               bg: Brand.greenSoft,
             ),
             Pill(
-              'Edited ${n(HStatus.edited)}',
-              fg: Brand.blue,
-              bg: Brand.blueSoft,
+              'Did not come ${all.where((v) => v.status == VStatus.issued).length}',
+              fg: Brand.amber,
+              bg: Brand.amberSoft,
             ),
           ],
         ),

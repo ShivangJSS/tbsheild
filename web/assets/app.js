@@ -16,6 +16,7 @@ const isAdmin = () => ROLE && ROLE.key === 'superadmin';
 const isState = () => ROLE && ROLE.key === 'state';
 const isDistrict = () => ROLE && ROLE.key === 'district';
 const isProgram = () => ROLE && ROLE.key === 'program';
+const isLab = () => ROLE && ROLE.key === 'lab';
 const canManageUsers = () => isAdmin() || isState() || isDistrict();
 const canManageMasters = () => isAdmin() || isState() || isDistrict();
 const canReopenTpt = () => isAdmin() || isState() || isDistrict();
@@ -252,6 +253,7 @@ const WA_ICON = cls => `<svg class="${cls}" viewBox="0 0 24 24" fill="currentCol
 
 // ---------- navigation ----------
 const NAV = [
+  { id: 'lab', label: 'Lab Portal', icon: 'beaker', href: 'lab.html', labOnly: true },
   { id: 'dashboard', label: 'Dashboard', icon: 'home', href: 'dashboard.html' },
   { id: 'tasks', label: 'My Tasks', icon: 'check', href: 'tasks.html' },
   { id: 'beneficiaries', label: 'Beneficiaries', icon: 'users', href: 'beneficiaries.html' },
@@ -309,6 +311,9 @@ function renderShell() {
   const page = document.body.dataset.page;
   const title = document.body.dataset.title || '';
   const navItem = n => {
+    if (isLab()) {
+      if (!n.labOnly) return '';
+    } else if (n.labOnly) return '';
     if (n.adminSection && !canManageUsers() && !canManageMasters()) return '';
     if (n.masters && !canManageMasters()) return '';
     if (n.users && !canManageUsers()) return '';
@@ -341,7 +346,7 @@ function renderShell() {
         <h1 class="truncate text-lg font-bold text-tifa-800">${esc(title)}</h1>
         <p class="hidden truncate text-xs text-slate-500 sm:block">${fmt(TODAY)} · ${esc(ROLE.org)}</p>
       </div>
-      <button class="relative rounded-lg p-2 text-slate-600 hover:bg-slate-100" onclick="showAlerts()" aria-label="Alerts">${icon('bell', 'h-6 w-6')}<span class="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-accent ring-2 ring-white"></span></button>
+      ${isLab() ? '' : `<button class="relative rounded-lg p-2 text-slate-600 hover:bg-slate-100" onclick="showAlerts()" aria-label="Alerts">${icon('bell', 'h-6 w-6')}<span class="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-accent ring-2 ring-white"></span></button>`}
       <div class="relative">
         <button id="userBtn" aria-haspopup="true" aria-expanded="false" class="flex items-center gap-2 rounded-lg p-1.5 hover:bg-slate-100">
           <span class="sr-only">Account menu:</span><span aria-hidden="true" class="flex h-9 w-9 items-center justify-center rounded-full bg-brand text-sm font-bold text-white">${initials}</span>

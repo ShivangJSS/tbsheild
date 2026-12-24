@@ -15,8 +15,8 @@ from sqlalchemy.orm import Session
 
 from .. import models as m
 from ..db import get_db
-from ..deps import Caller, lab_user, mis_user, super_admin
-from ..device_auth import current_app, lab_device, parse_public_key
+from ..deps import LAB, Caller, lab_user, mis_user, signed_in, super_admin
+from ..device_auth import current_app, lab_actor, lab_device, parse_public_key
 from ..errors import Problem
 from ..security import local_today, utcnow
 from ..services import lab as rules
@@ -136,7 +136,7 @@ class SetTestIn(BaseModel):
 
 
 @router.post("/lab/vouchers/verify", summary="Check a scanned or typed voucher")
-def verify(body: VerifyIn, caller: Caller = Depends(lab_device), db: Session = Depends(get_db)):
+def verify(body: VerifyIn, caller: Caller = Depends(lab_actor), db: Session = Depends(get_db)):
     v = rules.find_voucher(db, body.code)
     try:
         rules.check_usable(db, v, caller.user.lab_id)
@@ -149,7 +149,7 @@ def verify(body: VerifyIn, caller: Caller = Depends(lab_device), db: Session = D
 
 
 @router.post("/lab/vouchers/{voucher_id}/test-done", summary="Mark the test done; the report can follow later")
-def test_done(voucher_id: str, body: TestDoneIn, caller: Caller = Depends(lab_device), db: Session = Depends(get_db)):
+def test_done(voucher_id: str, body: TestDoneIn, caller: Caller = Depends(lab_actor), db: Session = Depends(get_db)):
     try:
         rules.test_done(db, caller, voucher_id, body.client_uuid, body.test_done_on)
     except Refused as e:
@@ -159,7 +159,7 @@ def test_done(voucher_id: str, body: TestDoneIn, caller: Caller = Depends(lab_de
 
 
 @router.post("/lab/vouchers/{voucher_id}/remark", status_code=201, summary="Note that the beneficiary did not come (report pending or home visit due); the status does not change")
-def remark(voucher_id: str, body: RemarkIn, caller: Caller = Depends(lab_device), db: Session = Depends(get_db)):
+def remark(voucher_id: str, body: RemarkIn, caller: Caller = Depends(lab_actor), db: Session = Depends(get_db)):
     try:
         rules.add_remark(db, caller, voucher_id, body.reason, body.note, body.client_uuid)
     except Refused as e:
@@ -169,7 +169,7 @@ def remark(voucher_id: str, body: RemarkIn, caller: Caller = Depends(lab_device)
 
 
 @router.post("/lab/vouchers/{voucher_id}/result", summary="Submit the report (also marks the test done if it was not)")
-def submit_result(voucher_id: str, body: ResultIn, caller: Caller = Depends(lab_device), db: Session = Depends(get_db)):
+def submit_result(voucher_id: str, body: ResultIn, caller: Caller = Depends(lab_actor), db: Session = Depends(get_db)):
     try:
         rules.submit_result(db, caller, voucher_id, body.option_id, reported_on=body.reported_on, reading_mm=body.reading_mm, remarks=body.remarks, client_uuid=body.client_uuid, done_on=body.test_done_on)
     except Refused as e:
@@ -189,7 +189,7 @@ def correct(result_id: int, body: CorrectIn, caller: Caller = Depends(lab_device
 
 
 @router.put("/lab/tests/{test_id}", summary="Switch a test on or off at this lab")
-def set_test(test_id: str, body: SetTestIn, caller: Caller = Depends(lab_device), db: Session = Depends(get_db)):
+def set_test(test_id: str, body: SetTestIn, caller: Caller = Depends(lab_actor), db: Session = Depends(get_db)):
     try:
         lt = rules.set_test(db, caller, test_id, body.doing_now, body.home_visit)
     except Refused as e:
@@ -209,18 +209,18 @@ def _list(db: Session, lab_id: str, pending: bool):
 
 
 @router.get("/lab/pending", summary="Tests done whose report is still to be submitted, oldest first")
-def pending(caller: Caller = Depends(lab_device), db: Session = Depends(get_db)):
+def pending(caller: Caller = Depends(lab_actor), db: Session = Depends(get_db)):
     return _list(db, caller.user.lab_id, True)
 
 
 @router.get("/lab/history", summary="Everyone served at this lab (Pending, Complete, Edited), latest action first")
-def history(caller: Caller = Depends(lab_device), db: Session = Depends(get_db)):
+def history(caller: Caller = Depends(lab_actor), db: Session = Depends(get_db)):
     return _list(db, caller.user.lab_id, False)
 
 
 # ---------------------------------------------------------------- attachments
 @router.post("/lab/results/{result_id}/attachments", status_code=201, summary="Upload an X-ray image or report PDF (multipart: kind, file, client_uuid)")
-async def add_attachment(result_id: int, request: Request, caller: Caller = Depends(lab_device), db: Session = Depends(get_db)):
+async def add_attachment(result_id: int, request: Request, caller: Caller = Depends(lab_actor), db: Session = Depends(get_db)):
     # The form is read here, after the phone's signature over the whole body has been checked.
     form = await request.form()
     kind, client_uuid, file = form.get("kind"), form.get("client_uuid") or None, form.get("file")
@@ -252,12 +252,17 @@ async def add_attachment(result_id: int, request: Request, caller: Caller = Depe
     return {"attachment_id": a.attachment_id, "kind": kind, "mime_type": found[0], "size_bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
 
 
-@router.get("/attachments/{attachment_id}", summary="Download an attachment (web MIS, in scope)", response_class=FileResponse)
-def get_attachment(attachment_id: int, caller: Caller = Depends(mis_user), db: Session = Depends(get_db)):
+@router.get("/attachments/{attachment_id}", summary="Download an attachment (web MIS or Lab Portal, in scope)", response_class=FileResponse)
+def get_attachment(attachment_id: int, caller: Caller = Depends(signed_in), db: Session = Depends(get_db)):
     from .vouchers import get_result
     a = db.get(m.ResultAttachment, attachment_id)
     if not a: raise Problem(404, "Attachment not found.", "not_found")
-    r = get_result(db, caller, a.result_id)                                     # scope check
+    if caller.role == LAB:
+        r = db.get(m.LabResult, a.result_id)
+        if not r or r.lab_id != caller.user.lab_id:
+            raise Problem(404, "Result not found.", "not_found")
+    else:
+        r = get_result(db, mis_user(caller), a.result_id)                       # scope check
     if not caller.is_super:
         atts = db.scalars(select(m.ResultAttachment).where(m.ResultAttachment.result_id == r.result_id).order_by(m.ResultAttachment.attachment_id)).all()
         corrs = db.scalars(select(m.ResultCorrection).where(m.ResultCorrection.result_id == r.result_id).order_by(m.ResultCorrection.corrected_at, m.ResultCorrection.correction_id)).all()
@@ -350,8 +355,8 @@ def _apply(db: Session, caller: Caller, a: SyncAction) -> None:
         rules.set_test(db, caller, a.ref_id, p.doing_now, p.home_visit)
 
 
-@router.get("/lab/sync", summary="Download: everything this lab's phone needs, or what changed since the last sync")
-def sync_down(since: datetime | None = None, caller: Caller = Depends(lab_device), db: Session = Depends(get_db)):
+@router.get("/lab/sync", summary="Download: everything this lab needs, or what changed since the last sync")
+def sync_down(since: datetime | None = None, caller: Caller = Depends(lab_actor), db: Session = Depends(get_db)):
     """First call (no `since`) returns the full set. Keep the returned `cursor` and send it as `since` next time."""
     if since is not None and since.tzinfo is not None:
         since = since.astimezone(timezone.utc).replace(tzinfo=None)       # "+05:30" and "Z" forms mean the same instant

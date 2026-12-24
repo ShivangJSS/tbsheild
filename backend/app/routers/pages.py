@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from ..config import settings
 from ..db import get_db
-from ..deps import PROGRAM, SUPER, _caller
+from ..deps import DISTRICT, LAB, STATE, SUPER, WEB_ROLES, _caller
 from ..errors import Problem
 from ..hardening import PAGE_CSP
 
@@ -70,12 +70,21 @@ def gate(name: str, request: Request, db: Session) -> Response:
         caller = _caller(request, db)
     except Problem:
         return _page(WAIT, 401)
-    if caller.audience != "web" or caller.role not in (SUPER, PROGRAM):
+    if caller.audience != "web" or caller.role not in (*WEB_ROLES, LAB):
         return _page(WAIT, 401)                                  # not a web MIS session: treated like no session
     if caller.must_change_password:
         return RedirectResponse("login.html?change=1", status_code=303, headers=HEADERS)
-    if name in ADMIN and caller.role != SUPER:
-        return _page(REFUSED % ("Super Admin access only", html.escape("Master tables, users, templates, settings and the activity log are managed by the Super Admin."),
+    if caller.role == LAB:
+        if name != "lab":
+            return _page(REFUSED % ("Lab Portal only", "Your Lab User account can access only the Lab Portal.", "lab.html", "Go to Lab Portal"), 403)
+        return _page(file.read_text(encoding="utf-8"))
+    if name == "lab":
+        return _page(REFUSED % ("Lab User access only", "The Lab Portal is restricted to Lab Users.", "dashboard.html", "Back to the dashboard"), 403)
+    if name in ("templates", "settings", "activity") and caller.role != SUPER:
+        return _page(REFUSED % ("Super Admin access only", html.escape("Message templates, settings and the activity log are managed by the Super Admin."),
+                                "dashboard.html", "Back to the dashboard"), 403)
+    if name in ("masters", "users") and caller.role not in (SUPER, STATE, DISTRICT):
+        return _page(REFUSED % ("Administration access only", html.escape("Master tables and users are managed by Super Admin, State User, or District User."),
                                 "dashboard.html", "Back to the dashboard"), 403)
     return _page(file.read_text(encoding="utf-8"))
 

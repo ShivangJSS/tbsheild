@@ -18,10 +18,8 @@ bool xrayFileMissing({required bool imaging, required int images, required bool 
     imaging && images == 0 && !hasPdf && !correcting;
 
 class ResultScreen extends StatefulWidget {
-  const ResultScreen({super.key, required this.voucher, this.correcting = false});
+  const ResultScreen({super.key, required this.voucher});
   final Voucher voucher;
-  /// Replace a result that was already submitted (needs a reason; beneficiary and coordinator are told).
-  final bool correcting;
 
   @override
   State<ResultScreen> createState() => _ResultScreenState();
@@ -34,21 +32,17 @@ class _ResultScreenState extends State<ResultScreen> {
   int get _images => _imagePaths.length;
   bool get _pdf => _pdfPath != null;
   bool _saving = false;
+  bool _reviewing = false;
+  bool _confirmed = false;
   final _remarks = TextEditingController();
   final _mm = TextEditingController();
   final _cad = TextEditingController();
   final _reporter = TextEditingController();
   late DateTime _reportDate = today;
-  final _reason = TextEditingController();
-  bool _keepPrevious = false;
 
   @override
   void initState() {
     super.initState();
-    if (widget.correcting) {
-      _result = widget.voucher.result;
-      _remarks.text = widget.voucher.remarks ?? '';
-    }
   }
 
   TestType get _t => tests[widget.voucher.test]!;
@@ -67,13 +61,12 @@ class _ResultScreenState extends State<ResultScreen> {
     return _result!.startsWith('Positive') != (mm >= cut);
   }
 
-  /// What is still missing before the report can be submitted (empty = ready).
+  /// What is still missing before the report can be drafted/submitted (empty = ready).
   List<String> get _missing => [
-        if (xrayFileMissing(imaging: _t.imaging, images: _images, hasPdf: _pdf, correcting: widget.correcting)) 'add the X-ray image or the report PDF',
+        if (xrayFileMissing(imaging: _t.imaging, images: _images, hasPdf: _pdf, correcting: false)) 'add the X-ray image or the report PDF',
         if (_t.skinTest && _result != _t.results[2] && _mm.text.trim().isEmpty) 'enter the induration in mm',
         if (_result == null) (_t.imaging ? 'select the impression' : 'select the result'),
         if (_mismatch) 'check the result: it does not match the reading in mm',
-        if (widget.correcting && _reason.text.trim().isEmpty) 'give the reason for the correction',
       ];
 
   Future<void> _pickDate() async {
@@ -118,26 +111,30 @@ class _ResultScreenState extends State<ResultScreen> {
     }
   }
 
-  Future<void> _submit() async {
+  String get _combinedRemarks => [_remarks.text.trim(), if (_reporter.text.trim().isNotEmpty) 'Reported by: ${_reporter.text.trim()}', if (_cad.text.trim().isNotEmpty) 'CAD score: ${_cad.text.trim()}'].where((s) => s.isNotEmpty).join(' · ');
+
+  void _reviewDraft() {
     final missing = _missing;
     if (missing.isNotEmpty) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(behavior: SnackBarBehavior.floating, backgroundColor: Brand.red, content: Text('To submit, please ${missing.join(' and ')}.')));
+        ..showSnackBar(SnackBar(behavior: SnackBarBehavior.floating, backgroundColor: Brand.red, content: Text('To preview draft, please ${missing.join(' and ')}.')));
       return;
     }
-    if (_saving) return;
+    setState(() {
+      _reviewing = true;
+      _confirmed = false;
+    });
+  }
+
+  Future<void> _submit() async {
+    if (!_confirmed || _saving) return;
     setState(() => _saving = true);
-    // The radiologist's name and the CAD score travel in the remarks.
-    final remarks = [_remarks.text.trim(), if (_reporter.text.trim().isNotEmpty) 'Reported by: ${_reporter.text.trim()}', if (_cad.text.trim().isNotEmpty) 'CAD score: ${_cad.text.trim()}'].where((s) => s.isNotEmpty).join(' · ');
+    final remarks = _combinedRemarks;
     final mm = _t.skinTest ? double.tryParse(_mm.text.trim()) : null;
     final id = widget.voucher.id;
     try {
-      if (widget.correcting) {
-        await store.correctResult(widget.voucher, _result!, _reason.text.trim(), remarks: remarks, readingMm: mm, images: List.of(_imagePaths), pdf: _pdfPath, keepPrevious: _keepPrevious);
-      } else {
-        await store.submitResult(widget.voucher, _result!, remarks: remarks, readingMm: mm, reportDate: _reportDate, images: List.of(_imagePaths), pdf: _pdfPath);
-      }
+      await store.submitResult(widget.voucher, _result!, remarks: remarks, readingMm: mm, reportDate: _reportDate, images: List.of(_imagePaths), pdf: _pdfPath);
     } catch (_) {
       if (mounted) {
         setState(() => _saving = false);
@@ -146,17 +143,70 @@ class _ResultScreenState extends State<ResultScreen> {
       return;
     }
     if (!mounted) return;
-    Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => SuccessScreen(voucher: store.voucher(id) ?? widget.voucher, corrected: widget.correcting)));
+    Navigator.of(context).pushReplacement(MaterialPageRoute<void>(builder: (_) => SuccessScreen(voucher: store.voucher(id) ?? widget.voucher)));
   }
 
   @override
   Widget build(BuildContext context) {
     final v = widget.voucher;
     return Scaffold(
-      appBar: AppBar(title: Text(widget.correcting ? 'Correct ${_t.short} result' : '${_t.short} result')),
+      appBar: AppBar(title: Text(_reviewing ? 'Review draft report' : '${_t.short} result')),
       body: Column(children: [
         Expanded(
-          child: ListView(padding: const EdgeInsets.all(16), children: [
+          child: _reviewing
+              ? ListView(padding: const EdgeInsets.all(16), children: [
+                  SectionCard(
+                    child: Row(children: [
+                      TestBadge(v.test, large: true),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(v.ben.name, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                          Text('${v.ben.age}${v.ben.sex} · ${v.id}', style: const TextStyle(fontSize: 12.5, color: Brand.muted)),
+                        ]),
+                      ),
+                    ]),
+                  ),
+                  const SizedBox(height: 12),
+                  SectionCard(
+                    title: 'Draft report summary',
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      InfoRow('Test', _t.name),
+                      InfoRow(_t.skinTest ? 'Date read' : 'Report date', fmtDate(_reportDate)),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Row(children: [
+                          const SizedBox(width: 118, child: Text('Result', style: TextStyle(color: Brand.muted))),
+                          Expanded(child: Align(alignment: Alignment.centerLeft, child: Pill.result(_result!))),
+                        ]),
+                      ),
+                      if (_t.skinTest && _mm.text.trim().isNotEmpty) InfoRow('Induration', '${_mm.text.trim()} mm'),
+                      if (_combinedRemarks.isNotEmpty) InfoRow('Remarks', _combinedRemarks),
+                    ]),
+                  ),
+                  if (_images > 0 || _pdf) ...[
+                    const SizedBox(height: 12),
+                    SectionCard(
+                      title: 'Attached report file(s)',
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        if (_images > 0)
+                          Wrap(spacing: 10, runSpacing: 10, children: [
+                            for (var i = 0; i < _images; i++)
+                              ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.file(File(_imagePaths[i]), width: 110, height: 110, fit: BoxFit.cover)),
+                          ]),
+                        if (_pdf) ...[
+                          if (_images > 0) const SizedBox(height: 10),
+                          const Row(children: [
+                            Icon(Icons.picture_as_pdf, color: Brand.red),
+                            SizedBox(width: 8),
+                            Text('Report PDF attached', style: TextStyle(fontWeight: FontWeight.w600)),
+                          ]),
+                        ],
+                      ]),
+                    ),
+                  ],
+                ])
+              : ListView(padding: const EdgeInsets.all(16), children: [
             SectionCard(
               child: Row(children: [
                 TestBadge(v.test, large: true),
@@ -169,25 +219,6 @@ class _ResultScreenState extends State<ResultScreen> {
                 ),
               ]),
             ),
-            if (widget.correcting) ...[
-              const SizedBox(height: 12),
-              SectionCard(
-                title: 'Correcting a submitted result',
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Submitted on ${fmtDate(v.resultDate ?? today)}: ${v.result}', style: const TextStyle(fontWeight: FontWeight.w700)),
-                  for (final c in v.corrections) Text('Earlier correction: $c', style: const TextStyle(fontSize: 12, color: Brand.muted)),
-                  const SizedBox(height: 10),
-                  TextField(controller: _reason, onChanged: (_) => setState(() {}), decoration: const InputDecoration(labelText: 'Reason for correction *', hintText: 'e.g. typing mistake – 1500 mm entered instead of 15 mm')),
-                  const SizedBox(height: 10),
-                  const Text('Final report to send to MIS', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
-                  RadioListTile<bool>(dense: true, contentPadding: EdgeInsets.zero, value: false, groupValue: _keepPrevious, onChanged: (x) => setState(() => _keepPrevious = x ?? false), title: const Text('Use current (corrected) report as Final', style: TextStyle(fontSize: 13))),
-                  RadioListTile<bool>(dense: true, contentPadding: EdgeInsets.zero, value: true, groupValue: _keepPrevious, onChanged: (x) => setState(() => _keepPrevious = x ?? false), title: const Text('Keep previous report as Final (discard correction)', style: TextStyle(fontSize: 13))),
-                  const SizedBox(height: 4),
-                  const Text('Only the Final report is shown to doctors and TB care coordinators. Super Admin can view both.', style: TextStyle(fontSize: 12, color: Brand.amber)),
-                ]),
-              ),
-            ],
-            if (!widget.correcting) ...[
             const SizedBox(height: 12),
             SectionCard(
               title: 'Report timeline',
@@ -217,7 +248,6 @@ class _ResultScreenState extends State<ResultScreen> {
                   ),
               ]),
             ),
-            ],
             const SizedBox(height: 12),
             if (_t.imaging) ..._xray() else if (_t.skinTest) ..._skin() else ..._igra(),
             const SizedBox(height: 12),
@@ -240,14 +270,43 @@ class _ResultScreenState extends State<ResultScreen> {
         SafeArea(
           top: false,
           child: Container(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
             decoration: const BoxDecoration(color: Colors.white, border: Border(top: BorderSide(color: Brand.line))),
-            child: FilledButton.icon(
-              onPressed: _saving ? null : _submit,
-              style: _missing.isEmpty ? null : FilledButton.styleFrom(backgroundColor: Brand.blue.withValues(alpha: .55)),
-              icon: const Icon(Icons.cloud_upload),
-              label: Text(widget.correcting ? 'Save correction' : 'Submit report'),
-            ),
+            child: _reviewing
+                ? Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                    CheckboxListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      controlAffinity: ListTileControlAffinity.leading,
+                      value: _confirmed,
+                      onChanged: _saving ? null : (v) => setState(() => _confirmed = v ?? false),
+                      title: const Text('Are you sure you want to submit this report?', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                    ),
+                    const SizedBox(height: 6),
+                    Row(children: [
+                      Expanded(
+                        child: OutlinedButton(
+                          onPressed: _saving ? null : () => setState(() => _reviewing = false),
+                          child: const Text('Edit'),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        flex: 2,
+                        child: FilledButton.icon(
+                          onPressed: (_saving || !_confirmed) ? null : _submit,
+                          icon: const Icon(Icons.cloud_upload),
+                          label: const Text('Submit report'),
+                        ),
+                      ),
+                    ]),
+                  ])
+                : FilledButton.icon(
+                    onPressed: _saving ? null : _reviewDraft,
+                    style: _missing.isEmpty ? null : FilledButton.styleFrom(backgroundColor: Brand.blue.withValues(alpha: .55)),
+                    icon: const Icon(Icons.preview),
+                    label: const Text('Review draft'),
+                  ),
           ),
         ),
       ]),
