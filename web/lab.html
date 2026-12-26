@@ -21,6 +21,7 @@
 <script src="assets/brand.js?v=1"></script>
 <script src="assets/api.js?v=1"></script>
 <script src="assets/app.js?v=3"></script>
+<script src="assets/vendor/jsQR.js"></script>
 <script>
 (function () {
   let SYNC = null;
@@ -65,29 +66,30 @@
 
     const tabBtn = (id, label, count) => {
       const on = ACTIVE_TAB === id;
-      return `<button onclick="window._labTab('${id}')" class="rounded-lg px-3.5 py-2 text-sm font-semibold ${on ? 'bg-brand text-white shadow-sm' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}">${esc(label)}${count != null ? ` <span class="ml-1 rounded-full px-1.5 py-0.5 text-xs ${on ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-700'}">${count}</span>` : ''}</button>`;
+      return `<button onclick="window._labTab('${id}')" class="rounded-lg px-4 py-2 text-sm font-semibold ${on ? 'bg-brand text-white shadow-sm' : 'bg-white text-slate-700 border border-slate-300 hover:bg-slate-50'}">${esc(label)}${count != null ? ` <span class="ml-1.5 rounded-full px-2 py-0.5 text-xs font-bold ${on ? 'bg-white text-brand' : 'bg-slate-100 text-slate-700'}">${count}</span>` : ''}</button>`;
     };
 
     document.getElementById('content').innerHTML = `
-      <div class="rounded-2xl bg-gradient-to-r from-brand to-tifa-800 p-5 text-white shadow-sm">
+      <div class="rounded-2xl bg-tifa-800 p-5 text-white shadow-sm">
         <div class="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div class="text-xs uppercase tracking-wider text-tifa-100">Lab Portal · ${esc(lab.district)}</div>
-            <h2 class="mt-0.5 text-xl font-bold">${esc(lab.name)}</h2>
+            <h2 class="mt-0.5 text-xl font-bold text-white">${esc(lab.name)}</h2>
             <p class="mt-1 text-xs text-tifa-100">Signed in as ${esc(lab.user_name)} (@${esc(lab.username)})</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <input id="vLookup" placeholder="Enter Voucher ID or QR (TBS:…)" class="w-64 rounded-lg border border-white/30 bg-white/95 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400">
+            <input id="vLookup" placeholder="Enter Voucher ID or QR (TBS:…)" class="w-64 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400">
             <button onclick="window._labVerify()" class="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-brand hover:bg-slate-100">Verify Voucher</button>
+            <button onclick="window._openQrScanner()" class="rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-amber-300">Scan QR</button>
           </div>
         </div>
         <div class="mt-4 flex flex-wrap gap-2">
           ${(SYNC.tests || []).map(t => {
             const lt = labTestOf(t.test_id) || { doing_now: true, home_visit: false };
-            return `<div class="flex items-center gap-2 rounded-xl bg-white/10 px-3 py-1.5 text-xs">
+            return `<div class="flex items-center gap-2 rounded-xl bg-tifa-700 px-3 py-1.5 text-xs text-white">
               <span class="font-semibold">${esc(t.short_name)}</span>
-              <button onclick="window._toggleTest('${t.test_id}', ${!lt.doing_now})" class="rounded-md px-2 py-0.5 font-semibold ${lt.doing_now ? 'bg-emerald-500 text-white' : 'bg-white/20 text-white/80'}">${lt.doing_now ? 'Active' : 'Paused'}</button>
-              <button onclick="window._toggleHome('${t.test_id}', ${!lt.home_visit})" class="rounded-md px-2 py-0.5 font-semibold ${lt.home_visit ? 'bg-amber-400 text-slate-900' : 'bg-white/20 text-white/80'}">Home: ${lt.home_visit ? 'On' : 'Off'}</button>
+              <button onclick="window._toggleTest('${t.test_id}', ${!lt.doing_now})" class="rounded-md px-3 py-1 font-semibold ${lt.doing_now ? 'bg-emerald-600 text-white' : 'bg-slate-600 text-white'}">${lt.doing_now ? 'Active' : 'Paused'}</button>
+              <button onclick="window._toggleHome('${t.test_id}', ${!lt.home_visit})" class="rounded-md px-3 py-1 font-semibold ${lt.home_visit ? 'bg-amber-400 text-slate-900' : 'bg-slate-600 text-white'}">Home: ${lt.home_visit ? 'On' : 'Off'}</button>
             </div>`;
           }).join('')}
         </div>
@@ -125,7 +127,7 @@
           ? `<a href="api/v1/results/${v.result.result_id}/report.pdf" target="_blank" rel="noopener" class="${btnGhost} !px-3 !py-1.5 !text-xs">${icon('download', 'h-3.5 w-3.5')} Report PDF</a>`
           : '')
       : `<div class="flex flex-wrap gap-2">
-          ${isIssued ? `<button onclick="window._openTestDone('${v.voucher_id}')" class="${btnPrimary} !px-3 !py-1.5 !text-xs">Mark test done</button>` : ''}
+          ${isIssued ? `<button onclick="window._openQrScanner('${v.voucher_id}')" class="${btnPrimary} !px-3 !py-1.5 !text-xs">Mark test done</button>` : ''}
           ${isPendingReport ? `<button onclick="window._openDraft('${v.voucher_id}')" class="${btnAccent} !px-3 !py-1.5 !text-xs">Submit report</button>` : ''}
           <button onclick="window._openRemark('${v.voucher_id}')" class="${btnGhost} !px-3 !py-1.5 !text-xs">Beneficiary did not come</button>
         </div>`;
@@ -217,6 +219,144 @@
     } catch (e) { apiFailed(e); }
   };
 
+  let QR_STREAM = null, QR_TIMER = null, QR_EXPECTED_VID = null, QR_BUSY = false;
+  window._stopQrScanner = () => {
+    if (QR_TIMER) { clearInterval(QR_TIMER); QR_TIMER = null; }
+    if (QR_STREAM) { QR_STREAM.getTracks().forEach(t => t.stop()); QR_STREAM = null; }
+  };
+
+  async function verifyScannedOrTyped(code) {
+    const clean = (code || '').trim();
+    if (!clean || QR_BUSY) return;
+    QR_BUSY = true;
+    try {
+      const v = await api('POST', '/lab/vouchers/verify', { code: clean });
+      if (QR_EXPECTED_VID && v.voucher_id !== QR_EXPECTED_VID) {
+        const expected = QR_EXPECTED_VID;
+        window._stopQrScanner();
+        openModal('Wrong voucher scanned', `
+          <div class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+            This QR / code belongs to <b>${esc(v.voucher_id)}</b> (${esc(v.beneficiary_name)}), not <b>${esc(expected)}</b>.
+          </div>`, {
+          footer: `<button onclick="closeModal()" class="${btnGhost}">Close</button><button onclick="window._openQrScanner('${esc(expected)}')" class="${btnPrimary}">Try again</button>`
+        });
+        return;
+      }
+      window._stopQrScanner();
+      closeModal();
+      const inp = document.getElementById('vLookup');
+      if (inp) inp.value = clean;
+      if (v.status === 'Issued') window._openTestDone(v.voucher_id, v);
+      else if (v.status === 'Report pending') window._openDraft(v.voucher_id, v);
+      else toast(`Voucher ${v.voucher_id} is ${v.status}`, 'warn');
+    } catch (e) {
+      const expected = QR_EXPECTED_VID;
+      if (e && (e.code === 'already_used' || e.code === 'expired' || e.code === 'cancelled' || e.code === 'other_lab' || e.code === 'invalid_voucher' || e.status === 409 || e.status === 404)) {
+        window._stopQrScanner();
+        const heading = e.code === 'already_used' ? 'Voucher already used' : e.code === 'expired' ? 'Voucher expired' : e.code === 'cancelled' ? 'Voucher cancelled' : e.code === 'other_lab' ? 'Voucher is for another lab' : 'Invalid voucher';
+        openModal(heading, `
+          <div class="rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-900">
+            ${esc(e.message || 'This voucher cannot be used.')}
+          </div>`, {
+          footer: `<button onclick="closeModal()" class="${btnGhost}">Close</button><button onclick="window._openQrScanner(${expected ? `'${esc(expected)}'` : 'null'})" class="${btnPrimary}">Scan another</button>`
+        });
+      } else {
+        apiFailed(e);
+      }
+    } finally {
+      QR_BUSY = false;
+    }
+  }
+
+  window._verifyScannerInput = () => {
+    const code = (document.getElementById('qrManualCode')?.value || '').trim();
+    if (!code) { toast('Enter a voucher ID or QR code', 'warn'); return; }
+    verifyScannedOrTyped(code);
+  };
+
+  window._scanQrFile = async file => {
+    if (!file) return;
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      try {
+        const c = document.createElement('canvas');
+        c.width = img.width; c.height = img.height;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        const data = ctx.getImageData(0, 0, c.width, c.height);
+        const hit = typeof window.jsQR === 'function' ? window.jsQR(data.data, c.width, c.height) : null;
+        if (hit && hit.data) verifyScannedOrTyped(hit.data);
+        else toast('No QR code found in that image', 'warn');
+      } finally { URL.revokeObjectURL(url); }
+    };
+    img.src = url;
+  };
+
+  window._openQrScanner = async (expectedVid = null) => {
+    window._stopQrScanner();
+    QR_EXPECTED_VID = expectedVid;
+    QR_BUSY = false;
+    openModal(expectedVid ? `Verify Voucher · ${expectedVid}` : 'Scan Voucher QR Code', `
+      <div class="space-y-3 text-sm">
+        <video id="qrVideo" autoplay playsinline muted class="w-full rounded-lg border border-slate-200 bg-slate-900" style="max-height:280px;object-fit:cover;"></video>
+        <canvas id="qrCanvas" class="hidden"></canvas>
+        <div id="qrStatus" class="text-xs text-slate-600">Starting camera… Hold the QR code in front of your camera.</div>
+        <div><label class="cursor-pointer text-xs font-semibold text-brand hover:underline">Or upload a QR image <input type="file" accept="image/*" class="hidden" onchange="window._scanQrFile(this.files[0])"></label></div>
+        <div class="border-t border-slate-200 pt-3">
+          <label class="${labelCls}" for="qrManualCode">Or enter Voucher ID / QR code</label>
+          <div class="flex gap-2">
+            <input id="qrManualCode" placeholder="${expectedVid ? `Enter ${expectedVid} or QR (TBS:…)` : 'Enter Voucher ID or QR (TBS:…)'}" class="${inputCls}">
+            <button onclick="window._verifyScannerInput()" class="${btnPrimary} shrink-0">Verify</button>
+          </div>
+        </div>
+      </div>`, {
+      footer: `<button onclick="window._stopQrScanner(); closeModal()" class="${btnGhost}">Cancel</button>`
+    });
+    const manualInp = document.getElementById('qrManualCode');
+    if (manualInp) manualInp.onkeydown = e => { if (e.key === 'Enter') window._verifyScannerInput(); };
+    const video = document.getElementById('qrVideo');
+    const canvas = document.getElementById('qrCanvas');
+    const statusEl = document.getElementById('qrStatus');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      if (statusEl) statusEl.textContent = 'Camera is not available in this browser. You can upload a QR image or enter the Voucher ID below.';
+      return;
+    }
+    try {
+      try {
+        QR_STREAM = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } } });
+      } catch (_) {
+        QR_STREAM = await navigator.mediaDevices.getUserMedia({ video: true });
+      }
+      if (!document.getElementById('qrVideo')) { window._stopQrScanner(); return; }
+      video.srcObject = QR_STREAM;
+      await video.play();
+      if (statusEl) statusEl.textContent = 'Camera active — hold the QR code steady in front of the camera.';
+      const detector = ('BarcodeDetector' in window) ? new window.BarcodeDetector({ formats: ['qr_code'] }) : null;
+      QR_TIMER = setInterval(async () => {
+        if (!document.getElementById('qrVideo')) { window._stopQrScanner(); return; }
+        if (video.readyState < 2 || !video.videoWidth || QR_BUSY) return;
+        try {
+          if (detector) {
+            const codes = await detector.detect(video);
+            if (codes && codes.length && codes[0].rawValue) { verifyScannedOrTyped(codes[0].rawValue); return; }
+          }
+          if (typeof window.jsQR === 'function') {
+            canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const hit = window.jsQR(imgData.data, canvas.width, canvas.height, { inversionAttempts: 'dontInvert' });
+            if (hit && hit.data) { verifyScannedOrTyped(hit.data); }
+          }
+        } catch (_) {}
+      }, 200);
+    } catch (e) {
+      window._stopQrScanner();
+      if (statusEl) statusEl.textContent = `Camera unavailable (${e?.name || 'permission denied'}). Allow camera access in your browser, upload a QR image, or enter the Voucher ID below.`;
+    }
+  };
+
   window._openTestDone = (vid, directV) => {
     const v = directV || byVoucher(vid);
     if (!v) return;
@@ -277,6 +417,32 @@
   };
 
   let DRAFT = null;
+  let PREVIEW_URLS = [];
+  function clearPreviewUrls() {
+    PREVIEW_URLS.forEach(u => URL.revokeObjectURL(u));
+    PREVIEW_URLS = [];
+  }
+  function draftFilesPreviewHtml() {
+    if (!DRAFT?.files?.length) return '';
+    clearPreviewUrls();
+    const cards = DRAFT.files.map(f => {
+      const url = URL.createObjectURL(f);
+      PREVIEW_URLS.push(url);
+      const isImg = (f.type && f.type.startsWith('image/')) || /\.(png|jpe?g|webp|gif)$/i.test(f.name || '');
+      if (isImg) {
+        return `<div class="rounded-lg border border-slate-200 bg-white p-2">
+          <img src="${url}" alt="${esc(f.name)}" class="rounded object-contain" style="max-height:200px;max-width:260px;">
+          <div class="mt-1 text-xs text-slate-600">${esc(f.name)}</div>
+        </div>`;
+      }
+      return `<div class="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs">
+        <span class="font-semibold text-rose-700">PDF</span>
+        <span class="text-slate-700">${esc(f.name)}</span>
+        <a href="${url}" target="_blank" rel="noopener" class="font-semibold text-brand hover:underline">Preview</a>
+      </div>`;
+    }).join('');
+    return `<div class="mt-2 flex flex-wrap gap-3">${cards}</div>`;
+  }
 
   window._openDraft = (vid, directV) => {
     const v = directV || byVoucher(vid);
@@ -320,7 +486,7 @@
         ` : `
           <div><label class="${labelCls}" for="drFiles">Lab report PDF (optional)</label><input id="drFiles" type="file" accept="application/pdf" class="${inputCls}" onchange="window._pickFiles(this.files)"></div>
         `}
-        ${DRAFT.files.length ? `<div class="text-xs text-slate-600">Selected: ${DRAFT.files.map(f => esc(f.name)).join(', ')}</div>` : ''}
+        <div id="drFilesPreview">${DRAFT.files.length ? `<div class="text-xs font-semibold text-slate-700">Selected file(s):</div>${draftFilesPreviewHtml()}` : ''}</div>
         <div><label class="${labelCls}" for="drRem">Remarks (optional)</label><textarea id="drRem" rows="2" maxlength="250" class="${inputCls}">${esc(DRAFT.remarks)}</textarea></div>
       </div>`, {
       wide: true,
@@ -341,7 +507,11 @@
       if (r) r.checked = true;
     }
   };
-  window._pickFiles = fileList => { DRAFT.files = [...fileList]; };
+  window._pickFiles = fileList => {
+    DRAFT.files = [...fileList];
+    const box = document.getElementById('drFilesPreview');
+    if (box) box.innerHTML = DRAFT.files.length ? `<div class="text-xs font-semibold text-slate-700">Selected file(s):</div>${draftFilesPreviewHtml()}` : '';
+  };
 
   window._reviewDraft = () => {
     DRAFT.reportDate = document.getElementById('drDate')?.value || TODAY;
@@ -372,7 +542,7 @@
           <div><b>Result:</b> ${resultBadge(opt.label)}</div>
           ${DRAFT.readingMm ? `<div><b>Induration:</b> ${esc(DRAFT.readingMm)} mm</div>` : ''}
           ${combinedRemarks ? `<div><b>Remarks:</b> ${esc(combinedRemarks)}</div>` : ''}
-          ${DRAFT.files.length ? `<div><b>Attached file(s):</b> ${DRAFT.files.map(f => esc(f.name)).join(', ')}</div>` : ''}
+          ${DRAFT.files.length ? `<div><b>Attached file(s):</b>${draftFilesPreviewHtml()}</div>` : ''}
         </div>
         <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs font-semibold text-amber-900">
           <input id="chkSubmitDraft" type="checkbox" class="h-4 w-4 accent-[#1A47A0]" onchange="document.getElementById('btnFinalSubmit').disabled = !this.checked">

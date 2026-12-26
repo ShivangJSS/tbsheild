@@ -29,7 +29,7 @@ HEADERS = {
     b"x-frame-options": b"DENY",
     b"referrer-policy": b"no-referrer",
     b"cache-control": b"no-store",
-    b"permissions-policy": b"camera=(), microphone=(), geolocation=()",
+    b"permissions-policy": b"camera=(self), microphone=(), geolocation=()",
     b"cross-origin-resource-policy": b"same-site",
     # The API returns data, never pages: nothing may be loaded or framed from its responses.
     b"content-security-policy": b"default-src 'none'; frame-ancestors 'none'",
