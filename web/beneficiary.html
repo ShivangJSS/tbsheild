@@ -139,6 +139,10 @@
       const num = d.state === 'missed' ? (d.i + 1) : doseLabelNo[idx];
       const tipPrefix = d.state === 'missed' ? `Week ${d.i + 1}` : `Dose ${num} of ${r.doses}`;
       const c = past ? 'bg-white text-amber-800 ring-2 ring-inset ring-amber-400' : { taken: 'bg-emerald-700 text-white', missed: 'bg-rose-700 text-white', due: 'bg-amber-300 text-slate-900 ring-2 ring-amber-200', upcoming: 'bg-slate-100 text-slate-600' }[d.state];
+      const clickable = d.state === 'due' && t.status === 'On treatment' && canTptCare();
+      if (clickable) {
+        return `<button type="button" onclick="markDose(${d.n})" title="${tipPrefix} · ${tipDate} · click to record" class="flex h-9 flex-col items-center justify-center rounded-md text-[10px] font-semibold leading-tight cursor-pointer transition hover:scale-105 ${c}"><span>${num}</span><span>${fmtShort(shownDate).replace(' ', '')}</span></button>`;
+      }
       return `<div title="${tipPrefix} · ${tipDate} · ${past ? 'not confirmed – call' : d.state}" class="flex h-9 flex-col items-center justify-center rounded-md text-[10px] font-semibold leading-tight ${c}"><span>${num}</span><span>${fmtShort(shownDate).replace(' ', '')}</span></div>`;
     };
     const shown = r.step === 7 ? a.doses : a.doses.slice(0, Math.min(a.doses.length, Math.max(42, a.due + 14)));
@@ -554,36 +558,50 @@
   async function remindDose() {
     try { const r = await api('POST', `/tpt/${tptOf(B.id).id}/remind`); toast(`Reminder for dose ${r.dose_no} saved. ${waNote()}`); MSGS = null; loadDoses(true); } catch (e) { apiFailed(e); }
   }
-  async function markDose() {
+  async function markDose(preselectNo = null) {
     const all = tptOf(B.id).doses || [];
     let seq = 0;
     const labelMap = Object.fromEntries(all.map(d => [d.n, d.state === 'missed' ? d.n : ++seq]));
+    const isCatchup = idx => {
+      if (idx <= 0 || regimen(tptOf(B.id).regimen).step !== 7) return false;
+      const prev = all[idx - 1], cur = all[idx];
+      return prev.state === 'missed' && ((new Date(cur.date) - new Date(prev.date)) / 86400000) === 1;
+    };
+    const catchupSet = new Set(all.filter((_, idx) => isCatchup(idx)).map(d => d.n));
     const due = all.filter(d => d.state === 'due');
     if (!due.length) { toast('No dose is waiting to be recorded', 'warn'); return; }
     openModal('Record a dose (phone call)', `<div class="grid gap-3">
-      <div><label class="${labelCls}" for="dNo">Dose</label><select id="dNo" class="${inputCls}" onchange="syncDoseDate()">${due.map(d => `<option value="${d.n}" data-due="${d.date}" data-label="${labelMap[d.n]}">Dose ${labelMap[d.n]} · ${fmt(d.date)}${d.date === TODAY ? ' (today)' : ''}</option>`).join('')}</select></div>
+      <div><label class="${labelCls}" for="dNo">Dose</label><select id="dNo" class="${inputCls}" onchange="syncDoseDate()">${due.map(d => {
+        const cu = catchupSet.has(d.n);
+        const end = cu ? addDays(d.date, 6) : '';
+        const maxD = cu ? (end < TODAY ? end : TODAY) : TODAY;
+        return `<option value="${d.n}" ${d.n === preselectNo ? 'selected' : ''} data-due="${d.date}" data-max="${maxD}" data-label="${labelMap[d.n]}">Dose ${labelMap[d.n]} · ${cu ? `${fmt(d.date)} – ${fmt(end)} (catch-up)` : `${fmt(d.date)}${d.date === TODAY ? ' (today)' : ''}`}</option>`;
+      }).join('')}</select></div>
       <div><label class="${labelCls}" for="dStatus">What did the person say?</label><select id="dStatus" class="${inputCls}" onchange="document.getElementById('dTakenBox').classList.toggle('hidden', this.value !== 'Taken'); document.getElementById('dWhyBox').classList.toggle('hidden', this.value !== 'Missed')"><option value="">Choose…</option><option value="Taken">Taken</option><option value="Missed">Not taken</option></select></div>
-      <div id="dTakenBox" class="hidden"><label class="${labelCls}" for="dTakenOn">Date dose was taken</label><input id="dTakenOn" type="date" max="${TODAY}" value="${TODAY}" class="${inputCls}"><p class="mt-1 text-xs text-slate-500">Pick the actual day the patient took this dose (between the due date and today).</p></div>
+      <div id="dTakenBox" class="hidden"><label class="${labelCls}" for="dTakenOn">Date dose was taken</label><input id="dTakenOn" type="date" max="${TODAY}" value="${TODAY}" class="${inputCls}"><p id="dTakenHint" class="mt-1 text-xs text-slate-500">Pick the actual day the patient took this dose (between the due date and today).</p></div>
       <div id="dWhyBox" class="hidden"><label class="${labelCls}" for="dWhy">Reason</label><input id="dWhy" maxlength="120" class="${inputCls}"></div></div>`,
       { footer: `<button onclick="closeModal()" class="${btnGhost}">Back</button><button onclick="saveDose()" class="${btnPrimary}">Save</button>` });
     syncDoseDate();
   }
   function syncDoseDate() {
-    const sel = document.getElementById('dNo'), dt = document.getElementById('dTakenOn');
+    const sel = document.getElementById('dNo'), dt = document.getElementById('dTakenOn'), hint = document.getElementById('dTakenHint');
     if (!sel || !dt) return;
-    const due = sel.options[sel.selectedIndex]?.dataset?.due || '';
+    const opt = sel.options[sel.selectedIndex]?.dataset || {};
+    const due = opt.due || '', maxD = opt.max || TODAY;
     dt.min = due;
-    dt.max = TODAY;
-    if (!dt.value || (due && dt.value < due) || dt.value > TODAY) dt.value = TODAY;
+    dt.max = maxD;
+    if (!dt.value || (due && dt.value < due) || dt.value > maxD) dt.value = maxD;
+    if (hint) hint.textContent = due ? `Pick the actual day the patient took this dose (${fmt(due)} to ${fmt(maxD)}).` : 'Pick the actual day the patient took this dose.';
   }
   async function saveDose() {
     const v = id => document.getElementById(id).value.trim();
     const no = v('dNo'), st = v('dStatus'), takenOn = v('dTakenOn');
     if (!st) { toast('Choose taken or not taken', 'warn'); document.getElementById('dStatus').focus(); return; }
     if (st === 'Taken') {
-      const due = document.getElementById('dNo').options[document.getElementById('dNo').selectedIndex]?.dataset?.due || '';
-      if (!takenOn || (due && takenOn < due) || takenOn > TODAY) {
-        toast('Choose a valid date between the dose due date and today', 'warn');
+      const opt = document.getElementById('dNo').options[document.getElementById('dNo').selectedIndex]?.dataset || {};
+      const due = opt.due || '', maxD = opt.max || TODAY;
+      if (!takenOn || (due && takenOn < due) || takenOn > maxD) {
+        toast(`Choose a valid date between ${fmt(due)} and ${fmt(maxD)}`, 'warn');
         document.getElementById('dTakenOn').focus();
         return;
       }

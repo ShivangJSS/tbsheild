@@ -101,6 +101,11 @@ def pmtpt_guidance(course: m.TptCourse, reg: m.Regimen, doses: list[m.DoseLog]) 
     return {"level": "danger", "text": f"3HP (>3 missed doses: {missed} missed): consider restarting the full course, or offering daily 6H if adherence is difficult."}
 
 
+def is_3hp_catchup(doses: list[m.DoseLog], idx: int) -> bool:
+    """True when doses[idx] is the catch-up box placed immediately after a missed 3HP dose (1 day after its due_date)."""
+    return idx > 0 and doses[idx - 1].status == "Missed" and (doses[idx].due_date - doses[idx - 1].due_date).days == 1
+
+
 def apply_pmtpt_rules(db: Session, course: m.TptCourse, reg: m.Regimen, changed_dose: m.DoseLog | None = None) -> None:
     """Applies PMTPT 2021 missed-dose rescheduling and escalation tasks when a dose is recorded or missed."""
     if course.status != "On treatment":
@@ -154,9 +159,11 @@ def apply_pmtpt_rules(db: Session, course: m.TptCourse, reg: m.Regimen, changed_
                            "coordinator": coord_name, "facility": fac.name if fac else "your clinic"})
     elif reg.dose_interval_days == 7:
         max_end = course.start_date + timedelta(days=112)
-        # If a late dose is taken >2 days after its due date, shift subsequent pending doses 7 days apart from taken_date (max 16 weeks)
+        # If a late dose is taken >2 days after its original scheduled due date, shift subsequent pending doses 7 days apart from taken_date (max 16 weeks)
         taken_date = (changed_dose.taken_on or today) if changed_dose else today
-        if changed_dose and changed_dose.status == "Taken" and (taken_date - changed_dose.due_date).days > 2:
+        changed_idx = next((i for i, d in enumerate(doses) if changed_dose and d.dose_id == changed_dose.dose_id), -1)
+        ref_due = doses[changed_idx - 1].due_date if (changed_idx >= 0 and is_3hp_catchup(doses, changed_idx)) else (changed_dose.due_date if changed_dose else today)
+        if changed_dose and changed_dose.status == "Taken" and (taken_date - ref_due).days > 2:
             later_pending = [d for d in doses if d.status == "Pending" and d.dose_no > changed_dose.dose_no]
             min_next = taken_date + timedelta(days=7) #changed 4->7
             shifted = False
@@ -171,20 +178,33 @@ def apply_pmtpt_rules(db: Session, course: m.TptCourse, reg: m.Regimen, changed_
         if 0 < missed <= 3:
             pending = sum(d.status == "Pending" for d in doses)
             need_extra = min(missed, max(0, reg.total_doses - (taken + pending)))
-            next_no = doses[-1].dose_no + 1
-            next_date = doses[-1].due_date + timedelta(days=7)
-            added = 0
-            for _ in range(need_extra):
-                if next_date > max_end:
-                    break
-                db.add(m.DoseLog(course_id=course.course_id, dose_no=next_no, due_date=next_date))
-                next_no += 1
-                next_date += timedelta(days=7)
-                added += 1
-            if added > 0 and changed_dose and changed_dose.status == "Missed":
-                next_due = next((d.due_date for d in doses if d.status == "Pending" and d.due_date >= today), next_date - timedelta(days=7))
-                _msg_once("tpt_schedule_updated", f"tpt_sched:{course.course_id}:{changed_dose.dose_id}",
-                          {"name": ben.name, "regimen": reg.regimen_id, "next_date": f"{next_due:%d %b %Y}"})
+            if need_extra > 0 and changed_dose and changed_dose.status == "Missed" and changed_idx >= 0:
+                catchup_date = changed_dose.due_date + timedelta(days=1)
+                has_gap = changed_idx + 1 < len(doses) and (doses[changed_idx + 1].due_date - changed_dose.due_date).days > 1
+                if has_gap and not is_3hp_catchup(doses, changed_idx) and catchup_date <= max_end:
+                    for d in doses[changed_idx + 1:]:
+                        d.dose_no += 1000
+                    db.flush()
+                    for d in doses[changed_idx + 1:]:
+                        d.dose_no -= 999
+                    db.flush()
+                    db.add(m.DoseLog(course_id=course.course_id, dose_no=changed_dose.dose_no + 1, due_date=catchup_date))
+                    need_extra -= 1
+            if need_extra > 0:
+                next_no = max(d.dose_no for d in doses) + 1
+                next_date = doses[-1].due_date + timedelta(days=7)
+                added = 0
+                for _ in range(need_extra):
+                    if next_date > max_end:
+                        break
+                    db.add(m.DoseLog(course_id=course.course_id, dose_no=next_no, due_date=next_date))
+                    next_no += 1
+                    next_date += timedelta(days=7)
+                    added += 1
+                if added > 0 and changed_dose and changed_dose.status == "Missed":
+                    next_due = next((d.due_date for d in doses if d.status == "Pending" and d.due_date >= today), next_date - timedelta(days=7))
+                    _msg_once("tpt_schedule_updated", f"tpt_sched:{course.course_id}:{changed_dose.dose_id}",
+                              {"name": ben.name, "regimen": reg.regimen_id, "next_date": f"{next_due:%d %b %Y}"})
         if missed > 3 and ben:
             _task_once("TPT restart review", f"{ben.name}: missed >3 doses on 3HP – consider restarting course or switching to daily 6H")
             _msg_once("tpt_missed_review", f"tpt_review:{course.course_id}",
@@ -364,8 +384,12 @@ def set_dose(course_id: int, body: DoseIn, caller: Caller = Depends(mis_user), d
     d = db.scalar(select(m.DoseLog).where(m.DoseLog.course_id == course_id, m.DoseLog.dose_no == body.dose_no))
     if not d: raise Problem(404, "This course has no such dose.", "not_found")
     if d.due_date > local_today() and body.status != "Pending": raise Problem(409, "This dose is not due yet.", "dose_not_due")
-    if body.status == "Taken" and body.taken_on is not None and (body.taken_on < d.due_date or body.taken_on > local_today()):
-        raise Problem(422, "The date taken must be between the dose due date and today.", "invalid_taken_on")
+    reg = db.get(m.Regimen, c.regimen_id)
+    course_doses = db.scalars(select(m.DoseLog).where(m.DoseLog.course_id == course_id).order_by(m.DoseLog.dose_no)).all()
+    d_idx = next((i for i, x in enumerate(course_doses) if x.dose_id == d.dose_id), -1)
+    max_taken = min(local_today(), d.due_date + timedelta(days=6)) if (reg and reg.dose_interval_days == 7 and d_idx >= 0 and is_3hp_catchup(course_doses, d_idx)) else local_today()
+    if body.status == "Taken" and body.taken_on is not None and (body.taken_on < d.due_date or body.taken_on > max_taken):
+        raise Problem(422, f"The date taken must be between {d.due_date:%d %b %Y} and {max_taken:%d %b %Y}.", "invalid_taken_on")
     record_dose(db, c, d, body.status, body.reported_via, body.reason_not_taken,
                 body.side_effect if "side_effect" in body.model_fields_set else d.side_effect,
                 taken_on=body.taken_on)      # one reported on WhatsApp is kept unless staff change it

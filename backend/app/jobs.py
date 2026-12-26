@@ -45,6 +45,10 @@ def send_dose_reminders(db: Session, now: datetime | None = None) -> int:
                       .where(m.TptCourse.status == "On treatment", m.DoseLog.status == "Pending", m.DoseLog.due_date == here.date(), ~m.Beneficiary.is_deleted)).all()
     for dose, course, ben, reg in rows:
         if here.time() < reminder_time(db, course): continue
+        if reg.dose_interval_days == 7:
+            prev_d = db.scalar(select(m.DoseLog).where(m.DoseLog.course_id == course.course_id, m.DoseLog.dose_no == dose.dose_no - 1))
+            if prev_d and prev_d.status == "Missed" and (dose.due_date - prev_d.due_date).days == 1:
+                continue
         from .routers.tpt import actual_dose_no
         shown_no = actual_dose_no(db, dose)
         n += _once(db, f"dose_reminder:{dose.dose_id}", lambda key: queue_message(db, "dose_reminder", ben, {"name": ben.name, "dose_no": shown_no, "total": reg.total_doses}, "dose",  # noqa: B023
