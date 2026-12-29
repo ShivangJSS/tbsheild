@@ -70,26 +70,32 @@
 </div>
 <script src="assets/brand.js?v=1"></script>
 <script src="assets/api.js?v=1"></script>
-<script src="assets/app.js?v=3"></script>
+<script src="assets/app.js?v=4"></script>
 <script type="text/plain" id="page-code">
   const fState = document.getElementById('fState'), fDistrict = document.getElementById('fDistrict'), fFacility = document.getElementById('fFacility');
   const charts = {};
 
   function fillFilters() {
-    const states = ROLE.scope ? DATA.states.filter(s => s.id === ROLE.scope) : DATA.states;
-    fState.innerHTML = options(states, ROLE.scope || '', ROLE.scope ? null : 'All states');
-    fState.disabled = !!ROLE.scope;
-    if (ROLE.scope) fState.classList.add('bg-slate-100');
+    const states = ROLE.scope ? DATA.states.filter(s => s.id === ROLE.scope) : (isAdmin() ? DATA.states : []);
+    fState.innerHTML = options(states, ROLE.scope || '', isAdmin() ? 'All states' : null);
+    fState.disabled = !isAdmin();
+    fState.classList.toggle('bg-slate-100', !isAdmin());
     fillDistricts();
   }
   function fillDistricts() {
+    const lockDist = (isDistrict() || isProgram()) && !!ROLE.scopeDistrict;
     const ds = scopedDistricts().filter(d => !fState.value || d.state === fState.value);
-    fDistrict.innerHTML = options(ds, '', 'All districts');
+    fDistrict.innerHTML = options(ds, lockDist ? ROLE.scopeDistrict : '', lockDist ? null : 'All districts');
+    fDistrict.disabled = lockDist;
+    fDistrict.classList.toggle('bg-slate-100', lockDist);
     fillFacilities();
   }
   function fillFacilities() {
-    const fs = scopedFacilities().filter(f => (!fDistrict.value || f.district === fDistrict.value) && (!fState.value || district(f.district).state === fState.value));
-    fFacility.innerHTML = options(fs.map(f => ({ id: f.id, name: `${f.name} (${f.type})` })), '', 'All facilities');
+    const lockFac = isProgram() && !!ROLE.facility;
+    const fs = scopedFacilities().filter(f => (!fDistrict.value || f.district === fDistrict.value) && (!fState.value || district(f.district)?.state === fState.value));
+    fFacility.innerHTML = options(fs.map(f => ({ id: f.id, name: `${f.name} (${f.type})` })), lockFac ? ROLE.facility : '', lockFac ? null : 'All facilities');
+    fFacility.disabled = lockFac;
+    fFacility.classList.toggle('bg-slate-100', lockFac);
   }
   fState.onchange = () => { fillDistricts(); render(); };
   fDistrict.onchange = () => { fillFacilities(); render(); };

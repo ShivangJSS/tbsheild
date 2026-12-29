@@ -56,13 +56,21 @@ def data(parts: str = Query("", description="Comma-separated: " + ", ".join(sort
     doc_name = {d.doctor_id: d.name for d in doctors}
     first_doc = {}
     for d in doctors: first_doc.setdefault(d.facility_id, d.name)
-    if state:       # a state user gets the master lists of their own state only
+    if state:       # non-super users get the master lists of their own state/district/facility only
         mine = {d.district_id for d in districts if d.state_id == state}
+        if dist:
+            mine = {d_id for d_id in mine if d_id == dist}
         districts = [d for d in districts if d.district_id in mine]
-        facilities = [f for f in facilities if f.district_id in mine]
+        if scope is not None:
+            scope_set = set(scope)
+            facilities = [f for f in facilities if f.facility_id in scope_set]
+        else:
+            facilities = [f for f in facilities if f.district_id in mine]
         labs = [x for x in labs if x.district_id in mine]
         fac_ids = {f.facility_id for f in facilities}
         doctors = [d for d in doctors if d.facility_id in fac_ids]
+    elif not caller.is_super:
+        districts, facilities, labs, doctors = [], [], [], []
     u = caller.user
     role_key = {SUPER: "superadmin", STATE: "state", DISTRICT: "district", PROGRAM: "program"}.get(caller.role, "program")
     scope_label = next((s.name for s in all_states if s.state_id == state), "All states")

@@ -20,7 +20,7 @@
 </div>
 <script src="assets/brand.js?v=1"></script>
 <script src="assets/api.js?v=1"></script>
-<script src="assets/app.js?v=3"></script>
+<script src="assets/app.js?v=4"></script>
 <script src="assets/vendor/jsQR.js"></script>
 <script>
 (function () {
@@ -81,6 +81,7 @@
             <input id="vLookup" placeholder="Enter Voucher ID or QR (TBS:…)" class="w-64 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400">
             <button onclick="window._labVerify()" class="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-brand hover:bg-slate-100">Verify Voucher</button>
             <button onclick="window._openQrScanner()" class="rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-amber-300">Scan QR</button>
+            <button onclick="window._labExport()" class="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-400">Export Report</button>
           </div>
         </div>
         <div class="mt-4 flex flex-wrap gap-2">
@@ -190,6 +191,7 @@
   }
 
   window._labTab = t => { ACTIVE_TAB = t; renderLab(); };
+  window._labExport = () => openLabExportModal({ labId: SYNC?.lab?.lab_id, labName: SYNC?.lab?.name });
   window._histSearch = q => { SEARCH_Q = q; renderLab(); };
 
   window._toggleTest = async (testId, on) => {

@@ -165,17 +165,26 @@ def district_id_in_scope(db: Session, caller: Caller) -> str | None:
 
 
 def facility_ids_in_scope(db: Session, caller: Caller) -> list[str] | None:
-    """None = every facility. Otherwise the facilities in the caller's state, district, or facility."""
+    """None = every facility (Super Admin only). Otherwise the facilities in the caller's facility, district, or state."""
     if caller.is_super:
         return None
-    if caller.is_program and caller.user.facility_id:
-        return [caller.user.facility_id]
-    if caller.is_district and caller.user.scope_district_id:
-        return list(db.scalars(select(m.Facility.facility_id).where(m.Facility.district_id == caller.user.scope_district_id)))
-    state = caller.user.scope_state_id
-    if not state:
-        return None
-    return list(db.scalars(select(m.Facility.facility_id).join(m.District, m.District.district_id == m.Facility.district_id).where(m.District.state_id == state)))
+    if caller.is_program:
+        if caller.user.facility_id:
+            return [caller.user.facility_id]
+        if caller.user.scope_district_id:
+            return list(db.scalars(select(m.Facility.facility_id).where(m.Facility.district_id == caller.user.scope_district_id)))
+        if caller.user.scope_state_id:
+            return list(db.scalars(select(m.Facility.facility_id).join(m.District, m.District.district_id == m.Facility.district_id).where(m.District.state_id == caller.user.scope_state_id)))
+        return []
+    if caller.is_district:
+        if caller.user.scope_district_id:
+            return list(db.scalars(select(m.Facility.facility_id).where(m.Facility.district_id == caller.user.scope_district_id)))
+        return []
+    if caller.is_state:
+        if caller.user.scope_state_id:
+            return list(db.scalars(select(m.Facility.facility_id).join(m.District, m.District.district_id == m.Facility.district_id).where(m.District.state_id == caller.user.scope_state_id)))
+        return []
+    return []
 
 
 def check_facility(db: Session, caller: Caller, facility_id: str) -> None:

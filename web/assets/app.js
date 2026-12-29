@@ -43,16 +43,26 @@ const runningTpt = bid => DATA.tpt.find(t => t.ben === bid && t.status === 'On t
 const consultsOf = bid => DATA.consults.filter(c => c.ben === bid);
 const inScope = fid => {
   if (!ROLE || isAdmin()) return true;
-  if (isProgram() && ROLE.facility) return fid === ROLE.facility;
-  if (isDistrict() && ROLE.scopeDistrict) return facility(fid).district === ROLE.scopeDistrict;
-  return !ROLE.scope || stateOfFacility(fid) === ROLE.scope;
+  if (isProgram()) {
+    if (ROLE.facility) return fid === ROLE.facility;
+    if (ROLE.scopeDistrict) return facility(fid)?.district === ROLE.scopeDistrict;
+    if (ROLE.scope) return stateOfFacility(fid) === ROLE.scope;
+    return false;
+  }
+  if (isDistrict()) return ROLE.scopeDistrict ? facility(fid)?.district === ROLE.scopeDistrict : false;
+  if (isState()) return ROLE.scope ? stateOfFacility(fid) === ROLE.scope : false;
+  return false;
 };
 const scopedBens = () => DATA.beneficiaries.filter(b => inScope(b.facility));
 const scopedVouchers = () => DATA.vouchers.filter(v => ben(v.ben) && inScope(ben(v.ben).facility));
 const scopedTpt = () => DATA.tpt.filter(t => ben(t.ben) && inScope(ben(t.ben).facility));
 const scopedFacilities = () => DATA.facilities.filter(f => inScope(f.id) && f.active !== false);      // switched-off facilities are not offered
-const scopedDistricts = () => DATA.districts.filter(d => !ROLE || !ROLE.scope || d.state === ROLE.scope);
-const scopedLabs = () => DATA.labs.filter(l => !ROLE || !ROLE.scope || district(l.district).state === ROLE.scope);
+const scopedDistricts = () => DATA.districts.filter(d => {
+  if (!ROLE || isAdmin()) return true;
+  if ((isDistrict() || isProgram()) && ROLE.scopeDistrict) return d.id === ROLE.scopeDistrict;
+  return ROLE.scope ? d.state === ROLE.scope : false;
+});
+const scopedLabs = () => DATA.labs.filter(l => !ROLE || isAdmin() || (ROLE.scope && district(l.district)?.state === ROLE.scope));
 
 // ---------- labs: each voucher is for one named lab (24 Nov 2026) ----------
 // A lab is registered for some tests (lab.tests) and can switch any of them off for now in the Lab app (DATA.labOff).
@@ -657,14 +667,14 @@ const btnAccent = 'inline-flex items-center justify-center gap-1.5 rounded-lg bg
 const btnGhost = 'inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50';
 const options = (list, sel, all) => (all ? `<option value="">${all}</option>` : '') + list.map(o => `<option value="${esc(o.id)}" ${o.id === sel ? 'selected' : ''}>${esc(o.name)}</option>`).join('');
 
-function openLabExportModal() {
-  if (!ROLE || isLab()) { toast('Lab report export is available only for MIS users.', 'warn'); return; }
+function openLabExportModal(opts = {}) {
+  if (!ROLE) { toast('Please sign in to export lab reports.', 'warn'); return; }
   const setDays = days => {
     const f = document.getElementById('lrFrom'), t = document.getElementById('lrTo');
     if (t) t.value = TODAY;
     if (f) f.value = addDays(TODAY, -days);
   };
-  let exportLabs = scopedLabs();
+  let exportLabs = isLab() ? [] : scopedLabs();
   if (isDistrict() && ROLE.scopeDistrict) {
     exportLabs = exportLabs.filter(l => l.district === ROLE.scopeDistrict);
   } else if (isProgram()) {
@@ -672,6 +682,8 @@ function openLabExportModal() {
     const referred = new Set(scopedVouchers().map(v => v.lab));
     exportLabs = exportLabs.filter(l => (facDist && l.district === facDist) || referred.has(l.id));
   }
+  const fixedLabId = isLab() ? (opts.labId || ROLE.labId || '') : '';
+  const fixedLabName = isLab() ? (opts.labName || lab(fixedLabId)?.name || fixedLabId || 'My Lab') : '';
   openModal('Export Lab Report', `
     <div class="space-y-3 text-sm">
       <p class="text-xs text-slate-600">Downloads per-lab &amp; per-test metadata plus a <b>Beneficiary Details</b> sheet listing every beneficiary who visited and had a test done in the selected period. Maximum range: <b>1 year (365 days)</b>.</p>
@@ -686,7 +698,9 @@ function openLabExportModal() {
         <div><label class="${labelCls}" for="lrTo">To date *</label><input id="lrTo" type="date" value="${TODAY}" max="${TODAY}" class="${inputCls}"></div>
       </div>
       <div class="grid gap-3 sm:grid-cols-2">
-        <div><label class="${labelCls}" for="lrLab">Lab</label><select id="lrLab" class="${inputCls}">${options(exportLabs, '', 'All labs')}</select></div>
+        <div><label class="${labelCls}" for="lrLab">Lab</label>${isLab()
+          ? `<input id="lrLabName" type="text" value="${esc(fixedLabName)}" disabled class="${inputCls} bg-slate-100 text-slate-600"><input id="lrLab" type="hidden" value="${esc(fixedLabId)}">`
+          : `<select id="lrLab" class="${inputCls}">${options(exportLabs, '', 'All labs')}</select>`}</div>
         <div><label class="${labelCls}" for="lrFormat">Format</label><select id="lrFormat" class="${inputCls}"><option value="xlsx" selected>Excel (.xlsx) — Summary + Beneficiary Details</option><option value="csv">CSV — Lab Summary only</option></select></div>
       </div>
     </div>`, {

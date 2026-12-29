@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from .. import jobs
 from .. import models as m
 from ..db import get_db
-from ..deps import DISTRICT, PROGRAM, STATE, SUPER, Caller, district_id_in_scope, facility_ids_in_scope, mis_user, super_admin
+from ..deps import DISTRICT, LAB, PROGRAM, STATE, SUPER, Caller, district_id_in_scope, facility_ids_in_scope, mis_user, signed_in, super_admin
 from ..errors import Problem, friendly, mobile_problem
 from ..security import local_today, utcnow
 from ..services.common import audit, csv_response, get_setting, next_id
@@ -211,13 +211,13 @@ def export(state: str | None = None, district: str | None = None, facility: str 
     return csv_response("dashboard.csv", ["Section", "Measure", "Value"], rows)
 
 
-@router.get("/labs/export", summary="Per-lab metadata & beneficiary visit details report as CSV or XLSX (scoped by MIS role)")
+@router.get("/labs/export", summary="Per-lab metadata & beneficiary visit details report as CSV or XLSX (scoped by role)")
 def export_labs_report(date_from: date | None = Query(None, alias="from"), date_to: date | None = Query(None, alias="to"),
                        state: str | None = None, district: str | None = None, lab_id: str | None = None,
                        format: str = Query("csv"),
-                       caller: Caller = Depends(mis_user), db: Session = Depends(get_db)):
-    if caller.role not in (SUPER, STATE, DISTRICT, PROGRAM):
-        raise Problem(403, "Only MIS users can export lab reports.", "forbidden")
+                       caller: Caller = Depends(signed_in), db: Session = Depends(get_db)):
+    if caller.audience != "web" or caller.role not in (SUPER, STATE, DISTRICT, PROGRAM, LAB):
+        raise Problem(403, "Only Web MIS users can export lab reports.", "forbidden")
     fmt = (format or "csv").strip().lower()
     if fmt not in ("csv", "xlsx"):
         raise Problem(422, "Format must be csv or xlsx.", "invalid_input")
@@ -228,12 +228,20 @@ def export_labs_report(date_from: date | None = Query(None, alias="from"), date_
         raise Problem(422, "The From date is after the To date.", "invalid_input")
     if (d_to - d_from).days > 365:
         raise Problem(422, "The date range cannot exceed 1 year (365 days).", "invalid_input")
-    fac_scope = facility_ids_in_scope(db, caller)
-    if caller.role == STATE:
-        state = caller.user.scope_state_id
-    elif caller.role == DISTRICT:
-        district = district_id_in_scope(db, caller)
+    if caller.role == LAB:
+        if not caller.user.lab_id:
+            raise Problem(403, "Lab account has no assigned lab.", "forbidden")
+        fac_scope = None
         state = None
+        district = None
+        lab_id = caller.user.lab_id
+    else:
+        fac_scope = facility_ids_in_scope(db, caller)
+        if caller.role == STATE:
+            state = caller.user.scope_state_id
+        elif caller.role == DISTRICT:
+            district = district_id_in_scope(db, caller)
+            state = None
 
     states = {s.state_id: s.name for s in db.scalars(select(m.State))}
     dists = {d.district_id: d for d in db.scalars(select(m.District))}
