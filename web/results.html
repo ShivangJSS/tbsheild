@@ -20,6 +20,7 @@
         <div><label class="mb-1 block text-xs font-semibold text-slate-600">Status</label><select id="fSt" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"><option value="">All statuses</option><option>Pending</option><option>Complete</option><option>Edited</option></select></div>
         <div><label class="mb-1 block text-xs font-semibold text-slate-600">Lab</label><select id="fLab" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"></select></div>
         <div><label class="mb-1 block text-xs font-semibold text-slate-600">Facility</label><select id="fFac" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"></select></div>
+        <div id="labExpWrap" class="hidden items-end"><button type="button" onclick="openLabExportModal()" class="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-700">Export Lab Report</button></div>
       </div>
       <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="overflow-x-auto">
@@ -41,6 +42,7 @@
   fTest.innerHTML = options(DATA.tests.map(t => ({ id: t.id, name: t.short })), '', 'All tests');
   fLab.innerHTML = options(scopedLabs(), '', 'All labs');
   fFac.innerHTML = options(scopedFacilities(), '', 'All facilities');
+  if (ROLE && !isLab()) { const w = document.getElementById('labExpWrap'); if (w) { w.classList.remove('hidden'); w.classList.add('flex'); } }
   // Latest action first: a report just submitted or edited goes to the top.
   const last = v => (v.corrected && v.corrected.on) || v.resultDate || v.used || '';
   async function remindLab(resultId) {

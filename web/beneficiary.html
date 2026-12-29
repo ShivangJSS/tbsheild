@@ -130,22 +130,110 @@
           : `${tptResults().negative ? `<p class="mx-auto mt-3 max-w-md rounded-lg bg-amber-50 p-2.5 text-sm text-amber-800">The TB infection test (${esc(tptResults().tests)}) is <b>negative</b>. TPT can be started only on the doctor's clinical decision.</p>` : ''}<button onclick="startTpt()" class="${btnAccent} mt-4">Start TPT</button>`}</div>`);
     }
     const r = regimen(t.regimen), a = adherence(t);
+    const isCatchup = idx => r.step === 7 && idx > 0 && a.doses[idx - 1].state === 'missed' && Math.round((toDate(a.doses[idx].date) - toDate(a.doses[idx - 1].date)) / 86400000) === 1;
     let seqNo = 0;
-    const doseLabelNo = a.doses.map(d => d.state === 'missed' ? null : ++seqNo);
+    const doseLabelNo = a.doses.map((d, idx) => (isCatchup(idx) ? seqNo : ++seqNo));
     const cell = (d, idx) => {
+      const cu = isCatchup(idx);
       const past = d.state === 'due' && d.date < TODAY;
       const shownDate = d.state === 'taken' && d.takenOn ? d.takenOn : d.date;
-      const tipDate = d.state === 'taken' && d.takenOn && d.takenOn !== d.date ? `taken ${fmt(d.takenOn)} (due ${fmt(d.date)})` : fmt(d.date);
-      const num = d.state === 'missed' ? (d.i + 1) : doseLabelNo[idx];
-      const tipPrefix = d.state === 'missed' ? `Week ${d.i + 1}` : `Dose ${num} of ${r.doses}`;
+      const dateStr = (cu && d.state !== 'taken') ? '' : fmtShort(shownDate).replace(' ', '');
+      const tipDate = cu && d.state !== 'taken' ? `${fmt(d.date)} – ${fmt(addDays(d.date, 6))}` : (d.state === 'taken' && d.takenOn && d.takenOn !== d.date ? `taken ${fmt(d.takenOn)} (due ${fmt(d.date)})` : fmt(d.date));
+      const num = doseLabelNo[idx];
+      const tipPrefix = cu ? `Dose ${num} catch-up` : (d.state === 'missed' ? `Week ${num}` : `Dose ${num} of ${r.doses}`);
       const c = past ? 'bg-white text-amber-800 ring-2 ring-inset ring-amber-400' : { taken: 'bg-emerald-700 text-white', missed: 'bg-rose-700 text-white', due: 'bg-amber-300 text-slate-900 ring-2 ring-amber-200', upcoming: 'bg-slate-100 text-slate-600' }[d.state];
       const clickable = d.state === 'due' && t.status === 'On treatment' && canTptCare();
       if (clickable) {
-        return `<button type="button" onclick="markDose(${d.n})" title="${tipPrefix} · ${tipDate} · click to record" class="flex h-9 flex-col items-center justify-center rounded-md text-[10px] font-semibold leading-tight cursor-pointer transition hover:scale-105 ${c}"><span>${num}</span><span>${fmtShort(shownDate).replace(' ', '')}</span></button>`;
+        return `<button type="button" onclick="markDose(${d.n})" title="${tipPrefix} · ${tipDate} · click to record" class="flex h-9 flex-col items-center justify-center rounded-md text-[10px] font-semibold leading-tight cursor-pointer transition hover:scale-105 ${c}"><span>${num}</span>${dateStr ? `<span>${dateStr}</span>` : ''}</button>`;
       }
-      return `<div title="${tipPrefix} · ${tipDate} · ${past ? 'not confirmed – call' : d.state}" class="flex h-9 flex-col items-center justify-center rounded-md text-[10px] font-semibold leading-tight ${c}"><span>${num}</span><span>${fmtShort(shownDate).replace(' ', '')}</span></div>`;
+      return `<div title="${tipPrefix} · ${tipDate} · ${past ? 'not confirmed – call' : d.state}" class="flex h-9 flex-col items-center justify-center rounded-md text-[10px] font-semibold leading-tight ${c}"><span>${num}</span>${dateStr ? `<span>${dateStr}</span>` : ''}</div>`;
     };
     const shown = r.step === 7 ? a.doses : a.doses.slice(0, Math.min(a.doses.length, Math.max(42, a.due + 14)));
+
+    // Monthly Sun-Sat calendar grid
+    if (!window._tptCalMonth) window._tptCalMonth = (t.start && t.start.slice(0, 7) <= TODAY.slice(0, 7) && TODAY.slice(0, 7) <= a.doses[a.doses.length - 1].date.slice(0, 7)) ? TODAY.slice(0, 7) : a.doses[0].date.slice(0, 7);
+    window._tptCalMove = delta => {
+      const [cy, cm] = window._tptCalMonth.split('-').map(Number);
+      const d = new Date(cy, cm - 1 + delta, 1);
+      window._tptCalMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      redraw();
+    };
+    window._tptCalToday = () => { window._tptCalMonth = TODAY.slice(0, 7); redraw(); };
+
+    const byDate = {};
+    a.doses.forEach((d, idx) => {
+      const cu = isCatchup(idx), num = doseLabelNo[idx];
+      if (cu) {
+        const cuMissed = new Set((d.reason || '').startsWith('cu:') ? d.reason.slice(3).split(',').filter(Boolean) : []);
+        cuMissed.forEach(dt => (byDate[dt] = byDate[dt] || []).push({ d, cu: true, num, cuState: 'missed', dayIso: dt }));
+        if (d.state === 'taken' && d.takenOn) {
+          (byDate[d.takenOn] = byDate[d.takenOn] || []).push({ d, cu: true, num, cuState: 'taken', dayIso: d.takenOn });
+        } else if (d.state === 'due') {
+          for (let k = 0; k < 6; k++) {
+            const dt = addDays(d.date, k);
+            if (!cuMissed.has(dt)) (byDate[dt] = byDate[dt] || []).push({ d, cu: true, num, cuState: dt <= TODAY ? 'due' : 'upcoming', dayIso: dt });
+          }
+        }
+        return;
+      }
+      const key = (d.state === 'taken' && d.takenOn) ? d.takenOn : d.date;
+      (byDate[key] = byDate[key] || []).push({ d, cu: false, num, cuState: d.state, dayIso: key });
+    });
+    const [calY, calM] = window._tptCalMonth.split('-').map(Number);
+    const firstDow = new Date(calY, calM - 1, 1).getDay();
+    const daysInMon = new Date(calY, calM, 0).getDate();
+    const totalCells = Math.ceil((firstDow + daysInMon) / 7) * 7;
+    const calMonthLabel = `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][calM - 1]} ${calY}`;
+    const calCells = [];
+    for (let i = 0; i < totalCells; i++) {
+      const dayNum = i - firstDow + 1;
+      const inMon = dayNum >= 1 && dayNum <= daysInMon;
+      const dtObj = new Date(calY, calM - 1, dayNum);
+      const dtIso = iso(dtObj);
+      const isToday = dtIso === TODAY;
+      const evs = inMon ? (byDate[dtIso] || []) : [];
+      const evHtml = evs.map(({ d, cu, num, cuState, dayIso }) => {
+        const st = cuState || d.state;
+        const past = st === 'due' && dayIso < TODAY;
+        const styleMap = {
+          taken: 'background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;',
+          missed: 'background:#fff1f2;color:#9f1239;border:1px solid #fecdd3;',
+          duePast: 'background:#fffbeb;color:#92400e;border:1px solid #fcd34d;',
+          dueToday: 'background:#fde68a;color:#78350f;border:1px solid #f59e0b;',
+          upcoming: 'background:#f1f5f9;color:#475569;border:1px solid #e2e8f0;',
+        };
+        const dotColor = st === 'taken' ? '#059669' : st === 'missed' ? '#e11d48' : st === 'due' ? '#d97706' : '#94a3b8';
+        const pillStyle = st === 'taken' ? styleMap.taken : st === 'missed' ? styleMap.missed : past ? styleMap.duePast : st === 'due' ? styleMap.dueToday : styleMap.upcoming;
+        const lbl = cu ? (st === 'taken' ? `D${num} taken` : st === 'missed' ? `D${num} missed` : `D${num} catch-up`) : (st === 'taken' ? `D${num} taken` : st === 'missed' ? `D${num} missed` : `Dose ${num}`);
+        const clickable = st === 'due' && t.status === 'On treatment' && canTptCare();
+        if (clickable) {
+          return `<button type="button" onclick="markDose(${d.n}, ${cu ? `'${dayIso}'` : 'null'})" style="${pillStyle}" class="mt-1 flex w-full items-center gap-1.5 rounded-md px-1.5 py-0.5 text-left text-[10px] font-semibold transition hover:opacity-85"><span style="background:${dotColor};width:6px;height:6px;border-radius:9999px;flex-shrink:0;"></span><span class="truncate">${lbl}</span></button>`;
+        }
+        return `<div style="${pillStyle}" class="mt-1 flex items-center gap-1.5 rounded-md px-1.5 py-0.5 text-[10px] font-semibold"><span style="background:${dotColor};width:6px;height:6px;border-radius:9999px;flex-shrink:0;"></span><span class="truncate">${lbl}</span></div>`;
+      }).join('');
+      const cellStyle = `min-height:68px;${inMon ? (isToday ? 'background:#eff6ff;box-shadow:inset 0 0 0 1.5px #1A47A0;' : 'background:#ffffff;') : 'background:#f8fafc;'}`;
+      calCells.push(`<div style="${cellStyle}" class="border-b border-r border-slate-200 p-1.5">
+        <div class="flex items-center justify-between"><span class="text-[10px] font-bold ${isToday ? 'text-brand' : 'text-transparent'}">${isToday ? 'Today' : '.'}</span><span class="text-[11px] font-bold ${isToday ? 'text-brand' : inMon ? 'text-slate-700' : 'text-slate-400'}">${dtObj.getDate()}</span></div>
+        ${evHtml}
+      </div>`);
+    }
+    const monthlyCalHtml = `
+      <div class="mb-4 overflow-hidden rounded-xl border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-tifa-800 px-3.5 py-2.5 text-white">
+          <div class="text-sm font-bold">${calMonthLabel}</div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="window._tptCalMove(-1)" class="rounded-md border border-slate-400 bg-tifa-700 px-2.5 py-1 text-xs font-bold text-white hover:opacity-90" aria-label="Previous month">‹</button>
+            <button type="button" onclick="window._tptCalToday()" class="rounded-md bg-white px-2.5 py-1 text-xs font-semibold text-tifa-800 hover:bg-slate-100">Today</button>
+            <button type="button" onclick="window._tptCalMove(1)" class="rounded-md border border-slate-400 bg-tifa-700 px-2.5 py-1 text-xs font-bold text-white hover:opacity-90" aria-label="Next month">›</button>
+          </div>
+        </div>
+        <div class="grid border-b border-slate-200 bg-slate-100 text-center text-[11px] font-bold text-slate-600" style="grid-template-columns:repeat(7,minmax(0,1fr))">
+          ${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(w => `<div class="border-r border-slate-200 py-1.5 last:border-r-0">${w}</div>`).join('')}
+        </div>
+        <div class="grid" style="grid-template-columns:repeat(7,minmax(0,1fr))">${calCells.join('')}</div>
+      </div>
+      <div class="mb-2 border-t border-slate-100 pt-3 text-xs font-bold text-slate-600">Dose sequence</div>`;
+
     return `<div class="grid gap-4 xl:grid-cols-3">
       ${card(`<div class="space-y-3 p-5 text-sm">
         <div class="flex items-center justify-between"><h3 class="font-bold text-tifa-800">Treatment</h3>${badge(t.status)}</div>
@@ -161,6 +249,7 @@
       </div>`)}
       ${card(`<div class="p-5"><div class="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 class="text-sm font-bold text-tifa-800">Dose calendar</h3>
         <div class="flex gap-3 text-[11px] text-slate-500"><span class="flex items-center gap-1"><i class="h-2.5 w-2.5 rounded-sm bg-emerald-500"></i>Taken</span><span class="flex items-center gap-1"><i class="h-2.5 w-2.5 rounded-sm bg-rose-500"></i>Missed</span><span class="flex items-center gap-1"><i class="h-2.5 w-2.5 rounded-sm bg-amber-400"></i>Due today</span><span class="flex items-center gap-1"><i class="h-2.5 w-2.5 rounded-sm bg-white ring-2 ring-inset ring-amber-400"></i>Not confirmed – call</span><span class="flex items-center gap-1"><i class="h-2.5 w-2.5 rounded-sm bg-slate-200"></i>Upcoming</span></div></div>
+        ${monthlyCalHtml}
         <div class="grid grid-cols-6 gap-1.5 sm:grid-cols-10 lg:grid-cols-14" style="grid-template-columns:repeat(auto-fill,minmax(44px,1fr))">${shown.map(cell).join('')}</div>
         ${shown.length < a.doses.length ? `<p class="mt-2 text-xs text-slate-500">Showing first ${shown.length} of ${a.doses.length} doses.</p>` : ''}
       </div>`, 'xl:col-span-2')}
@@ -558,27 +647,28 @@
   async function remindDose() {
     try { const r = await api('POST', `/tpt/${tptOf(B.id).id}/remind`); toast(`Reminder for dose ${r.dose_no} saved. ${waNote()}`); MSGS = null; loadDoses(true); } catch (e) { apiFailed(e); }
   }
-  async function markDose(preselectNo = null) {
+  async function markDose(preselectNo = null, preselectDate = null) {
+    window._calPickDate = preselectDate || null;
     const all = tptOf(B.id).doses || [];
-    let seq = 0;
-    const labelMap = Object.fromEntries(all.map(d => [d.n, d.state === 'missed' ? d.n : ++seq]));
     const isCatchup = idx => {
       if (idx <= 0 || regimen(tptOf(B.id).regimen).step !== 7) return false;
       const prev = all[idx - 1], cur = all[idx];
-      return prev.state === 'missed' && ((new Date(cur.date) - new Date(prev.date)) / 86400000) === 1;
+      return prev.state === 'missed' && Math.round((toDate(cur.date) - toDate(prev.date)) / 86400000) === 1;
     };
+    let seq = 0;
+    const labelMap = Object.fromEntries(all.map((d, idx) => [d.n, isCatchup(idx) ? seq : ++seq]));
     const catchupSet = new Set(all.filter((_, idx) => isCatchup(idx)).map(d => d.n));
     const due = all.filter(d => d.state === 'due');
     if (!due.length) { toast('No dose is waiting to be recorded', 'warn'); return; }
-    openModal('Record a dose (phone call)', `<div class="grid gap-3">
+    openModal(preselectDate ? `Record dose · ${fmt(preselectDate)}` : 'Record a dose (phone call)', `<div class="grid gap-3">
       <div><label class="${labelCls}" for="dNo">Dose</label><select id="dNo" class="${inputCls}" onchange="syncDoseDate()">${due.map(d => {
         const cu = catchupSet.has(d.n);
-        const end = cu ? addDays(d.date, 6) : '';
+        const end = cu ? addDays(d.date, 5) : '';
         const maxD = cu ? (end < TODAY ? end : TODAY) : TODAY;
         return `<option value="${d.n}" ${d.n === preselectNo ? 'selected' : ''} data-due="${d.date}" data-max="${maxD}" data-label="${labelMap[d.n]}">Dose ${labelMap[d.n]} · ${cu ? `${fmt(d.date)} – ${fmt(end)} (catch-up)` : `${fmt(d.date)}${d.date === TODAY ? ' (today)' : ''}`}</option>`;
       }).join('')}</select></div>
-      <div><label class="${labelCls}" for="dStatus">What did the person say?</label><select id="dStatus" class="${inputCls}" onchange="document.getElementById('dTakenBox').classList.toggle('hidden', this.value !== 'Taken'); document.getElementById('dWhyBox').classList.toggle('hidden', this.value !== 'Missed')"><option value="">Choose…</option><option value="Taken">Taken</option><option value="Missed">Not taken</option></select></div>
-      <div id="dTakenBox" class="hidden"><label class="${labelCls}" for="dTakenOn">Date dose was taken</label><input id="dTakenOn" type="date" max="${TODAY}" value="${TODAY}" class="${inputCls}"><p id="dTakenHint" class="mt-1 text-xs text-slate-500">Pick the actual day the patient took this dose (between the due date and today).</p></div>
+      <div><label class="${labelCls}" for="dStatus">What did the person say?</label><select id="dStatus" class="${inputCls}" onchange="document.getElementById('dTakenBox').classList.toggle('hidden', this.value !== 'Taken'); document.getElementById('dWhyBox').classList.toggle('hidden', this.value !== 'Missed' || !!window._calPickDate)"><option value="">Choose…</option><option value="Taken">Taken</option><option value="Missed">Not taken</option></select></div>
+      <div id="dTakenBox" class="hidden"><label class="${labelCls}" for="dTakenOn">Date dose was taken</label><input id="dTakenOn" type="date" max="${TODAY}" value="${preselectDate || TODAY}" class="${inputCls}"><p id="dTakenHint" class="mt-1 text-xs text-slate-500">Pick the actual day the patient took this dose (between the due date and today).</p></div>
       <div id="dWhyBox" class="hidden"><label class="${labelCls}" for="dWhy">Reason</label><input id="dWhy" maxlength="120" class="${inputCls}"></div></div>`,
       { footer: `<button onclick="closeModal()" class="${btnGhost}">Back</button><button onclick="saveDose()" class="${btnPrimary}">Save</button>` });
     syncDoseDate();
@@ -590,7 +680,8 @@
     const due = opt.due || '', maxD = opt.max || TODAY;
     dt.min = due;
     dt.max = maxD;
-    if (!dt.value || (due && dt.value < due) || dt.value > maxD) dt.value = maxD;
+    if (window._calPickDate && window._calPickDate >= due && window._calPickDate <= maxD) dt.value = window._calPickDate;
+    else if (!dt.value || (due && dt.value < due) || dt.value > maxD) dt.value = maxD;
     if (hint) hint.textContent = due ? `Pick the actual day the patient took this dose (${fmt(due)} to ${fmt(maxD)}).` : 'Pick the actual day the patient took this dose.';
   }
   async function saveDose() {
@@ -611,8 +702,8 @@
     try {
       await api('POST', `/tpt/${tptOf(B.id).id}/doses`, {
         dose_no: Number(no), status: st, reported_via: 'Call',
-        taken_on: st === 'Taken' ? takenOn : null,
-        reason_not_taken: st === 'Missed' ? v('dWhy') || null : null
+        taken_on: st === 'Taken' ? takenOn : (window._calPickDate || null),
+        reason_not_taken: st === 'Missed' && !window._calPickDate ? v('dWhy') || null : null
       });
       closeModal(); toast(`Dose ${labelNo} saved`); await refresh();
     } catch (e) { apiFailed(e); }

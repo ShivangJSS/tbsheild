@@ -16,3 +16,4 @@ pytest==9.*
 segno==1.6.*
 reportlab==4.2.*
 pillow==13.0.*                 # decodes the lab's images for the report PDF (also needed by reportlab)
+openpyxl==3.1.*                # generates multi-sheet Excel (.xlsx) lab reports

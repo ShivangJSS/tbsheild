@@ -102,16 +102,18 @@ function doseSchedule(t) {
   return doses;
 }
 function adherence(t) {
-  const d = doseSchedule(t);
-  const due = d.filter(x => x.state !== 'upcoming' && x.state !== 'due').length;
+  const d = doseSchedule(t), weekly = regimen(t.regimen).step === 7;
+  const isCatchup = idx => weekly && idx > 0 && d[idx - 1].state === 'missed' && Math.round((toDate(d[idx].date) - toDate(d[idx - 1].date)) / 86400000) === 1;
+  const due = d.filter((x, idx) => x.state !== 'upcoming' && x.state !== 'due' && !(isCatchup(idx) && x.state === 'missed')).length;
   const taken = d.filter(x => x.state === 'taken').length;
-  const missed = d.filter(x => x.state === 'missed').length;
+  const missed = d.filter((x, idx) => x.state === 'missed' && !isCatchup(idx)).length;
   const pct = due ? Math.round((taken / due) * 100) : null;         // nothing confirmed yet: not 100%, but not known
   const open = d.filter(x => x.state === 'due' && x.date < TODAY).length;      // past doses with no answer: call and record
   // consecutive missed at the end
   let streak = 0;
   for (let k = d.length - 1; k >= 0; k--) {
     if (d[k].state === 'upcoming' || d[k].state === 'due') continue;
+    if (isCatchup(k) && d[k].state === 'missed') continue;
     if (d[k].state === 'missed') streak++; else break;
   }
   const last = [...d].reverse().find(x => x.state === 'taken' || x.state === 'missed');
@@ -654,5 +656,65 @@ const btnPrimary = 'inline-flex items-center justify-center gap-1.5 rounded-lg b
 const btnAccent = 'inline-flex items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-accent-600';
 const btnGhost = 'inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50';
 const options = (list, sel, all) => (all ? `<option value="">${all}</option>` : '') + list.map(o => `<option value="${esc(o.id)}" ${o.id === sel ? 'selected' : ''}>${esc(o.name)}</option>`).join('');
+
+function openLabExportModal() {
+  if (!ROLE || isLab()) { toast('Lab report export is available only for MIS users.', 'warn'); return; }
+  const setDays = days => {
+    const f = document.getElementById('lrFrom'), t = document.getElementById('lrTo');
+    if (t) t.value = TODAY;
+    if (f) f.value = addDays(TODAY, -days);
+  };
+  let exportLabs = scopedLabs();
+  if (isDistrict() && ROLE.scopeDistrict) {
+    exportLabs = exportLabs.filter(l => l.district === ROLE.scopeDistrict);
+  } else if (isProgram()) {
+    const facDist = ROLE.facility ? facility(ROLE.facility)?.district : null;
+    const referred = new Set(scopedVouchers().map(v => v.lab));
+    exportLabs = exportLabs.filter(l => (facDist && l.district === facDist) || referred.has(l.id));
+  }
+  openModal('Export Lab Report', `
+    <div class="space-y-3 text-sm">
+      <p class="text-xs text-slate-600">Downloads per-lab &amp; per-test metadata plus a <b>Beneficiary Details</b> sheet listing every beneficiary who visited and had a test done in the selected period. Maximum range: <b>1 year (365 days)</b>.</p>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="window._lrPreset(7)" class="${btnGhost} !px-3 !py-1.5 !text-xs">1 Week</button>
+        <button type="button" onclick="window._lrPreset(30)" class="${btnGhost} !px-3 !py-1.5 !text-xs">1 Month</button>
+        <button type="button" onclick="window._lrPreset(182)" class="${btnGhost} !px-3 !py-1.5 !text-xs">6 Months</button>
+        <button type="button" onclick="window._lrPreset(365)" class="${btnGhost} !px-3 !py-1.5 !text-xs">1 Year</button>
+      </div>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div><label class="${labelCls}" for="lrFrom">From date *</label><input id="lrFrom" type="date" value="${addDays(TODAY, -30)}" max="${TODAY}" class="${inputCls}"></div>
+        <div><label class="${labelCls}" for="lrTo">To date *</label><input id="lrTo" type="date" value="${TODAY}" max="${TODAY}" class="${inputCls}"></div>
+      </div>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div><label class="${labelCls}" for="lrLab">Lab</label><select id="lrLab" class="${inputCls}">${options(exportLabs, '', 'All labs')}</select></div>
+        <div><label class="${labelCls}" for="lrFormat">Format</label><select id="lrFormat" class="${inputCls}"><option value="xlsx" selected>Excel (.xlsx) — Summary + Beneficiary Details</option><option value="csv">CSV — Lab Summary only</option></select></div>
+      </div>
+    </div>`, {
+    footer: `<button onclick="closeModal()" class="${btnGhost}">Cancel</button><button id="lrBtn" onclick="window._lrDownload()" class="${btnPrimary}">${icon('download', 'h-4 w-4')} Download Report</button>`
+  });
+  window._lrPreset = setDays;
+  window._lrDownload = async () => {
+    const f = document.getElementById('lrFrom')?.value, t = document.getElementById('lrTo')?.value, labId = document.getElementById('lrLab')?.value || '', fmt = document.getElementById('lrFormat')?.value || 'xlsx';
+    if (!f || !t) { toast('Select From and To dates', 'warn'); return; }
+    if (f > t) { toast('From date cannot be after To date', 'warn'); return; }
+    if (Math.round((toDate(t) - toDate(f)) / 86400000) > 365) { toast('Date range cannot exceed 1 year (365 days)', 'warn'); return; }
+    const btn = document.getElementById('lrBtn');
+    if (btn) btn.disabled = true;
+    try {
+      const qs = `from=${encodeURIComponent(f)}&to=${encodeURIComponent(t)}${labId ? `&lab_id=${encodeURIComponent(labId)}` : ''}&format=${encodeURIComponent(fmt)}`;
+      const r = await fetch(`${API}/labs/export?${qs}`, { credentials: 'same-origin' });
+      if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.detail || 'Could not export lab report'); }
+      const blob = await r.blob();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `lab-report-${labId ? labId + '-' : ''}${f}-to-${t}.${fmt}`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+      closeModal();
+      toast('Lab report downloaded');
+    } catch (e) { toast(e.message || 'Export failed', 'warn'); }
+    finally { if (btn) btn.disabled = false; }
+  };
+}
 const card = (inner, cls = '') => `<div class="rounded-2xl border border-slate-200 bg-white shadow-sm ${cls}">${inner}</div>`;
 const emptyRow = (cols, msg = 'No records match the filters.') => `<tr><td colspan="${cols}" class="px-4 py-10 text-center text-sm text-slate-500">${msg}</td></tr>`;

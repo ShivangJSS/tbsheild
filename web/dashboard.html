@@ -21,7 +21,7 @@
         <div class="w-full sm:w-64"><label class="mb-1 block text-xs font-semibold text-slate-600">Facility</label><select id="fFacility" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"></select></div>
         <div class="w-full sm:w-44"><label class="mb-1 block text-xs font-semibold text-slate-600">Period</label><select id="fPeriod" class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"><option value="all">Project to date</option><option value="month">This month</option><option value="30">Last 30 days</option><option value="custom">Custom range…</option></select></div>
         <div id="rangeBox" class="hidden w-full gap-2 sm:w-auto"><div><label class="mb-1 block text-xs font-semibold text-slate-600">From</label><input id="fFrom" type="date" class="block rounded-lg border border-slate-300 bg-white px-3 py-[7px] text-sm"></div><div><label class="mb-1 block text-xs font-semibold text-slate-600">To</label><input id="fTo" type="date" class="block rounded-lg border border-slate-300 bg-white px-3 py-[7px] text-sm"></div></div>
-        <div class="ml-auto flex gap-2"><button id="resetBtn" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Reset</button><button onclick="exportDash()" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50" id="exportBtn">Export</button></div>
+        <div class="ml-auto flex gap-2"><button id="resetBtn" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Reset</button><button onclick="exportDash()" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50" id="exportBtn">Export</button><button onclick="openLabExportModal()" class="hidden items-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-sm font-semibold text-white hover:bg-brand-700" id="labExportBtn">Lab Report</button></div>
       </div>
 
       <div id="periodNote" class="hidden rounded-xl border border-brand-100 bg-brand-50 px-4 py-2 text-xs text-brand-800"></div>
@@ -115,6 +115,7 @@
     fPeriod.value = 'all'; fFrom.value = fTo.value = ''; rangeBox.classList.add('hidden'); rangeBox.classList.remove('flex');
     fillFilters(); render(); toast('Filters reset');
   };
+  if (ROLE && !isLab() && !isAdmin()) { const lb = document.getElementById('labExportBtn'); if (lb) { lb.classList.remove('hidden'); lb.classList.add('inline-flex'); } }
   let SNAP = null; // what is on screen, for Export
   function exportDash() {
     if (!SNAP) return;

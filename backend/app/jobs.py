@@ -185,7 +185,10 @@ def mark_missed_doses(db: Session) -> dict:
             queue_message(db, "missed_dose", ben, {"name": ben.name}, "dose", f"{course.course_id}:{dose.dose_no}", dose_id=dose.dose_id,
                           send_after=to_utc(datetime.combine(today, reminder_time(db, course))), expires_at=end_of_day(today))
         ltfu_limit = 4 if (reg and reg.dose_interval_days == 7) else 57
-        last_all = db.scalars(select(m.DoseLog.status).where(m.DoseLog.course_id == course.course_id, m.DoseLog.due_date < today).order_by(m.DoseLog.due_date.desc()).limit(max(limit, ltfu_limit))).all()
+        from .routers.tpt import is_3hp_catchup
+        all_doses = db.scalars(select(m.DoseLog).where(m.DoseLog.course_id == course.course_id).order_by(m.DoseLog.dose_no)).all()
+        sched_statuses = [d.status for i, d in enumerate(all_doses) if d.due_date < today and not (reg and reg.dose_interval_days == 7 and is_3hp_catchup(all_doses, i))]
+        last_all = list(reversed(sched_statuses))[:max(limit, ltfu_limit)]
         last = last_all[:limit]
         ref = str(course.course_id)
         if len(last) == limit and all(s == "Missed" for s in last) and not db.scalar(select(m.Task.task_id).where(m.Task.kind == "Missed doses", m.Task.ref_id == ref, m.Task.status == "Open")):

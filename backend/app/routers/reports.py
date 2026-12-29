@@ -5,7 +5,7 @@ import json
 from collections import Counter
 from datetime import date, timedelta
 
-from fastapi import APIRouter, Depends, File, Query, UploadFile
+from fastapi import APIRouter, Depends, File, Query, Response, UploadFile
 from pydantic import ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from .. import jobs
 from .. import models as m
 from ..db import get_db
-from ..deps import Caller, facility_ids_in_scope, mis_user, super_admin
+from ..deps import DISTRICT, PROGRAM, STATE, SUPER, Caller, district_id_in_scope, facility_ids_in_scope, mis_user, super_admin
 from ..errors import Problem, friendly, mobile_problem
 from ..security import local_today, utcnow
 from ..services.common import audit, csv_response, get_setting, next_id
@@ -209,6 +209,229 @@ def export(state: str | None = None, district: str | None = None, facility: str 
     rows += [[f"Lab: {x['name']}", k.replace("_", " ").capitalize(), x[k]] for x in s["by_lab"] for k in ("tests_done", "report_pending", "edited", "average_days_to_report")]
     audit(db, caller, "Export", "Exported dashboard figures to CSV"); db.commit()
     return csv_response("dashboard.csv", ["Section", "Measure", "Value"], rows)
+
+
+@router.get("/labs/export", summary="Per-lab metadata & beneficiary visit details report as CSV or XLSX (scoped by MIS role)")
+def export_labs_report(date_from: date | None = Query(None, alias="from"), date_to: date | None = Query(None, alias="to"),
+                       state: str | None = None, district: str | None = None, lab_id: str | None = None,
+                       format: str = Query("csv"),
+                       caller: Caller = Depends(mis_user), db: Session = Depends(get_db)):
+    if caller.role not in (SUPER, STATE, DISTRICT, PROGRAM):
+        raise Problem(403, "Only MIS users can export lab reports.", "forbidden")
+    fmt = (format or "csv").strip().lower()
+    if fmt not in ("csv", "xlsx"):
+        raise Problem(422, "Format must be csv or xlsx.", "invalid_input")
+    today = local_today()
+    d_to = date_to or today
+    d_from = date_from or (d_to - timedelta(days=30))
+    if d_from > d_to:
+        raise Problem(422, "The From date is after the To date.", "invalid_input")
+    if (d_to - d_from).days > 365:
+        raise Problem(422, "The date range cannot exceed 1 year (365 days).", "invalid_input")
+    fac_scope = facility_ids_in_scope(db, caller)
+    if caller.role == STATE:
+        state = caller.user.scope_state_id
+    elif caller.role == DISTRICT:
+        district = district_id_in_scope(db, caller)
+        state = None
+
+    states = {s.state_id: s.name for s in db.scalars(select(m.State))}
+    dists = {d.district_id: d for d in db.scalars(select(m.District))}
+    tests = {t.test_id: t for t in db.scalars(select(m.TestType))}
+    opts = {o.option_id: o for o in db.scalars(select(m.TestResultOption))}
+    labs = db.scalars(select(m.Lab).order_by(m.Lab.name)).all()
+    if state:
+        labs = [l for l in labs if dists.get(l.district_id) and dists[l.district_id].state_id == state]
+    if district:
+        labs = [l for l in labs if l.district_id == district]
+    if caller.role == PROGRAM:
+        prog_dist = district_id_in_scope(db, caller)
+        referred_labs = set(db.scalars(
+            select(m.Voucher.lab_id).join(m.Beneficiary, m.Beneficiary.beneficiary_id == m.Voucher.beneficiary_id)
+            .where(m.Beneficiary.facility_id.in_(fac_scope or []))
+        ).all()) if fac_scope else set()
+        labs = [l for l in labs if l.district_id == prog_dist or l.lab_id in referred_labs]
+    if lab_id:
+        labs = [l for l in labs if l.lab_id == lab_id]
+
+    lab_map = {l.lab_id: l for l in labs}
+    lt_map = {(lt.lab_id, lt.test_id): lt for lt in db.scalars(select(m.LabTest)) if lt.lab_id in lab_map}
+
+    if lab_map:
+        vq = select(m.Voucher).where(m.Voucher.lab_id.in_(lab_map.keys()), m.Voucher.issued_on >= d_from, m.Voucher.issued_on <= d_to)
+        if fac_scope is not None:
+            vq = vq.join(m.Beneficiary, m.Beneficiary.beneficiary_id == m.Voucher.beneficiary_id).where(m.Beneficiary.facility_id.in_(fac_scope))
+        vouchers = db.scalars(vq).all()
+    else:
+        vouchers = []
+    v_ids = [v.voucher_id for v in vouchers]
+    res_by_v = {r.voucher_id: r for r in db.scalars(select(m.LabResult).where(m.LabResult.voucher_id.in_(v_ids)))} if v_ids else {}
+    rem_counts = Counter(db.scalars(select(m.LabRemark.voucher_id).where(m.LabRemark.voucher_id.in_(v_ids))).all()) if v_ids else Counter()
+
+    grouped: dict[tuple[str, str], list[m.Voucher]] = {}
+    for v in vouchers:
+        grouped.setdefault((v.lab_id, v.test_id), []).append(v)
+
+    pairs = sorted({*lt_map.keys(), *grouped.keys()}, key=lambda k: (lab_map[k[0]].name, k[1]))
+    head = [
+        "From Date", "To Date", "Lab ID", "Lab Name", "Lab Kind", "State", "District", "Lab Phone", "Lab Status",
+        "Test ID", "Test Name", "Test Active", "Home Visit Enabled",
+        "Persons Assigned (Unique)", "Total Vouchers Assigned", "Tests Done", "Reports Submitted",
+        "Report Submit Pending", "Pending / Not Done", "Did Not Come Remarks",
+        "Expired Vouchers", "Cancelled Vouchers", "Home Visits Assigned", "Home Visits Completed",
+        "Normal / Negative Results", "Abnormal / Positive Results", "Other / Not Read Results",
+        "Avg Days (Issued to Test Done)", "Avg Days (Test Done to Report)",
+    ]
+    rows = []
+    for lid, tid in pairs:
+        l = lab_map[lid]
+        d_obj = dists.get(l.district_id)
+        st_name = states.get(d_obj.state_id, "") if d_obj else ""
+        lt = lt_map.get((lid, tid))
+        t_obj = tests.get(tid)
+        vs = grouped.get((lid, tid), [])
+        uniq_bens = len({v.beneficiary_id for v in vs})
+        done_vs = [v for v in vs if v.status in ("Report pending", "Used")]
+        sub_vs = [v for v in vs if v.status == "Used"]
+        pend_rep = sum(1 for v in vs if v.status == "Report pending")
+        issued_only = sum(1 for v in vs if v.status == "Issued")
+        no_show = sum(rem_counts.get(v.voucher_id, 0) for v in vs)
+        expired = sum(1 for v in vs if v.status == "Expired")
+        cancelled = sum(1 for v in vs if v.status == "Cancelled")
+        hv_assigned = sum(1 for v in vs if v.visit_mode == "Home")
+        hv_done = sum(1 for v in sub_vs if v.visit_mode == "Home")
+
+        norm_cnt = pos_cnt = other_cnt = 0
+        days_to_done, days_to_rep = [], []
+        for v in done_vs:
+            r = res_by_v.get(v.voucher_id)
+            if r and r.test_done_on:
+                days_to_done.append((r.test_done_on - v.issued_on).days)
+            elif v.used_at:
+                days_to_done.append((v.used_at.date() - v.issued_on).days)
+            if v.status == "Used" and r:
+                if r.reported_on and r.test_done_on:
+                    days_to_rep.append((r.reported_on - r.test_done_on).days)
+                opt = opts.get(r.option_id) if r.option_id else None
+                if opt:
+                    if opt.is_positive:
+                        pos_cnt += 1
+                    elif "not read" in opt.label.lower() or "indeterminate" in opt.label.lower() or "invalid" in opt.label.lower():
+                        other_cnt += 1
+                    else:
+                        norm_cnt += 1
+
+        avg_done = round(sum(days_to_done) / len(days_to_done), 1) if days_to_done else ""
+        avg_rep = round(sum(days_to_rep) / len(days_to_rep), 1) if days_to_rep else ""
+        rows.append([
+            d_from.isoformat(), d_to.isoformat(), l.lab_id, l.name, l.lab_kind, st_name, d_obj.name if d_obj else "", l.phone or "",
+            "Active" if l.is_active else "Inactive", tid, t_obj.name if t_obj else tid,
+            "Yes" if (lt and lt.doing_now) else "No", "Yes" if (lt and lt.home_visit) else "No",
+            uniq_bens, len(vs), len(done_vs), len(sub_vs), pend_rep, issued_only, no_show,
+            expired, cancelled, hv_assigned, hv_done, norm_cnt, pos_cnt, other_cnt, avg_done, avg_rep,
+        ])
+
+    if fmt == "csv":
+        audit(db, caller, "Export", f"Exported lab report ({d_from} to {d_to}, {len(rows)} rows) to CSV"); db.commit()
+        return csv_response(f"lab-report-{d_from}-to-{d_to}.csv", head, rows)
+
+    detail_head = [
+        "Lab ID", "Lab Name", "Lab District", "Lab State",
+        "Beneficiary ID", "Beneficiary Name", "Age", "Gender", "Mobile", "Beneficiary Type",
+        "Facility", "Beneficiary Status", "Voucher ID", "Issued On", "Visit Mode",
+        "Test ID", "Test Name", "Test Done Date", "Voucher Status", "Report Status",
+        "Reported On", "Result", "Reading (mm)", "Advised By", "Remarks",
+    ]
+    detail_rows = []
+    if lab_map:
+        done_date_expr = func.coalesce(m.LabResult.test_done_on, func.date(m.Voucher.used_at))
+        dq = (
+            select(m.Voucher, m.Beneficiary, m.LabResult)
+            .join(m.Beneficiary, m.Beneficiary.beneficiary_id == m.Voucher.beneficiary_id)
+            .outerjoin(m.LabResult, m.LabResult.voucher_id == m.Voucher.voucher_id)
+            .where(
+                m.Voucher.lab_id.in_(lab_map.keys()),
+                m.Voucher.status.in_(("Report pending", "Used")),
+                ~m.Beneficiary.is_deleted,
+                done_date_expr >= d_from,
+                done_date_expr <= d_to,
+            )
+        )
+        if fac_scope is not None:
+            dq = dq.where(m.Beneficiary.facility_id.in_(fac_scope))
+        fac_names = {f.facility_id: f.name for f in db.scalars(select(m.Facility))}
+        detail_items = db.execute(dq).all()
+        detail_items.sort(key=lambda item: (
+            lab_map[item[0].lab_id].name.lower(),
+            item[2].test_done_on if (item[2] and item[2].test_done_on) else (item[0].used_at.date() if item[0].used_at else item[0].issued_on),
+            item[1].name.lower(),
+        ))
+        for v, b, r in detail_items:
+            l = lab_map[v.lab_id]
+            d_obj = dists.get(l.district_id)
+            st_name = states.get(d_obj.state_id, "") if d_obj else ""
+            t_obj = tests.get(v.test_id)
+            done_dt = r.test_done_on if (r and r.test_done_on) else (v.used_at.date() if v.used_at else None)
+            opt = opts.get(r.option_id) if (r and r.option_id) else None
+            detail_rows.append([
+                l.lab_id, l.name, d_obj.name if d_obj else "", st_name,
+                b.beneficiary_id, b.name, b.age, b.gender, b.mobile, b.ben_type,
+                fac_names.get(b.facility_id, b.facility_id), b.status,
+                v.voucher_id, v.issued_on.isoformat(), v.visit_mode,
+                v.test_id, t_obj.name if t_obj else v.test_id,
+                done_dt.isoformat() if done_dt else "",
+                v.status, r.status if r else ("Pending" if v.status == "Report pending" else ""),
+                r.reported_on.isoformat() if (r and r.reported_on) else "",
+                opt.label if opt else ("Pending" if v.status == "Report pending" else ""),
+                float(r.reading_mm) if (r and r.reading_mm is not None) else "",
+                v.advised_by or "", r.remarks if (r and r.remarks) else "",
+            ])
+
+    audit(db, caller, "Export", f"Exported lab report ({d_from} to {d_to}, {len(rows)} summary rows, {len(detail_rows)} beneficiary rows) to XLSX"); db.commit()
+    return _lab_xlsx_response(f"lab-report-{d_from}-to-{d_to}.xlsx", head, rows, detail_head, detail_rows)
+
+
+def _lab_xlsx_response(filename: str, summary_head: list[str], summary_rows: list[list],
+                       detail_head: list[str], detail_rows: list[list]) -> Response:
+    from openpyxl import Workbook
+    from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.utils import get_column_letter
+
+    wb = Workbook()
+    header_fill = PatternFill(start_color="0F4C5C", end_color="0F4C5C", fill_type="solid")
+    header_font = Font(bold=True, color="FFFFFF", size=10)
+    header_align = Alignment(horizontal="left", vertical="center", wrap_text=True)
+
+    def _populate_sheet(ws, title: str, headers: list[str], data_rows: list[list]):
+        ws.title = title
+        ws.append(headers)
+        for row in data_rows:
+            ws.append(row)
+        ws.freeze_panes = "A2"
+        ws.auto_filter.ref = ws.dimensions
+        ws.row_dimensions[1].height = 24
+        for col_idx, h in enumerate(headers, start=1):
+            cell = ws.cell(row=1, column=col_idx)
+            cell.fill = header_fill
+            cell.font = header_font
+            cell.alignment = header_align
+            max_len = len(str(h))
+            for r_idx in range(2, len(data_rows) + 2):
+                val = ws.cell(row=r_idx, column=col_idx).value
+                if val is not None:
+                    max_len = max(max_len, len(str(val)))
+            ws.column_dimensions[get_column_letter(col_idx)].width = min(max(max_len + 3, 12), 42)
+
+    _populate_sheet(wb.active, "Lab Summary", summary_head, summary_rows)
+    _populate_sheet(wb.create_sheet(), "Beneficiary Details", detail_head, detail_rows)
+
+    buf = io.BytesIO()
+    wb.save(buf)
+    return Response(
+        content=buf.getvalue(),
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
 
 
 # ---------------------------------------------------------------- alerts (the bell)
