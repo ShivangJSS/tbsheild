@@ -130,9 +130,14 @@
           : `${tptResults().negative ? `<p class="mx-auto mt-3 max-w-md rounded-lg bg-amber-50 p-2.5 text-sm text-amber-800">The TB infection test (${esc(tptResults().tests)}) is <b>negative</b>. TPT can be started only on the doctor's clinical decision.</p>` : ''}<button onclick="startTpt()" class="${btnAccent} mt-4">Start TPT</button>`}</div>`);
     }
     const r = regimen(t.regimen), a = adherence(t);
+    const isLtfu = !!t.guidance?.ltfu || (r.step === 7 ? a.streak >= 4 : a.streak >= 56);
     const isCatchup = idx => r.step === 7 && idx > 0 && a.doses[idx - 1].state === 'missed' && Math.round((toDate(a.doses[idx].date) - toDate(a.doses[idx - 1].date)) / 86400000) === 1;
-    let seqNo = 0;
-    const doseLabelNo = a.doses.map((d, idx) => (isCatchup(idx) ? seqNo : ++seqNo));
+    let seqNo = 1;
+    const doseLabelNo = a.doses.map(d => {
+      const label = seqNo;
+      if (d.state !== 'missed') seqNo++;
+      return label;
+    });
     const cell = (d, idx) => {
       const cu = isCatchup(idx);
       const past = d.state === 'due' && d.date < TODAY;
@@ -140,15 +145,17 @@
       const dateStr = (cu && d.state !== 'taken') ? '' : fmtShort(shownDate).replace(' ', '');
       const tipDate = cu && d.state !== 'taken' ? `${fmt(d.date)} – ${fmt(addDays(d.date, 6))}` : (d.state === 'taken' && d.takenOn && d.takenOn !== d.date ? `taken ${fmt(d.takenOn)} (due ${fmt(d.date)})` : fmt(d.date));
       const num = doseLabelNo[idx];
-      const tipPrefix = cu ? `Dose ${num} catch-up` : (d.state === 'missed' ? `Week ${num}` : `Dose ${num} of ${r.doses}`);
+      const tipPrefix = cu ? `Dose ${num} catch-up` : (d.state === 'missed' ? `${r.step === 7 ? 'Week' : 'Day'} ${num}` : `Dose ${num} of ${r.doses}`);
       const c = past ? 'bg-white text-amber-800 ring-2 ring-inset ring-amber-400' : { taken: 'bg-emerald-700 text-white', missed: 'bg-rose-700 text-white', due: 'bg-amber-300 text-slate-900 ring-2 ring-amber-200', upcoming: 'bg-slate-100 text-slate-600' }[d.state];
-      const clickable = d.state === 'due' && t.status === 'On treatment' && canTptCare();
+      const lockedBox = isLtfu && (d.state === 'due' || d.state === 'upcoming');
+      const clickable = !isLtfu && d.state === 'due' && t.status === 'On treatment' && canTptCare();
       if (clickable) {
         return `<button type="button" onclick="markDose(${d.n})" title="${tipPrefix} · ${tipDate} · click to record" class="flex h-9 flex-col items-center justify-center rounded-md text-[10px] font-semibold leading-tight cursor-pointer transition hover:scale-105 ${c}"><span>${num}</span>${dateStr ? `<span>${dateStr}</span>` : ''}</button>`;
       }
-      return `<div title="${tipPrefix} · ${tipDate} · ${past ? 'not confirmed – call' : d.state}" class="flex h-9 flex-col items-center justify-center rounded-md text-[10px] font-semibold leading-tight ${c}"><span>${num}</span>${dateStr ? `<span>${dateStr}</span>` : ''}</div>`;
+      return `<div title="${tipPrefix} · ${tipDate} · ${lockedBox ? 'disabled (lost to follow-up)' : (past ? 'not confirmed – call' : d.state)}" class="flex h-9 flex-col items-center justify-center rounded-md text-[10px] font-semibold leading-tight ${lockedBox ? 'cursor-not-allowed opacity-45' : ''} ${c}"><span>${num}</span>${dateStr ? `<span>${dateStr}</span>` : ''}</div>`;
     };
-    const shown = r.step === 7 ? a.doses : a.doses.slice(0, Math.min(a.doses.length, Math.max(42, a.due + 14)));
+    const baseLimit = Math.min(a.doses.length, Math.max(42, a.due + 14));
+    const shown = (r.step === 7 || window._tptShowAll) ? a.doses : a.doses.slice(0, baseLimit);
 
     // Monthly Sun-Sat calendar grid
     if (!window._tptCalMonth) window._tptCalMonth = (t.start && t.start.slice(0, 7) <= TODAY.slice(0, 7) && TODAY.slice(0, 7) <= a.doses[a.doses.length - 1].date.slice(0, 7)) ? TODAY.slice(0, 7) : a.doses[0].date.slice(0, 7);
@@ -203,9 +210,10 @@
           upcoming: 'background:#f1f5f9;color:#475569;border:1px solid #e2e8f0;',
         };
         const dotColor = st === 'taken' ? '#059669' : st === 'missed' ? '#e11d48' : st === 'due' ? '#d97706' : '#94a3b8';
-        const pillStyle = st === 'taken' ? styleMap.taken : st === 'missed' ? styleMap.missed : past ? styleMap.duePast : st === 'due' ? styleMap.dueToday : styleMap.upcoming;
+        const lockedPill = isLtfu && (st === 'due' || st === 'upcoming');
+        const pillStyle = (st === 'taken' ? styleMap.taken : st === 'missed' ? styleMap.missed : past ? styleMap.duePast : st === 'due' ? styleMap.dueToday : styleMap.upcoming) + (lockedPill ? 'opacity:0.45;cursor:not-allowed;' : '');
         const lbl = cu ? (st === 'taken' ? `D${num} taken` : st === 'missed' ? `D${num} missed` : `D${num} catch-up`) : (st === 'taken' ? `D${num} taken` : st === 'missed' ? `D${num} missed` : `Dose ${num}`);
-        const clickable = st === 'due' && t.status === 'On treatment' && canTptCare();
+        const clickable = !isLtfu && st === 'due' && t.status === 'On treatment' && canTptCare();
         if (clickable) {
           return `<button type="button" onclick="markDose(${d.n}, ${cu ? `'${dayIso}'` : 'null'})" style="${pillStyle}" class="mt-1 flex w-full items-center gap-1.5 rounded-md px-1.5 py-0.5 text-left text-[10px] font-semibold transition hover:opacity-85"><span style="background:${dotColor};width:6px;height:6px;border-radius:9999px;flex-shrink:0;"></span><span class="truncate">${lbl}</span></button>`;
         }
@@ -243,7 +251,9 @@
         ${a.missed && t.status !== 'Completed' ? `<details class="rounded-lg bg-amber-50 p-3 text-xs text-amber-900"><summary class="cursor-pointer font-semibold">Missed doses – what to do (${t.regimen})</summary><ul class="mt-1.5 list-disc space-y-1 pl-4">${MISSED_RULES[t.regimen].map(x => `<li>${x}</li>`).join('')}</ul><div class="mt-1 text-[11px] text-amber-700">From REACH TPT brochure (PMTPT 2021). Final guidance document awaited from REACH.</div></details>` : ''}
         ${a.streak >= DATA.settings.escalateAfterMissed && t.status !== 'Completed' ? `<div class="rounded-lg bg-rose-50 p-3 text-xs text-rose-800"><b>${a.streak} consecutive doses missed.</b> Escalated to TB care coordinator ${esc(facility(B.facility).coordinator)} for a follow-up call.</div>` : ''}
         ${a.open && t.status === 'On treatment' ? `<div class="rounded-lg bg-amber-50 p-3 text-xs text-amber-900"><b>${a.open} past dose${a.open > 1 ? 's are' : ' is'} not confirmed.</b> No reminder is known to have arrived, so ${a.open > 1 ? 'they are' : 'it is'} not counted as missed. Please call and record.</div>` : ''}
-        ${t.status === 'On treatment' ? `<div class="flex flex-wrap gap-2 pt-1">${canTptCare() ? `<button onclick="markDose()" class="${btnGhost} !px-3 !py-1.5 !text-xs">Record dose (phone call)</button><button onclick="remindDose()" class="${btnGhost} !px-3 !py-1.5 !text-xs">Prepare reminder now</button>` : ''}<button onclick="stopTpt()" class="${btnGhost} !border-rose-300 !px-3 !py-1.5 !text-xs !text-rose-700 hover:!bg-rose-50">Stop / outcome</button></div>`
+        ${t.status === 'On treatment' ? `<div class="flex flex-wrap gap-2 pt-1">${canTptCare() ? (isLtfu
+          ? `<button disabled title="Disabled: Lost to follow-up (4 consecutive doses missed)" class="${btnGhost} !px-3 !py-1.5 !text-xs cursor-not-allowed opacity-50">Record dose (phone call)</button><button disabled title="Disabled: Lost to follow-up" class="${btnGhost} !px-3 !py-1.5 !text-xs cursor-not-allowed opacity-50">Prepare reminder now</button>`
+          : `<button onclick="markDose()" class="${btnGhost} !px-3 !py-1.5 !text-xs">Record dose (phone call)</button><button onclick="remindDose()" class="${btnGhost} !px-3 !py-1.5 !text-xs">Prepare reminder now</button>`) : ''}<button onclick="stopTpt()" class="${btnGhost} !border-rose-300 !px-3 !py-1.5 !text-xs !text-rose-700 hover:!bg-rose-50">Stop / outcome</button></div>`
           : `<div class="flex flex-wrap gap-2 pt-1"><button disabled class="${btnGhost} !px-3 !py-1.5 !text-xs cursor-not-allowed opacity-50">Record dose (phone call)</button><button disabled class="${btnGhost} !px-3 !py-1.5 !text-xs cursor-not-allowed opacity-50">Prepare reminder now</button>${canReopenTpt() ? `<button onclick="stopTpt()" class="${btnGhost} !border-brand !px-3 !py-1.5 !text-xs !text-brand hover:!bg-brand-50">Edit / reopen outcome (${esc(t.outcome || t.status)})</button>` : `<button disabled class="inline-flex cursor-not-allowed items-center justify-center gap-1.5 rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-semibold text-white">Outcome: ${esc(t.outcome || t.status)}</button>`}${canTptCare() && !tptResults().stop ? `<button onclick="startTpt()" class="${btnAccent} !px-3 !py-1.5 !text-xs">Start new TPT</button>` : ''}</div>
         <p class="text-[11px] text-slate-500">${canReopenTpt() ? 'This course has ended. District User, State User, or Super Admin can edit or reopen its outcome.' : 'This course has ended, so doses and outcomes are locked for Program Users.'}</p>`}
       </div>`)}
@@ -251,7 +261,7 @@
         <div class="flex gap-3 text-[11px] text-slate-500"><span class="flex items-center gap-1"><i class="h-2.5 w-2.5 rounded-sm bg-emerald-500"></i>Taken</span><span class="flex items-center gap-1"><i class="h-2.5 w-2.5 rounded-sm bg-rose-500"></i>Missed</span><span class="flex items-center gap-1"><i class="h-2.5 w-2.5 rounded-sm bg-amber-400"></i>Due today</span><span class="flex items-center gap-1"><i class="h-2.5 w-2.5 rounded-sm bg-white ring-2 ring-inset ring-amber-400"></i>Not confirmed – call</span><span class="flex items-center gap-1"><i class="h-2.5 w-2.5 rounded-sm bg-slate-200"></i>Upcoming</span></div></div>
         ${monthlyCalHtml}
         <div class="grid grid-cols-6 gap-1.5 sm:grid-cols-10 lg:grid-cols-14" style="grid-template-columns:repeat(auto-fill,minmax(44px,1fr))">${shown.map(cell).join('')}</div>
-        ${shown.length < a.doses.length ? `<p class="mt-2 text-xs text-slate-500">Showing first ${shown.length} of ${a.doses.length} doses.</p>` : ''}
+        ${r.step !== 7 && a.doses.length > baseLimit ? `<p class="mt-2 text-xs text-slate-500">Showing ${shown.length} of ${a.doses.length} doses. <button type="button" onclick="window._tptShowAll = !window._tptShowAll; redraw();" class="font-semibold text-brand hover:underline">${window._tptShowAll ? 'Show less' : 'Show all'}</button></p>` : ''}
       </div>`, 'xl:col-span-2')}
     </div>${doseActivity()}`;
   }
