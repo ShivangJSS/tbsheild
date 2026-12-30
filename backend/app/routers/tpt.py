@@ -71,10 +71,26 @@ def is_3hp_catchup(doses: list[m.DoseLog], idx: int) -> bool:
     return idx > 0 and doses[idx - 1].status == "Missed" and (doses[idx].due_date - doses[idx - 1].due_date).days == 1
 
 
+def is_recovered_within_2d(doses: list[m.DoseLog], idx: int) -> bool:
+    """True when a missed 3HP dose was taken in its immediately following catch-up box within 2 days."""
+    if idx + 1 >= len(doses):
+        return False
+    cu = doses[idx + 1]
+    return (
+        is_3hp_catchup(doses, idx + 1)
+        and cu.status == "Taken"
+        and cu.taken_on is not None
+        and (cu.taken_on - doses[idx].due_date).days <= 2
+    )
+
+
 def count_missed(doses: list[m.DoseLog], reg: m.Regimen | None) -> int:
-    """Counts missed doses, without double-counting a 3HP catch-up box that was also marked Missed."""
+    """Counts missed doses, excluding 3HP catch-up boxes and 3HP doses recovered within 2 days."""
     weekly = bool(reg and reg.dose_interval_days == 7)
-    return sum(1 for i, d in enumerate(doses) if d.status == "Missed" and not (weekly and is_3hp_catchup(doses, i)))
+    return sum(
+        1 for i, d in enumerate(doses)
+        if d.status == "Missed" and not (weekly and (is_3hp_catchup(doses, i) or is_recovered_within_2d(doses, i)))
+    )
 
 
 def max_consecutive_missed(doses: list[m.DoseLog], reg: m.Regimen | None) -> int:
@@ -143,12 +159,16 @@ def pmtpt_guidance(course: m.TptCourse, reg: m.Regimen, doses: list[m.DoseLog]) 
     if max_streak >= 4:
         return {"level": "danger", "ltfu": True,
                 "text": f"3HP Lost to follow-up ({max_streak} consecutive doses missed): further doses are disabled. Please record the Lost to follow-up outcome or start a new TPT course if re-engaged."}
+    max_end = course.start_date + timedelta(days=112)
+    pending = sum(d.status == "Pending" for d in doses)
     if missed <= 3:
         added = max(0, len(doses) - reg.total_doses)
-        max_end = course.start_date + timedelta(days=112)
         extra = f" ({added} replacement dose(s) added within 16 weeks by {max_end:%d %b %Y})." if added else ""
         return {"level": "info", "ltfu": False, "text": f"3HP (1–3 missed doses): take within 2 days if possible; if >2 days late, remaining doses are shifted 7 days apart from the date taken (up to 16 weeks max).{extra}"}
-    return {"level": "danger", "ltfu": False, "text": f"3HP (>3 non-consecutive missed doses: {missed} missed): consider restarting the full course, or offering daily 6H if adherence is difficult."}
+    if taken + pending >= needed:
+        return {"level": "warn", "ltfu": False,
+                "text": f"3HP ({missed} non-consecutive missed doses): can still complete ≥{needed} of {reg.total_doses} doses within 16 weeks (by {max_end:%d %b %Y}) – continue and counsel."}
+    return {"level": "danger", "ltfu": False, "text": f"3HP (>3 non-consecutive missed doses: {missed} missed, cannot complete {needed} doses within 16 weeks): consider restarting the full course, or offering daily 6H if adherence is difficult."}
 
 
 def apply_pmtpt_rules(db: Session, course: m.TptCourse, reg: m.Regimen, changed_dose: m.DoseLog | None = None) -> None:
@@ -179,31 +199,34 @@ def apply_pmtpt_rules(db: Session, course: m.TptCourse, reg: m.Regimen, changed_
 
     if reg.dose_interval_days == 1:
         max_end = course.start_date + timedelta(days=round(reg.total_doses * 1.33) - 1)
-        if 0 < missed < 14:
-            # Add missed days to total duration by appending replacement doses up to total_doses active (taken+pending)
+        max_streak = max_consecutive_missed(doses, reg)
+        if max_streak >= 56 and ben:
+            _task_once("Lost to follow-up", f"{ben.name}: missed 8+ consecutive weeks on 6H – Lost to follow-up; record outcome")
+        elif missed > 0:
+            # Add missed days to total duration by appending replacement doses up to total_doses active (taken+pending) within 239 days
             pending = sum(d.status == "Pending" for d in doses)
             need_extra = min(missed, max(0, reg.total_doses - (taken + pending)))
             next_no = doses[-1].dose_no + 1
             next_date = max(today, doses[-1].due_date) + timedelta(days=1)
+            added = 0
             for _ in range(need_extra):
                 if next_date > max_end:
                     break
                 db.add(m.DoseLog(course_id=course.course_id, dose_no=next_no, due_date=next_date))
                 next_no += 1
                 next_date += timedelta(days=1)
-            if need_extra > 0 and changed_dose:
+                added += 1
+            if added > 0 and changed_dose:
                 next_due = next((d.due_date for d in doses if d.status == "Pending" and d.due_date >= today), next_date - timedelta(days=1))
                 _msg_once("tpt_schedule_updated", f"tpt_sched:{course.course_id}:{changed_dose.dose_id}",
                           {"name": ben.name, "regimen": reg.regimen_id, "next_date": f"{next_due:%d %b %Y}"})
-        elif max_consecutive_missed(doses, reg) >= 56 and ben:
-            _task_once("Lost to follow-up", f"{ben.name}: missed 8+ consecutive weeks on 6H – Lost to follow-up; record outcome")
-        elif missed >= 14 and taken < doses_needed(reg):
-            rem_needed = max(0, doses_needed(reg) - taken)
-            if today + timedelta(days=rem_needed) > max_end and ben:
-                _task_once("TPT restart review", f"{ben.name}: missed >2 weeks on 6H and cannot finish in 33% extra time – consider restarting course")
-                _msg_once("tpt_missed_review", f"tpt_review:{course.course_id}",
-                          {"name": ben.name, "missed_count": str(missed), "regimen": reg.regimen_id,
-                           "coordinator": coord_name, "facility": fac.name if fac else "your clinic"})
+            if missed >= 14 and taken < doses_needed(reg):
+                rem_needed = max(0, doses_needed(reg) - taken)
+                if today + timedelta(days=rem_needed) > max_end and ben:
+                    _task_once("TPT restart review", f"{ben.name}: missed >2 weeks on 6H and cannot finish in 33% extra time – consider restarting course")
+                    _msg_once("tpt_missed_review", f"tpt_review:{course.course_id}",
+                              {"name": ben.name, "missed_count": str(missed), "regimen": reg.regimen_id,
+                               "coordinator": coord_name, "facility": fac.name if fac else "your clinic"})
     elif reg.dose_interval_days == 7:
         max_end = course.start_date + timedelta(days=112)
         # If a late dose is taken >2 days after its original scheduled due date, shift subsequent pending doses 7 days apart from taken_date (max 16 weeks)
@@ -227,7 +250,8 @@ def apply_pmtpt_rules(db: Session, course: m.TptCourse, reg: m.Regimen, changed_
             if shifted and kept_pending:
                 _msg_once("tpt_schedule_updated", f"tpt_sched:{course.course_id}:{changed_dose.dose_id}",
                           {"name": ben.name, "regimen": reg.regimen_id, "next_date": f"{kept_pending[0].due_date:%d %b %Y}"})
-        if 0 < missed <= 3:
+        max_streak = max_consecutive_missed(doses, reg)
+        if missed > 0 and max_streak < 4:
             pending = sum(d.status == "Pending" for d in doses)
             need_extra = min(missed, max(0, reg.total_doses - (taken + pending)))
             if need_extra > 0 and changed_dose and changed_dose.status == "Missed" and changed_idx >= 0:
@@ -257,12 +281,14 @@ def apply_pmtpt_rules(db: Session, course: m.TptCourse, reg: m.Regimen, changed_
                     next_due = next((d.due_date for d in doses if d.status == "Pending" and d.due_date >= today), next_date - timedelta(days=7))
                     _msg_once("tpt_schedule_updated", f"tpt_sched:{course.course_id}:{changed_dose.dose_id}",
                               {"name": ben.name, "regimen": reg.regimen_id, "next_date": f"{next_due:%d %b %Y}"})
-        max_streak = max_consecutive_missed(doses, reg)
         if max_streak >= 4 and ben:
             _task_once("Lost to follow-up", f"{ben.name}: missed {max_streak} consecutive doses on 3HP – Lost to follow-up; record outcome")
         elif missed > 3 and ben:
-            _task_once("TPT restart review", f"{ben.name}: missed >3 non-consecutive doses on 3HP – consider restarting course or switching to daily 6H")
-            _msg_once("tpt_missed_review", f"tpt_review:{course.course_id}",
+            db.flush()
+            pending_after = db.scalar(select(func.count(m.DoseLog.dose_id)).where(m.DoseLog.course_id == course.course_id, m.DoseLog.status == "Pending")) or 0
+            if taken + pending_after < doses_needed(reg):
+                _task_once("TPT restart review", f"{ben.name}: missed >3 non-consecutive doses on 3HP – consider restarting course or switching to daily 6H")
+                _msg_once("tpt_missed_review", f"tpt_review:{course.course_id}",
                       {"name": ben.name, "missed_count": str(missed), "regimen": reg.regimen_id,
                        "coordinator": coord_name, "facility": fac.name if fac else "your clinic"})
 

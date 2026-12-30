@@ -114,9 +114,10 @@ function doseSchedule(t) {
 function adherence(t) {
   const d = doseSchedule(t), weekly = regimen(t.regimen).step === 7;
   const isCatchup = idx => weekly && idx > 0 && d[idx - 1].state === 'missed' && Math.round((toDate(d[idx].date) - toDate(d[idx - 1].date)) / 86400000) === 1;
+  const isRecoveredWithin2d = idx => weekly && idx + 1 < d.length && isCatchup(idx + 1) && d[idx + 1].state === 'taken' && d[idx + 1].takenOn && Math.round((toDate(d[idx + 1].takenOn) - toDate(d[idx].date)) / 86400000) <= 2;
   const due = d.filter((x, idx) => x.state !== 'upcoming' && x.state !== 'due' && !(isCatchup(idx) && x.state === 'missed')).length;
   const taken = d.filter(x => x.state === 'taken').length;
-  const missed = d.filter((x, idx) => x.state === 'missed' && !isCatchup(idx)).length;
+  const missed = d.filter((x, idx) => x.state === 'missed' && !isCatchup(idx) && !isRecoveredWithin2d(idx)).length;
   const pct = due ? Math.round((taken / due) * 100) : null;         // nothing confirmed yet: not 100%, but not known
   const open = d.filter(x => x.state === 'due' && x.date < TODAY).length;      // past doses with no answer: call and record
   // consecutive missed at the end

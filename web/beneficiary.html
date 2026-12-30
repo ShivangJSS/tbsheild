@@ -215,7 +215,7 @@
         const lbl = cu ? (st === 'taken' ? `D${num} taken` : st === 'missed' ? `D${num} missed` : `D${num} catch-up`) : (st === 'taken' ? `D${num} taken` : st === 'missed' ? `D${num} missed` : `Dose ${num}`);
         const clickable = !isLtfu && st === 'due' && t.status === 'On treatment' && canTptCare();
         if (clickable) {
-          return `<button type="button" onclick="markDose(${d.n}, ${cu ? `'${dayIso}'` : 'null'})" style="${pillStyle}" class="mt-1 flex w-full items-center gap-1.5 rounded-md px-1.5 py-0.5 text-left text-[10px] font-semibold transition hover:opacity-85"><span style="background:${dotColor};width:6px;height:6px;border-radius:9999px;flex-shrink:0;"></span><span class="truncate">${lbl}</span></button>`;
+          return `<button type="button" onclick="markDose(${d.n}, '${dayIso}')" style="${pillStyle}" class="mt-1 flex w-full items-center gap-1.5 rounded-md px-1.5 py-0.5 text-left text-[10px] font-semibold transition hover:opacity-85"><span style="background:${dotColor};width:6px;height:6px;border-radius:9999px;flex-shrink:0;"></span><span class="truncate">${lbl}</span></button>`;
         }
         return `<div style="${pillStyle}" class="mt-1 flex items-center gap-1.5 rounded-md px-1.5 py-0.5 text-[10px] font-semibold"><span style="background:${dotColor};width:6px;height:6px;border-radius:9999px;flex-shrink:0;"></span><span class="truncate">${lbl}</span></div>`;
       }).join('');
@@ -665,41 +665,60 @@
       const prev = all[idx - 1], cur = all[idx];
       return prev.state === 'missed' && Math.round((toDate(cur.date) - toDate(prev.date)) / 86400000) === 1;
     };
-    let seq = 0;
-    const labelMap = Object.fromEntries(all.map((d, idx) => [d.n, isCatchup(idx) ? seq : ++seq]));
+    let seq = 1;
+    const labelMap = Object.fromEntries(all.map(d => {
+      const l = seq;
+      if (d.state !== 'missed') seq++;
+      return [d.n, l];
+    }));
     const catchupSet = new Set(all.filter((_, idx) => isCatchup(idx)).map(d => d.n));
     const due = all.filter(d => d.state === 'due');
     if (!due.length) { toast('No dose is waiting to be recorded', 'warn'); return; }
-    openModal(preselectDate ? `Record dose · ${fmt(preselectDate)}` : 'Record a dose (phone call)', `<div class="grid gap-3">
+    const picked = preselectNo != null ? due.find(d => d.n === preselectNo) : null;
+    const fromCal = !!(picked && preselectDate);
+    window._calIsCu = fromCal ? catchupSet.has(picked.n) : false;
+    window._calLabel = fromCal ? labelMap[picked.n] : null;
+    if (fromCal) {
+      openModal(`Record Dose ${labelMap[picked.n]} · ${fmt(preselectDate)}`, `<div class="grid gap-3">
+        <div class="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-700"><b>Dose ${labelMap[picked.n]}</b>${window._calIsCu ? ' (catch-up)' : ''} · <b>${fmt(preselectDate)}</b></div>
+        <input id="dNo" type="hidden" value="${picked.n}">
+        <input id="dTakenOn" type="hidden" value="${preselectDate}">
+        <div><label class="${labelCls}" for="dStatus">What did the person say?</label><select id="dStatus" class="${inputCls}" onchange="document.getElementById('dWhyBox').classList.toggle('hidden', this.value !== 'Missed' || window._calIsCu)"><option value="">Choose…</option><option value="Taken">Taken</option><option value="Missed">Not taken</option></select></div>
+        <div id="dWhyBox" class="hidden"><label class="${labelCls}" for="dWhy">Reason</label><input id="dWhy" maxlength="120" class="${inputCls}"></div></div>`,
+        { footer: `<button onclick="closeModal()" class="${btnGhost}">Back</button><button onclick="saveDose()" class="${btnPrimary}">Save</button>` });
+      return;
+    }
+    openModal('Record a dose (phone call)', `<div class="grid gap-3">
       <div><label class="${labelCls}" for="dNo">Dose</label><select id="dNo" class="${inputCls}" onchange="syncDoseDate()">${due.map(d => {
         const cu = catchupSet.has(d.n);
         const end = cu ? addDays(d.date, 5) : '';
         const maxD = cu ? (end < TODAY ? end : TODAY) : TODAY;
-        return `<option value="${d.n}" ${d.n === preselectNo ? 'selected' : ''} data-due="${d.date}" data-max="${maxD}" data-label="${labelMap[d.n]}">Dose ${labelMap[d.n]} · ${cu ? `${fmt(d.date)} – ${fmt(end)} (catch-up)` : `${fmt(d.date)}${d.date === TODAY ? ' (today)' : ''}`}</option>`;
+        return `<option value="${d.n}" ${d.n === preselectNo ? 'selected' : ''} data-due="${d.date}" data-max="${maxD}" data-label="${labelMap[d.n]}" data-cu="${cu ? '1' : ''}">Dose ${labelMap[d.n]} · ${cu ? `${fmt(d.date)} – ${fmt(end)} (catch-up)` : `${fmt(d.date)}${d.date === TODAY ? ' (today)' : ''}`}</option>`;
       }).join('')}</select></div>
-      <div><label class="${labelCls}" for="dStatus">What did the person say?</label><select id="dStatus" class="${inputCls}" onchange="document.getElementById('dTakenBox').classList.toggle('hidden', this.value !== 'Taken'); document.getElementById('dWhyBox').classList.toggle('hidden', this.value !== 'Missed' || !!window._calPickDate)"><option value="">Choose…</option><option value="Taken">Taken</option><option value="Missed">Not taken</option></select></div>
-      <div id="dTakenBox" class="hidden"><label class="${labelCls}" for="dTakenOn">Date dose was taken</label><input id="dTakenOn" type="date" max="${TODAY}" value="${preselectDate || TODAY}" class="${inputCls}"><p id="dTakenHint" class="mt-1 text-xs text-slate-500">Pick the actual day the patient took this dose (between the due date and today).</p></div>
+      <div><label class="${labelCls}" for="dStatus">What did the person say?</label><select id="dStatus" class="${inputCls}" onchange="document.getElementById('dTakenBox').classList.toggle('hidden', this.value !== 'Taken'); document.getElementById('dWhyBox').classList.toggle('hidden', this.value !== 'Missed')"><option value="">Choose…</option><option value="Taken">Taken</option><option value="Missed">Not taken</option></select></div>
+      <div id="dTakenBox" class="hidden"><label class="${labelCls}" for="dTakenOn">Date dose was taken</label><input id="dTakenOn" type="date" max="${TODAY}" value="${TODAY}" class="${inputCls}"><p id="dTakenHint" class="mt-1 text-xs text-slate-500">Pick the actual day the patient took this dose (between the due date and today).</p></div>
       <div id="dWhyBox" class="hidden"><label class="${labelCls}" for="dWhy">Reason</label><input id="dWhy" maxlength="120" class="${inputCls}"></div></div>`,
       { footer: `<button onclick="closeModal()" class="${btnGhost}">Back</button><button onclick="saveDose()" class="${btnPrimary}">Save</button>` });
     syncDoseDate();
   }
   function syncDoseDate() {
     const sel = document.getElementById('dNo'), dt = document.getElementById('dTakenOn'), hint = document.getElementById('dTakenHint');
-    if (!sel || !dt) return;
+    if (!sel || !dt || sel.tagName !== 'SELECT') return;
     const opt = sel.options[sel.selectedIndex]?.dataset || {};
     const due = opt.due || '', maxD = opt.max || TODAY;
     dt.min = due;
     dt.max = maxD;
-    if (window._calPickDate && window._calPickDate >= due && window._calPickDate <= maxD) dt.value = window._calPickDate;
-    else if (!dt.value || (due && dt.value < due) || dt.value > maxD) dt.value = maxD;
+    if (!dt.value || (due && dt.value < due) || dt.value > maxD) dt.value = maxD;
     if (hint) hint.textContent = due ? `Pick the actual day the patient took this dose (${fmt(due)} to ${fmt(maxD)}).` : 'Pick the actual day the patient took this dose.';
   }
   async function saveDose() {
-    const v = id => document.getElementById(id).value.trim();
+    const v = id => (document.getElementById(id)?.value || '').trim();
     const no = v('dNo'), st = v('dStatus'), takenOn = v('dTakenOn');
     if (!st) { toast('Choose taken or not taken', 'warn'); document.getElementById('dStatus').focus(); return; }
-    if (st === 'Taken') {
-      const opt = document.getElementById('dNo').options[document.getElementById('dNo').selectedIndex]?.dataset || {};
+    const sel = document.getElementById('dNo');
+    const isSelect = sel && sel.tagName === 'SELECT';
+    if (st === 'Taken' && isSelect) {
+      const opt = sel.options[sel.selectedIndex]?.dataset || {};
       const due = opt.due || '', maxD = opt.max || TODAY;
       if (!takenOn || (due && takenOn < due) || takenOn > maxD) {
         toast(`Choose a valid date between ${fmt(due)} and ${fmt(maxD)}`, 'warn');
@@ -707,13 +726,13 @@
         return;
       }
     }
-    const sel = document.getElementById('dNo');
-    const labelNo = sel?.options[sel.selectedIndex]?.dataset?.label || no;
+    const labelNo = isSelect ? (sel.options[sel.selectedIndex]?.dataset?.label || no) : (window._calLabel || no);
+    const isCu = isSelect ? (sel.options[sel.selectedIndex]?.dataset?.cu === '1') : !!window._calIsCu;
     try {
       await api('POST', `/tpt/${tptOf(B.id).id}/doses`, {
         dose_no: Number(no), status: st, reported_via: 'Call',
-        taken_on: st === 'Taken' ? takenOn : (window._calPickDate || null),
-        reason_not_taken: st === 'Missed' && !window._calPickDate ? v('dWhy') || null : null
+        taken_on: st === 'Taken' ? (window._calPickDate || takenOn) : (isCu && window._calPickDate ? window._calPickDate : null),
+        reason_not_taken: st === 'Missed' && !isCu ? (v('dWhy') || null) : null
       });
       closeModal(); toast(`Dose ${labelNo} saved`); await refresh();
     } catch (e) { apiFailed(e); }
