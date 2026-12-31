@@ -158,7 +158,10 @@
     const shown = (r.step === 7 || window._tptShowAll) ? a.doses : a.doses.slice(0, baseLimit);
 
     // Monthly Sun-Sat calendar grid
-    if (!window._tptCalMonth) window._tptCalMonth = (t.start && t.start.slice(0, 7) <= TODAY.slice(0, 7) && TODAY.slice(0, 7) <= a.doses[a.doses.length - 1].date.slice(0, 7)) ? TODAY.slice(0, 7) : a.doses[0].date.slice(0, 7);
+    if (!window._tptCalMonth || window._tptCalCourse !== t.id) {
+      window._tptCalCourse = t.id;
+      window._tptCalMonth = (t.start || a.doses[0].date).slice(0, 7);
+    }
     window._tptCalMove = delta => {
       const [cy, cm] = window._tptCalMonth.split('-').map(Number);
       const d = new Date(cy, cm - 1 + delta, 1);
@@ -213,9 +216,10 @@
         const lockedPill = isLtfu && (st === 'due' || st === 'upcoming');
         const pillStyle = (st === 'taken' ? styleMap.taken : st === 'missed' ? styleMap.missed : past ? styleMap.duePast : st === 'due' ? styleMap.dueToday : styleMap.upcoming) + (lockedPill ? 'opacity:0.45;cursor:not-allowed;' : '');
         const lbl = cu ? (st === 'taken' ? `D${num} taken` : st === 'missed' ? `D${num} missed` : `D${num} catch-up`) : (st === 'taken' ? `D${num} taken` : st === 'missed' ? `D${num} missed` : `Dose ${num}`);
-        const clickable = !isLtfu && st === 'due' && t.status === 'On treatment' && canTptCare();
+        const editable6h = r.step !== 7 && (st === 'taken' || st === 'missed') && t.status === 'On treatment' && canTptCare();
+        const clickable = (!isLtfu && st === 'due' && t.status === 'On treatment' && canTptCare()) || editable6h;
         if (clickable) {
-          return `<button type="button" onclick="markDose(${d.n}, '${dayIso}')" style="${pillStyle}" class="mt-1 flex w-full items-center gap-1.5 rounded-md px-1.5 py-0.5 text-left text-[10px] font-semibold transition hover:opacity-85"><span style="background:${dotColor};width:6px;height:6px;border-radius:9999px;flex-shrink:0;"></span><span class="truncate">${lbl}</span></button>`;
+          return `<button type="button" onclick="markDose(${d.n}, '${dayIso}')" title="${editable6h ? 'Click to edit' : 'Click to record'}" style="${pillStyle}" class="mt-1 flex w-full items-center gap-1.5 rounded-md px-1.5 py-0.5 text-left text-[10px] font-semibold transition hover:opacity-85"><span style="background:${dotColor};width:6px;height:6px;border-radius:9999px;flex-shrink:0;"></span><span class="truncate">${lbl}${editable6h ? ' ✎' : ''}</span></button>`;
         }
         return `<div style="${pillStyle}" class="mt-1 flex items-center gap-1.5 rounded-md px-1.5 py-0.5 text-[10px] font-semibold"><span style="background:${dotColor};width:6px;height:6px;border-radius:9999px;flex-shrink:0;"></span><span class="truncate">${lbl}</span></div>`;
       }).join('');
@@ -242,7 +246,42 @@
       </div>
       <div class="mb-2 border-t border-slate-100 pt-3 text-xs font-bold text-slate-600">Dose sequence</div>`;
 
-    return `<div class="grid gap-4 xl:grid-cols-3">
+    const compRate = r.doses ? Math.min(100, Math.round((a.taken / r.doses) * 100)) : 0;
+    const remCount = Math.max(0, a.total - a.taken - a.missed);
+    const doseSummaryBar = `<div class="mb-4 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-sky-200 bg-white p-3 shadow-sm">
+      <div class="flex items-center gap-2.5 rounded-xl px-4 py-3 text-sm font-bold text-white" style="background:#0B4582;">
+        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="7" width="4" height="13" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/></svg>
+        <span>Dose Summary</span>
+      </div>
+      <div class="flex flex-1 flex-wrap items-center justify-around gap-4 px-2">
+        <div class="flex items-center gap-2.5">
+          <span class="flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold text-white" style="background:#059669;">✓</span>
+          <div><div class="text-xs font-bold text-slate-800">Completed</div><div class="text-sm font-bold text-emerald-700">${a.taken} / ${r.doses} <span class="text-xs font-semibold">(${compRate}%)</span></div></div>
+        </div>
+        <div class="hidden h-8 w-px bg-slate-200 sm:block"></div>
+        <div class="flex items-center gap-2.5">
+          <span class="flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold text-white" style="background:#dc2626;">✕</span>
+          <div><div class="text-xs font-bold text-slate-800">Missed</div><div class="text-base font-bold text-rose-600">${a.missed}</div></div>
+        </div>
+        <div class="hidden h-8 w-px bg-slate-200 sm:block"></div>
+        <div class="flex items-center gap-2.5">
+          <span class="flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold text-white" style="background:#334155;">◷</span>
+          <div><div class="text-xs font-bold text-slate-800">Remaining</div><div class="text-base font-bold text-slate-800">${remCount}</div></div>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 rounded-xl px-4 py-2" style="background:#ecfdf5;">
+        <div class="relative flex h-12 w-12 items-center justify-center">
+          <svg class="h-12 w-12 -rotate-90" viewBox="0 0 36 36">
+            <circle cx="18" cy="18" r="15" fill="none" stroke="#bbf7d0" stroke-width="4"></circle>
+            <circle cx="18" cy="18" r="15" fill="none" stroke="#059669" stroke-width="4" stroke-dasharray="${compRate} 100" stroke-linecap="round"></circle>
+          </svg>
+          <span class="absolute text-xs font-bold text-emerald-800">${compRate}%</span>
+        </div>
+        <div class="text-xs font-bold leading-tight text-emerald-900">Completion<br>Rate</div>
+      </div>
+    </div>`;
+
+    return `${doseSummaryBar}<div class="grid gap-4 xl:grid-cols-3">
       ${card(`<div class="space-y-3 p-5 text-sm">
         <div class="flex items-center justify-between"><h3 class="font-bold text-tifa-800">Treatment</h3>${badge(t.status)}</div>
         <dl class="grid grid-cols-2 gap-y-2 text-xs"><dt class="text-slate-500">Regimen</dt><dd class="font-semibold">${esc(r.name)}</dd><dt class="text-slate-500">Frequency</dt><dd>${r.freq} · ${r.duration}</dd><dt class="text-slate-500">Start date</dt><dd>${fmt(t.start)}</dd><dt class="text-slate-500">Expected end</dt><dd>${fmt(a.doses[a.doses.length - 1].date)}</dd><dt class="text-slate-500">Prescribed by</dt><dd>${esc(t.doctor)}</dd><dt class="text-slate-500">Reminder time</dt><dd>${t.reminderTime || DATA.settings.reminderTime} on each dose day${B.whatsapp ? '' : ' – no WhatsApp, please call'}</dd><dt class="text-slate-500">Completed when</dt><dd>${esc(r.complete)}</dd><dt class="text-slate-500">Lost to follow-up if</dt><dd>${esc(r.ltfu)}</dd>${t.assessment ? `<dt class="text-slate-500">Pre-treatment check</dt><dd>Active TB ruled out${t.assessment.relative.length ? ` · <span class="text-amber-700">Relative contraindication: ${esc(t.assessment.relative.join(', '))}</span>` : ' · no relative contraindications'}</dd>` : ''}</dl>
@@ -679,19 +718,53 @@
     }));
     const catchupSet = new Set(all.filter((_, idx) => isCatchup(idx)).map(d => d.n));
     const due = all.filter(d => d.state === 'due');
-    if (!due.length) { toast('No dose is waiting to be recorded', 'warn'); return; }
-    const picked = preselectNo != null ? due.find(d => d.n === preselectNo) : null;
+    const picked = preselectNo != null ? (due.find(d => d.n === preselectNo) || (regimen(tptOf(B.id).regimen).step !== 7 && preselectDate ? all.find(d => d.n === preselectNo && (d.state === 'taken' || d.state === 'missed')) : null)) : null;
+    if (!due.length && !picked) { toast('No dose is waiting to be recorded', 'warn'); return; }
     const fromCal = !!(picked && preselectDate);
+    const isEdit6h = fromCal && (picked.state === 'taken' || picked.state === 'missed');
     window._calIsCu = fromCal ? catchupSet.has(picked.n) : false;
     window._calLabel = fromCal ? labelMap[picked.n] : null;
     if (fromCal) {
-      openModal(`Record Dose ${labelMap[picked.n]} · ${fmt(preselectDate)}`, `<div class="grid gap-3">
-        <div class="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-700"><b>Dose ${labelMap[picked.n]}</b>${window._calIsCu ? ' (catch-up)' : ''} · <b>${fmt(preselectDate)}</b></div>
+      const existingWhy = picked.reason || '';
+      openModal(`${isEdit6h ? 'Edit ' : ''}Dose Date: ${fmt(preselectDate)}`, `<div class="space-y-3">
         <input id="dNo" type="hidden" value="${picked.n}">
         <input id="dTakenOn" type="hidden" value="${preselectDate}">
-        <div><label class="${labelCls}" for="dStatus">What did the person say?</label><select id="dStatus" class="${inputCls}" onchange="document.getElementById('dWhyBox').classList.toggle('hidden', this.value !== 'Missed' || window._calIsCu)"><option value="">Choose…</option><option value="Taken">Taken</option><option value="Missed">Not taken</option></select></div>
-        <div id="dWhyBox" class="hidden"><label class="${labelCls}" for="dWhy">Reason</label><input id="dWhy" maxlength="120" class="${inputCls}"></div></div>`,
-        { footer: `<button onclick="closeModal()" class="${btnGhost}">Back</button><button onclick="saveDose()" class="${btnPrimary}">Save</button>` });
+        <input id="dStatus" type="hidden" value="">
+        <div>
+          <div class="mb-2 text-xs font-bold text-slate-800">Select Status:</div>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" id="btnCalTaken" onclick="window._pickCalStatus('Taken')" class="flex items-center justify-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-100">
+              <span class="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-xs font-bold text-white">✓</span> Taken
+            </button>
+            <button type="button" id="btnCalMissed" onclick="window._pickCalStatus('Missed')" class="flex items-center justify-center gap-2 rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-800 transition hover:bg-rose-100">
+              <span class="flex h-5 w-5 items-center justify-center rounded-full bg-rose-600 text-xs font-bold text-white">✕</span> Not Taken
+            </button>
+          </div>
+        </div>
+        ${window._calIsCu ? '' : `<div class="border-t border-slate-200 pt-2.5">
+          <button type="button" onclick="const b=document.getElementById('dWhyBox'); b.classList.toggle('hidden'); if(!b.classList.contains('hidden')) document.getElementById('dWhy')?.focus();" class="inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline">
+            ${icon('edit', 'h-3.5 w-3.5')} Edit / Add Reason (optional)
+          </button>
+          <div id="dWhyBox" class="mt-2 ${isEdit6h && existingWhy ? '' : 'hidden'}"><input id="dWhy" maxlength="120" value="${esc(existingWhy)}" placeholder="Enter remark / reason (optional)…" class="${inputCls}"></div>
+        </div>`}
+      </div>`,
+      { footer: `<button onclick="closeModal()" class="${btnGhost}">Cancel</button><button onclick="saveDose()" class="${btnPrimary}">Save</button>` });
+      window._pickCalStatus = val => {
+        const inp = document.getElementById('dStatus');
+        if (inp) inp.value = val;
+        const bt = document.getElementById('btnCalTaken'), bm = document.getElementById('btnCalMissed');
+        if (bt) {
+          bt.classList.toggle('ring-2', val === 'Taken');
+          bt.classList.toggle('ring-emerald-600', val === 'Taken');
+          bt.classList.toggle('bg-emerald-100', val === 'Taken');
+        }
+        if (bm) {
+          bm.classList.toggle('ring-2', val === 'Missed');
+          bm.classList.toggle('ring-rose-600', val === 'Missed');
+          bm.classList.toggle('bg-rose-100', val === 'Missed');
+        }
+      };
+      if (isEdit6h) window._pickCalStatus(picked.state === 'taken' ? 'Taken' : 'Missed');
       return;
     }
     openModal('Record a dose (phone call)', `<div class="grid gap-3">
@@ -738,7 +811,7 @@
       await api('POST', `/tpt/${tptOf(B.id).id}/doses`, {
         dose_no: Number(no), status: st, reported_via: 'Call',
         taken_on: st === 'Taken' ? (window._calPickDate || takenOn) : (isCu && window._calPickDate ? window._calPickDate : null),
-        reason_not_taken: st === 'Missed' && !isCu ? (v('dWhy') || null) : null
+        reason_not_taken: !isCu ? (v('dWhy') || null) : null
       });
       closeModal(); toast(`Dose ${labelNo} saved`); await refresh();
     } catch (e) { apiFailed(e); }

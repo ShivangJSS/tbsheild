@@ -200,11 +200,20 @@ def apply_pmtpt_rules(db: Session, course: m.TptCourse, reg: m.Regimen, changed_
     if reg.dose_interval_days == 1:
         max_end = course.start_date + timedelta(days=round(reg.total_doses * 1.33) - 1)
         max_streak = max_consecutive_missed(doses, reg)
+        pending = sum(d.status == "Pending" for d in doses)
+        while taken + pending > reg.total_doses and doses and doses[-1].status == "Pending" and doses[-1].dose_no > reg.total_doses:
+            db.delete(doses.pop())
+            pending -= 1
+        if max_streak < 56:
+            for tk in db.scalars(select(m.Task).where(m.Task.kind == "Lost to follow-up", m.Task.ref_id == ref, m.Task.status == "Open")):
+                tk.status = "Done"
+        if missed < 14 or taken >= doses_needed(reg) or (today + timedelta(days=max(0, doses_needed(reg) - taken)) <= max_end):
+            for tk in db.scalars(select(m.Task).where(m.Task.kind == "TPT restart review", m.Task.ref_id == ref, m.Task.status == "Open")):
+                tk.status = "Done"
         if max_streak >= 56 and ben:
             _task_once("Lost to follow-up", f"{ben.name}: missed 8+ consecutive weeks on 6H – Lost to follow-up; record outcome")
         elif missed > 0:
             # Add missed days to total duration by appending replacement doses up to total_doses active (taken+pending) within 239 days
-            pending = sum(d.status == "Pending" for d in doses)
             need_extra = min(missed, max(0, reg.total_doses - (taken + pending)))
             next_no = doses[-1].dose_no + 1
             next_date = max(today, doses[-1].due_date) + timedelta(days=1)
@@ -343,7 +352,7 @@ def record_dose(db: Session, course: m.TptCourse, dose: m.DoseLog, status: str, 
     if is_cu and cu_dates:
         dose.reason_not_taken = "cu:" + ",".join(cu_dates)
     else:
-        dose.reason_not_taken = reason if status == "Missed" else None
+        dose.reason_not_taken = reason or (None if status == "Taken" else reason)
     dose.side_effect = side_effect
     if reg and reg.dose_interval_days == 1 and status == "Taken":
         now = utcnow()
