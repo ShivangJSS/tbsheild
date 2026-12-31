@@ -345,6 +345,15 @@ def record_dose(db: Session, course: m.TptCourse, dose: m.DoseLog, status: str, 
     else:
         dose.reason_not_taken = reason if status == "Missed" else None
     dose.side_effect = side_effect
+    if reg and reg.dose_interval_days == 1 and status == "Taken":
+        now = utcnow()
+        for prev in pre_doses:
+            if prev.dose_no < dose.dose_no and prev.status == "Pending":
+                prev.status = "Missed"
+                prev.reported_via = via
+                prev.reported_at = now
+                prev.taken_on = None
+                prev.reason_not_taken = "Auto-marked missed (skipped)"
     db.flush()
     apply_pmtpt_rules(db, course, reg, dose)
     db.flush()

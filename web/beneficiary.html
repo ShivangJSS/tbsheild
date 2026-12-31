@@ -148,7 +148,7 @@
       const tipPrefix = cu ? `Dose ${num} catch-up` : (d.state === 'missed' ? `${r.step === 7 ? 'Week' : 'Day'} ${num}` : `Dose ${num} of ${r.doses}`);
       const c = past ? 'bg-white text-amber-800 ring-2 ring-inset ring-amber-400' : { taken: 'bg-emerald-700 text-white', missed: 'bg-rose-700 text-white', due: 'bg-amber-300 text-slate-900 ring-2 ring-amber-200', upcoming: 'bg-slate-100 text-slate-600' }[d.state];
       const lockedBox = isLtfu && (d.state === 'due' || d.state === 'upcoming');
-      const clickable = !isLtfu && d.state === 'due' && t.status === 'On treatment' && canTptCare();
+      const clickable = r.step === 7 && !isLtfu && d.state === 'due' && t.status === 'On treatment' && canTptCare();
       if (clickable) {
         return `<button type="button" onclick="markDose(${d.n})" title="${tipPrefix} · ${tipDate} · click to record" class="flex h-9 flex-col items-center justify-center rounded-md text-[10px] font-semibold leading-tight cursor-pointer transition hover:scale-105 ${c}"><span>${num}</span>${dateStr ? `<span>${dateStr}</span>` : ''}</button>`;
       }
@@ -354,11 +354,17 @@
   function doseActivity() {
     if (DOSES === null) { loadDoses(); return card('<div class="p-6 text-center text-sm text-slate-500" role="status">Loading reminders and answers…</div>', 'mt-4'); }
     if (DOSES === 'failed') return card('<div class="p-6 text-center text-sm text-rose-700" role="alert">Reminders and answers could not be loaded.</div>', 'mt-4');
+    let seqNo = 1;
+    const labelByNo = {};
+    DOSES.forEach(d => {
+      labelByNo[d.dose_no] = seqNo;
+      if (d.status !== 'Missed') seqNo++;
+    });
     const rows = DOSES.filter(d => d.due_date <= TODAY).slice(-14).reverse();
     const sent = d => d.reminders.length ? d.reminders.map(r => `<div>${r.repeat ? 'Second reminder' : 'Reminder'}: <b>${esc(r.label)}</b>${r.label === 'Sent' ? ` ${r.at.slice(11, 16)}${r.status !== 'Sent' ? ' · ' + esc(r.status) : ''}` : ''}${r.reason ? ` · ${esc(r.reason)}` : ''}</div>`).join('') : '<span class="text-slate-400">None</span>';
     const got = d => `<b>${d.status === 'Pending' ? 'No answer' : esc(d.status)}</b>${d.reported_via ? ` · ${esc(d.reported_via)}` : ''}${d.reported_at ? ` · ${time12(d.reported_at)}` : ''}${d.reason_not_taken ? `<div>${esc(d.reason_not_taken)}</div>` : ''}${d.side_effect ? `<div class="font-semibold text-rose-700">${esc(d.side_effect)}</div>` : ''}`;
     return card(`<div class="border-b border-slate-100 px-5 py-3"><h3 class="text-sm font-bold text-tifa-800">WhatsApp reminders and answers</h3><p class="text-xs text-slate-500">The last 14 doses due. Updated every 20 seconds. ${waNote()}</p></div>
-      ${rows.length ? `<div class="overflow-x-auto"><table class="min-w-full text-xs"><thead class="bg-slate-50 text-left font-semibold text-slate-500"><tr><th scope="col" class="px-5 py-3">Dose</th><th scope="col" class="px-5 py-3">Reminders</th><th scope="col" class="px-5 py-3">Answer</th></tr></thead><tbody class="divide-y divide-slate-100">${rows.map(d => `<tr><td class="px-5 py-3"><b>${d.dose_no}</b> · ${fmt(d.due_date)}</td><td class="px-5 py-3">${sent(d)}</td><td class="px-5 py-3">${got(d)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="p-6 text-center text-sm text-slate-500">No dose has been due yet.</div>'}`, 'mt-4');
+      ${rows.length ? `<div class="overflow-x-auto"><table class="min-w-full text-xs"><thead class="bg-slate-50 text-left font-semibold text-slate-500"><tr><th scope="col" class="px-5 py-3">Dose</th><th scope="col" class="px-5 py-3">Reminders</th><th scope="col" class="px-5 py-3">Answer</th></tr></thead><tbody class="divide-y divide-slate-100">${rows.map(d => `<tr><td class="px-5 py-3"><b>${labelByNo[d.dose_no] || d.dose_no}</b> · ${fmt(d.due_date)}</td><td class="px-5 py-3">${sent(d)}</td><td class="px-5 py-3">${got(d)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="p-6 text-center text-sm text-slate-500">No dose has been due yet.</div>'}`, 'mt-4');
   }
   // Only the panel is drawn again, so the page does not jump. Not while a window is open.
   function redraw() {
